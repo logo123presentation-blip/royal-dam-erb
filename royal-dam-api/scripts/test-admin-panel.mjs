@@ -42,7 +42,12 @@ try {
   assert.equal((await json('/api/presence/heartbeat', { method: 'POST', token: viewerToken, clientId: 'viewer-device' })).status, 200);
   const overview = await json('/api/admin/overview', { token: salemToken, clientId: 'salem-device' });
   assert.equal(overview.status, 200);
-  assert.equal(overview.data.users.find(user => user.id === viewerId).online, true);
+  const viewerOverview = overview.data.users.find(user => user.id === viewerId);
+  assert.equal(viewerOverview.online, true);
+  assert.ok(viewerOverview.createdAt);
+  assert.ok(viewerOverview.lastLoginAt);
+  assert.ok(Number.isFinite(viewerOverview.currentDurationSeconds));
+  assert.ok(viewerOverview.loginCount >= 1);
   assert.ok(['mysql', 'offline-cache'].includes(overview.data.database));
   assert.equal((await json('/api/admin/overview', { token: ownerToken, clientId: 'host-owner' })).status, 403);
 

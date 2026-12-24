@@ -116,7 +116,7 @@ async function loadCache() {
   }
 }
 function cleanUser(row) { const data = typeof row.data === 'string' ? JSON.parse(row.data) : row.data; return { ...data, id: row.id, username: row.username, role: data.role || 'viewer' }; }
-function userRow(user) { return { id: user.id, username: user.username, passwordHash: user.passwordHash, data: { name: user.name, role: user.role, phone: user.phone || '', email: user.email || '', permsOverride: user.permsOverride || {}, prefs: user.prefs || { theme: 'dark', lang: 'ar' }, mustChangePassword: !!user.mustChangePassword, isTrial: !!user.isTrial, trialExpiresAt: user.trialExpiresAt || null, trialDuration: user.trialDuration || null, suspendedAt: user.suspendedAt || null, suspendReason: user.suspendReason || '', salemBootstrap: !!user.salemBootstrap }, tokenVersion: user.tokenVersion || 0, createdAt: user.createdAt || iso(), updatedAt: user.updatedAt || iso() }; }
+function userRow(user) { return { id: user.id, username: user.username, passwordHash: user.passwordHash, data: { name: user.name, role: user.role, phone: user.phone || '', email: user.email || '', permsOverride: user.permsOverride || {}, prefs: user.prefs || { theme: 'dark', lang: 'ar' }, mustChangePassword: !!user.mustChangePassword, isTrial: !!user.isTrial, trialExpiresAt: user.trialExpiresAt || null, trialDuration: user.trialDuration || null, suspendedAt: user.suspendedAt || null, suspendReason: user.suspendReason || '', salemBootstrap: !!user.salemBootstrap, lastLoginAt: user.lastLoginAt || null, lastLogoutAt: user.lastLogoutAt || null, lastSeenAt: user.lastSeenAt || null, activeSince: user.activeSince || null, totalUsageSeconds: Number(user.totalUsageSeconds) || 0, loginCount: Number(user.loginCount) || 0 }, tokenVersion: user.tokenVersion || 0, createdAt: user.createdAt || iso(), updatedAt: user.updatedAt || iso() }; }
 function isProtectedSalem(user) { const name = String(user?.data?.name || user?.name || '').toLowerCase(); const username = String(user?.username || '').toLowerCase(); return (user?.data?.role || user?.role) === 'owner' && (username === 'salem' || name.includes('salem')); }
 function isSalemAdminAccount(user) { return (user?.data?.role || user?.role) === 'owner' && String(user?.username || '').toLowerCase() === 'salem'; }
 function publicUser(user) { const { passwordHash, tokenVersion, ...safe } = user; return { ...safe, ...safe.data, isProtected: isProtectedSalem(user) }; }
@@ -125,15 +125,61 @@ function signRefresh(user) { return jwt.sign({ sub: user.id, tv: user.tokenVersi
 function can(user, permission) { const custom = user.data?.permsOverride || {}; return Object.hasOwn(custom, permission) ? !!custom[permission] : (permissions[user.data?.role] || []).includes(permission); }
 function clientId(req) { return String(req.headers['x-client-id'] || req.ip || 'unknown').slice(0, 160); }
 function localRequest(req) { const remote = String(req.socket?.remoteAddress || req.ip || ''); return remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1'; }
-function markPresence(req) {
-  if (!req.user) return;
-  const sessions = presence.get(req.user.id) || new Map();
-  sessions.set(clientId(req), { lastSeen: Date.now(), userAgent: String(req.headers['user-agent'] || '').slice(0, 180) });
-  presence.set(req.user.id, sessions);
+function openPresence(user, req) {
+  if (!user) return;
+  const now = Date.now();
+  const sessions = presence.get(user.id) || new Map();
+  const id = clientId(req);
+  const existing = sessions.get(id);
+  sessions.set(id, { connectedAt: existing?.connectedAt || now, lastSeen: now, userAgent: String(req.headers['user-agent'] || '').slice(0, 180) });
+  presence.set(user.id, sessions);
 }
-function removePresence(req) { const sessions = presence.get(req.user?.id); if (!sessions) return; sessions.delete(clientId(req)); if (!sessions.size) presence.delete(req.user.id); }
-function prunePresence() { const now = Date.now(); for (const [userId, sessions] of presence) { for (const [id, session] of sessions) if (now - session.lastSeen > PRESENCE_TTL_MS) sessions.delete(id); if (!sessions.size) presence.delete(userId); } }
-function presenceSummary(userId) { prunePresence(); const sessions = presence.get(userId); const active = sessions ? [...sessions.values()] : []; return { online: active.length > 0, deviceCount: active.length, lastSeen: active.length ? new Date(Math.max(...active.map(x => x.lastSeen))).toISOString() : null }; }
+function markPresence(req) { if (req.user) openPresence(req.user, req); }
+function finalizeUsage(user) {
+  if (!user) return;
+  const now = Date.now();
+  const started = Date.parse(user.data?.activeSince || '');
+  if (Number.isFinite(started) && now > started) user.data.totalUsageSeconds = (Number(user.data.totalUsageSeconds) || 0) + Math.floor((now - started) / 1000);
+  user.data.lastLogoutAt = new Date(now).toISOString();
+  user.data.lastSeenAt = user.data.lastLogoutAt;
+  user.data.activeSince = null;
+}
+function recordLogin(user, req) {
+  const now = iso();
+  user.data.lastLoginAt = now;
+  user.data.lastSeenAt = now;
+  user.data.loginCount = (Number(user.data.loginCount) || 0) + 1;
+  if (!user.data.activeSince) user.data.activeSince = now;
+  openPresence(user, req);
+  user.updatedAt = now;
+  queue({ type: 'userUpsert', user });
+  persist({ backup: false }).catch(() => {});
+}
+function removePresence(req) {
+  const user = req.user;
+  const sessions = presence.get(user?.id);
+  if (!user || !sessions) return;
+  sessions.delete(clientId(req));
+  if (!sessions.size) { presence.delete(user.id); finalizeUsage(user); }
+  else user.data.lastSeenAt = new Date(Math.max(...[...sessions.values()].map(session => session.lastSeen))).toISOString();
+}
+function clearUserPresence(user) { if (!user || !presence.has(user.id)) return; presence.delete(user.id); finalizeUsage(user); }
+function prunePresence() {
+  const now = Date.now();
+  for (const [userId, sessions] of presence) {
+    for (const [id, session] of sessions) if (now - session.lastSeen > PRESENCE_TTL_MS) sessions.delete(id);
+    if (!sessions.size) { const user = state.users[userId]; if (user) finalizeUsage(user); presence.delete(userId); }
+  }
+}
+function presenceSummary(user) {
+  prunePresence();
+  const sessions = presence.get(user.id);
+  const active = sessions ? [...sessions.values()] : [];
+  const lastSeen = active.length ? Math.max(...active.map(x => x.lastSeen)) : Date.parse(user.data?.lastSeenAt || user.data?.lastLogoutAt || '') || null;
+  const currentStart = active.length ? Math.min(...active.map(x => x.connectedAt)) : null;
+  const currentDurationSeconds = currentStart ? Math.max(0, Math.floor((Date.now() - currentStart) / 1000)) : 0;
+  return { online: active.length > 0, deviceCount: active.length, lastSeen: lastSeen ? new Date(lastSeen).toISOString() : null, lastLeftAt: user.data?.lastLogoutAt || null, totalUsageSeconds: (Number(user.data?.totalUsageSeconds) || 0) + currentDurationSeconds, currentDurationSeconds, currentSessionStartedAt: user.data?.activeSince || (currentStart ? new Date(currentStart).toISOString() : null) };
+}
 function queue(item) { state.queue.push({ ...item, queuedAt: iso() }); }
 function recordList(entity) { return Object.values(state.records[entity] || {}).filter(x => !x.deleted); }
 function localRecord(entity, id) { return state.records[entity]?.[id]; }
@@ -295,7 +341,7 @@ const takeoffUpload = multer({
 });
 app.get('/health', async (_, res) => { await sync(); res.json({ ok: true, database: online ? 'mysql' : 'offline-cache', online, queued: state.queue.length, lastSync: state.lastSync }); });
 app.get('/api/sync-status', authenticate, async (_, res) => { await sync(); res.json({ online, queued: state.queue.length, lastSync: state.lastSync, backupFile: cacheFile }); });
-app.post('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }), async (req, res) => { await sync(); const user = Object.values(state.users).find(x => x.username === String(req.body.username || '').toLowerCase()); if (!user || !await bcrypt.compare(req.body.password || '', user.passwordHash)) return res.status(401).json({ message: 'اسم المستخدم أو كلمة المرور غير صحيحة' }); if (user.data?.suspendedAt) return res.status(403).json({ message: '⛔ تم تعليق هذا الحساب بواسطة المالك.' }); if (user.data?.isTrial && user.data?.trialExpiresAt && Date.now() > Date.parse(user.data.trialExpiresAt)) { return res.status(403).json({ message: '⛔ انتهت الفترة التجريبية لهذا الحساب. يرجى التواصل مع مالك المنظومة للتمديد.' }); } res.json({ accessToken: signAccess(user), refreshToken: signRefresh(user), user: publicUser(user), sync: { online, queued: state.queue.length } }); });
+app.post('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }), async (req, res) => { await sync(); const user = Object.values(state.users).find(x => x.username === String(req.body.username || '').toLowerCase()); if (!user || !await bcrypt.compare(req.body.password || '', user.passwordHash)) return res.status(401).json({ message: 'اسم المستخدم أو كلمة المرور غير صحيحة' }); if (user.data?.suspendedAt) return res.status(403).json({ message: '⛔ تم تعليق هذا الحساب بواسطة المالك.' }); if (user.data?.isTrial && user.data?.trialExpiresAt && Date.now() > Date.parse(user.data.trialExpiresAt)) { return res.status(403).json({ message: '⛔ انتهت الفترة التجريبية لهذا الحساب. يرجى التواصل مع مالك المنظومة للتمديد.' }); } recordLogin(user, req); res.json({ accessToken: signAccess(user), refreshToken: signRefresh(user), user: publicUser(user), sync: { online, queued: state.queue.length } }); });
 app.post('/api/auth/register', async (req, res) => { await sync(); const name = String(req.body.name || '').trim(); const username = String(req.body.username || '').trim().toLowerCase(); const password = String(req.body.password || ''); if (!name || !/^[a-z0-9_]{3,}$/i.test(username) || password.length < 12) return res.status(422).json({ message: 'بيانات الحساب غير صالحة وكلمة المرور يجب أن تكون 12 حرفاً على الأقل' }); if (Object.values(state.users).some(x => x.username === username)) return res.status(409).json({ message: 'اسم المستخدم مستخدم مسبقًا' }); const role = Object.keys(state.users).length ? 'viewer' : 'owner'; const user = userRow({ id: uid(), name, username, passwordHash: await bcrypt.hash(password, 12), role }); state.users[user.id] = user; const result = await commit({ type: 'userUpsert', user }); response(res, { user: publicUser(user) }, result, 201); });
 app.post('/api/auth/refresh', (req, res) => { try { const payload = jwt.verify(req.body.refreshToken, process.env.JWT_SECRET); const user = state.users[payload.sub]; if (payload.type !== 'refresh' || !user || user.tokenVersion !== payload.tv) throw Error(); if (user.data?.suspendedAt) return res.status(403).json({ message: '⛔ تم تعليق هذا الحساب بواسطة المالك.' }); if (user.data?.isTrial && user.data?.trialExpiresAt && Date.now() > Date.parse(user.data.trialExpiresAt)) { return res.status(403).json({ message: '⛔ انتهت الفترة التجريبية لهذا الحساب.' }); } res.json({ accessToken: signAccess(user), refreshToken: signRefresh(user) }); } catch (error) { if (error?.status === 403) return res.status(403).json({ message: error.message }); res.status(401).json({ message: 'انتهت الجلسة' }); } });
 app.use('/api', authenticate);
@@ -419,7 +465,7 @@ app.get('/api/admin/overview', hostOwnerOnly, async (_, res) => {
   await sync();
   const users = Object.values(state.users).map(user => ({
     ...publicUser(user),
-    ...presenceSummary(user.id),
+    ...presenceSummary(user),
   }));
   res.json({
     generatedAt: iso(),
@@ -440,7 +486,7 @@ app.post('/api/admin/users/:id/logout', hostOwnerOnly, async (req, res) => {
   if (isProtectedSalem(user)) return res.status(403).json({ message: 'حساب سالم محمي ولا يمكن إنهاء جلسته' });
   user.tokenVersion = (user.tokenVersion || 0) + 1;
   user.updatedAt = iso();
-  presence.delete(user.id);
+  clearUserPresence(user);
   const result = await commit({ type: 'userUpsert', user });
   response(res, { message: 'تم إنهاء جلسة المستخدم' }, result);
 });
@@ -451,6 +497,7 @@ app.post('/api/admin/logout-all-users', hostOwnerOnly, async (req, res) => {
     user.updatedAt = iso();
     queue({ type: 'userUpsert', user });
   }
+  for (const user of Object.values(state.users)) if (user.id !== req.user.id) clearUserPresence(user);
   presence.clear();
   markPresence(req);
   await persist();
@@ -466,7 +513,7 @@ app.post('/api/admin/users/:id/suspend', hostOwnerOnly, async (req, res) => {
   user.data.suspendReason = String(req.body?.reason || 'تم التعليق بواسطة مالك المنظومة').trim().slice(0, 240);
   user.tokenVersion = (user.tokenVersion || 0) + 1;
   user.updatedAt = iso();
-  presence.delete(user.id);
+  clearUserPresence(user);
   const result = await commit({ type: 'userUpsert', user });
   response(res, publicUser(user), result);
 });
