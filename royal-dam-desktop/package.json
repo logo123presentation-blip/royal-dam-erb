@@ -1,6 +1,6 @@
 {
   "name": "royal-dam-desktop",
-  "version": "6.0.2",
+    "version": "6.0.3",
   "main": "main.js",
   "private": true,
   "description": "Royal Dam ERP desktop application",
@@ -10,7 +10,7 @@
     "prepare-api": "node scripts/prepare-api.js",
     "clean-dist": "node scripts/clean-dist.mjs",
     "start": "npm run prepare-renderer && npm run prepare-api && electron .",
-    "dist": "npm run clean-dist && npm run prepare-renderer && npm run prepare-api && node node_modules/electron-builder/cli.js --config.directories.output=dist",
+    "dist": "npm run clean-dist && npm run prepare-renderer && npm run prepare-api && node node_modules/electron-builder/cli.js --config.directories.output=dist --publish never",
     "release": "npm run clean-dist && npm run prepare-renderer && npm run prepare-api && node node_modules/electron-builder/cli.js --win nsis --publish always"
   },
   "build": {
