@@ -310,6 +310,20 @@ html.theme-light .hamburger:hover{background:#EFF6FF;border-color:#2563EB;color:
 .update-settings-message{margin:0;line-height:1.75;color:var(--text-muted);font-size:.86rem}
 .update-settings-actions{display:flex;gap:9px;flex-wrap:wrap}
 .update-settings-actions button{min-width:156px}
+.update-history-panel{margin-bottom:18px;border-color:var(--border)}
+.update-history-panel .panel-head{background:linear-gradient(90deg,rgba(37,99,235,.12),transparent)}
+.update-history-list{display:grid;gap:10px}
+.update-history-empty{padding:18px;border:1px dashed var(--border);border-radius:12px;color:var(--text-muted);text-align:center;line-height:1.8}
+.update-history-item{display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:12px;padding:13px 14px;border:1px solid var(--border);border-radius:12px;background:rgba(15,23,42,.28)}
+.update-history-item.is-current{border-color:var(--accent-gold);background:var(--accent-gold-soft)}
+.update-history-marker{width:10px;height:10px;margin-top:7px;border-radius:50%;background:var(--text-muted);box-shadow:0 0 0 4px rgba(148,163,184,.08)}
+.update-history-item.is-current .update-history-marker{background:var(--accent-gold);box-shadow:0 0 0 4px var(--accent-gold-soft),0 0 14px var(--accent-gold)}
+.update-history-version{color:var(--text-white);font-size:.95rem;font-weight:950}
+.update-history-item.is-current .update-history-version{color:var(--accent-gold-hover)}
+.update-history-name{margin-top:3px;color:var(--text-muted);font-size:.78rem;line-height:1.6}
+.update-history-notes{margin-top:6px;color:var(--text-muted);font-size:.76rem;line-height:1.7;white-space:normal}
+.update-history-date{color:var(--text-muted);font-size:.74rem;white-space:nowrap}
+.update-history-badge{display:inline-flex;margin-inline-start:7px;padding:2px 7px;border:1px solid var(--accent-border);border-radius:999px;color:var(--accent-hover);font-size:.66rem;font-weight:900}
 .admin-hero{position:relative;overflow:hidden;margin-bottom:18px;padding:24px;border:1px solid var(--accent-border);border-radius:var(--r-lg);background:linear-gradient(135deg,rgba(30,64,175,.28),var(--bg-card) 62%);box-shadow:var(--shadow-md)}
 .admin-hero::after{content:"";position:absolute;width:220px;height:220px;inset-inline-end:-80px;top:-105px;border-radius:50%;background:var(--accent);filter:blur(44px);opacity:.24;pointer-events:none}
 .admin-hero-content{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
@@ -1714,6 +1728,15 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
             </div>
           </div>
         </div>
+        <div class="panel update-history-panel" id="updateHistoryPanel">
+          <div class="panel-head">
+            <span class="ph-ic"><svg class="ic"><use href="#i-info"/></svg></span>
+            <div><h3>سجل جميع الإصدارات</h3><div class="sub-text">كل الإصدارات المنشورة وتاريخ صدورها</div></div>
+            <span class="panel-spacer"></span>
+            <button class="btn btn-ghost btn-sm" id="btnReloadVersionHistory" type="button"><svg class="ic ic-sm"><use href="#i-refresh"/></svg> تحديث السجل</button>
+          </div>
+          <div class="panel-body"><div class="update-history-list" id="updateHistoryList"><div class="update-history-empty">جارٍ تحميل سجل الإصدارات...</div></div></div>
+        </div>
         <div class="grid-2">
           <div class="panel">
             <div class="panel-head"><span class="ph-ic"><svg class="ic"><use href="#i-gear"/></svg></span><h3>بيانات الشركة</h3></div>
@@ -2312,7 +2335,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
 
 const CONFIG = {
   APP_NAME: 'منظومة شركة السد الملكي ERP',
-  VERSION: '6.0.0',
+  VERSION: '6.0.1',
   SUPPORT_WA: '218926822581',
   SUPPORT_EMAIL: 'shoshanshoshan12@gmail.com',
   KEYS: {
@@ -3041,6 +3064,66 @@ const UPDATE_STATUS_LABELS = {
   error: 'تعذر التحقق',
 };
 
+function compareVersionStrings(left, right) {
+  const a = String(left || '').replace(/^v/i, '').split('.').map(part => Number.parseInt(part, 10) || 0);
+  const b = String(right || '').replace(/^v/i, '').split('.').map(part => Number.parseInt(part, 10) || 0);
+  for (let index = 0; index < Math.max(a.length, b.length); index += 1) {
+    if ((a[index] || 0) !== (b[index] || 0)) return (a[index] || 0) > (b[index] || 0) ? 1 : -1;
+  }
+  return 0;
+}
+
+function latestHistoryRelease() {
+  return (updateState.releaseHistory || []).slice().sort((left, right) => compareVersionStrings(right.version, left.version))[0] || null;
+}
+
+function formatReleaseDate(value) {
+  const date = new Date(value || '');
+  return Number.isNaN(date.getTime()) ? 'تاريخ غير معروف' : date.toLocaleDateString('ar-LY-u-nu-latn', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function renderReleaseHistory() {
+  const list = $('#updateHistoryList');
+  if (!list) return;
+  const releases = (updateState.releaseHistory || []).slice().sort((left, right) => compareVersionStrings(right.version, left.version));
+  if (updateState.historyError) {
+    list.innerHTML = `<div class="update-history-empty">${esc(updateState.historyError)}<br><small>تحقق من الاتصال بالإنترنت وحاول تحديث السجل مرة أخرى.</small></div>`;
+    return;
+  }
+  if (!releases.length) {
+    list.innerHTML = '<div class="update-history-empty">لا توجد إصدارات منشورة حتى الآن.</div>';
+    return;
+  }
+  const current = String(updateState.currentVersion || '').replace(/^v/i, '');
+  const latest = releases[0]?.version;
+  list.innerHTML = releases.map(release => {
+    const version = String(release.version || '').replace(/^v/i, '');
+    const isCurrent = compareVersionStrings(version, current) === 0;
+    const isLatest = version === latest;
+    const notes = release.notes ? `<div class="update-history-notes">${esc(release.notes).replace(/\n/g, '<br>')}</div>` : '';
+    return `<article class="update-history-item${isCurrent ? ' is-current' : ''}">
+      <span class="update-history-marker" aria-hidden="true"></span>
+      <div><div class="update-history-version">الإصدار ${esc(version)}${isCurrent ? '<span class="update-history-badge">المثبت حاليًا</span>' : (isLatest ? '<span class="update-history-badge">الأحدث</span>' : '')}</div><div class="update-history-name">${esc(release.name || 'منظومة السد الملكي')}</div>${notes}</div>
+      <time class="update-history-date">${formatReleaseDate(release.publishedAt)}</time>
+    </article>`;
+  }).join('');
+}
+
+async function loadReleaseHistory() {
+  const list = $('#updateHistoryList');
+  if (list && !updateState.releaseHistory?.length) list.innerHTML = '<div class="update-history-empty">جارٍ تحميل سجل الإصدارات...</div>';
+  try {
+    const result = await window.electronAPI?.updates?.history?.();
+    if (!result) throw Error('ميزة سجل الإصدارات غير متاحة في هذه النسخة');
+    updateState = { ...updateState, currentVersion: result.currentVersion || updateState.currentVersion, releaseHistory: result.releases || [], historyError: result.error || '' };
+    renderReleaseHistory();
+    renderSettingsUpdateState();
+  } catch (error) {
+    updateState = { ...updateState, historyError: error?.message || 'تعذر تحميل سجل الإصدارات' };
+    renderReleaseHistory();
+  }
+}
+
 function renderSettingsUpdateState() {
   const stateName = updateState.state || 'idle';
   const status = $('#settingsUpdateStatus');
@@ -3050,13 +3133,15 @@ function renderSettingsUpdateState() {
   const checkButton = $('#btnSettingsCheckUpdate');
   const actionButton = $('#btnSettingsUpdateAction');
   const isBusy = ['checking', 'downloading'].includes(stateName);
+  const latestHistory = latestHistoryRelease();
+  const historyHasNewer = !!latestHistory && !!updateState.currentVersion && compareVersionStrings(latestHistory.version, updateState.currentVersion) > 0;
 
   if (status) {
-    status.dataset.state = stateName;
-    status.textContent = UPDATE_STATUS_LABELS[stateName] || 'حالة التحديث';
+    status.dataset.state = historyHasNewer && stateName === 'none' ? 'available' : stateName;
+    status.textContent = historyHasNewer && stateName === 'none' ? 'تحديث متاح' : (UPDATE_STATUS_LABELS[stateName] || 'حالة التحديث');
   }
   if (currentVersion && updateState.currentVersion) currentVersion.textContent = updateState.currentVersion;
-  if (latestVersion) latestVersion.textContent = updateState.version || (stateName === 'none' ? updateState.currentVersion || 'الحالي' : 'غير معروف');
+  if (latestVersion) latestVersion.textContent = updateState.version || latestHistory?.version || (stateName === 'none' ? updateState.currentVersion || 'الحالي' : 'غير معروف');
   if (checkButton) checkButton.disabled = isBusy;
   if (actionButton) {
     const canDownload = stateName === 'available';
@@ -3070,7 +3155,7 @@ function renderSettingsUpdateState() {
     const messages = {
       idle: 'اضغط «تحقق من التحديثات» للبحث عن إصدار جديد.',
       checking: 'يتم الآن فحص خادم التحديثات...',
-      none: 'أنت تستخدم أحدث إصدار متاح.',
+      none: historyHasNewer ? `يوجد إصدار أحدث (${latestHistory.version}) في سجل الإصدارات. اضغط «تحقق من التحديثات» لتنزيله.` : 'أنت تستخدم أحدث إصدار متاح.',
       available: 'يتوفر إصدار جديد. هل تريد تنزيله الآن أم تذكيرك لاحقًا؟',
       downloading: `يتم تنزيل الإصدار ${updateState.version || 'الجديد'} في الخلفية${updateState.percent ? ` — ${Math.round(updateState.percent)}%` : '...'}.`,
       downloaded: 'اكتمل التنزيل. أعد تشغيل التطبيق الآن لتثبيت التحديث مع الحفاظ على بياناتك.',
@@ -3154,7 +3239,7 @@ function closeUpdateModal() {
 }
 
 async function requestUpdateCheck() {
-  try { await window.electronAPI?.updates?.check?.(); } catch (_) {}
+  try { await Promise.all([window.electronAPI?.updates?.check?.(), loadReleaseHistory()]); } catch (_) {}
 }
 
 function bindUpdateEvents() {
@@ -3175,7 +3260,9 @@ function bindUpdateEvents() {
   $('#btnUpdateNow')?.addEventListener('click', () => performUpdateAction(api));
   $('#btnSettingsCheckUpdate')?.addEventListener('click', requestUpdateCheck);
   $('#btnSettingsUpdateAction')?.addEventListener('click', () => performUpdateAction(api));
+  $('#btnReloadVersionHistory')?.addEventListener('click', loadReleaseHistory);
   loadInstalledVersion();
+  loadReleaseHistory();
   renderSettingsUpdateState();
 }
 

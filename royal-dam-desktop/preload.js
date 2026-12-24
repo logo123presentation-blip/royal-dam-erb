@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   saveFile: options => ipcRenderer.invoke('file:save', options),
   updates: {
     check: () => ipcRenderer.invoke('updates:check'),
+    history: () => ipcRenderer.invoke('updates:history'),
     download: () => ipcRenderer.invoke('updates:download'),
     install: () => ipcRenderer.invoke('updates:install'),
     onState: callback => { const listener = (_, state) => callback(state); ipcRenderer.on('updates:state', listener); return () => ipcRenderer.removeListener('updates:state', listener); }

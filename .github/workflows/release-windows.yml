@@ -26,7 +26,18 @@ jobs:
           cache-dependency-path: royal-dam-desktop/package-lock.json
       - name: Install dependencies
         run: npm ci
-      - name: Build and publish Windows installer
-        run: npm run release
+      - name: Build Windows installer
+        run: npm run dist
+      - name: Publish release and update metadata
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: منظومة السد الملكي ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            royal-dam-desktop/dist/royal-dam-desktop-setup-*.exe
+            royal-dam-desktop/dist/royal-dam-desktop-setup-*.exe.blockmap
+            royal-dam-desktop/dist/latest.yml
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

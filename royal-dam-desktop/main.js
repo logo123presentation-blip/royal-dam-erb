@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const os = require('os');
+const https = require('https');
 const { spawn, exec } = require('child_process');
 const { autoUpdater } = require('electron-updater');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
@@ -41,6 +42,37 @@ function getReleaseNotes(info = {}) {
     return notes.map(entry => typeof entry === 'string' ? entry : (entry?.note || entry?.releaseName || '')).filter(Boolean).join('\n');
   }
   return typeof notes === 'string' ? notes : '';
+}
+
+function getJson(url) {
+  return new Promise((resolve, reject) => {
+    const request = https.get(url, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Royal-Dam-ERP' } }, response => {
+      let body = '';
+      response.setEncoding('utf8');
+      response.on('data', chunk => { body += chunk; if (body.length > 2 * 1024 * 1024) request.destroy(Error('Response too large')); });
+      response.on('end', () => {
+        if (response.statusCode < 200 || response.statusCode >= 300) return reject(Error(`Release history request failed (${response.statusCode})`));
+        try { resolve(JSON.parse(body)); } catch (error) { reject(error); }
+      });
+    });
+    request.setTimeout(10_000, () => request.destroy(Error('Release history request timed out')));
+    request.on('error', reject);
+  });
+}
+
+async function getReleaseHistory() {
+  const releases = await getJson('https://api.github.com/repos/logo123presentation-blip/royal-dam-erb/releases?per_page=100');
+  return {
+    currentVersion: app.getVersion(),
+    releases: Array.isArray(releases) ? releases.filter(release => !release.draft).map(release => ({
+      version: String(release.tag_name || '').replace(/^v/i, ''),
+      name: String(release.name || '').slice(0, 160),
+      publishedAt: release.published_at || release.created_at || null,
+      prerelease: !!release.prerelease,
+      url: release.html_url || '',
+      notes: String(release.body || '').trim().slice(0, 1200),
+    })).filter(release => release.version) : [],
+  };
 }
 
 function configureAutoUpdater() {
@@ -208,6 +240,10 @@ function registerIpc() {
   }));
   ipcMain.handle('config:setApi', (_, value) => store.set('apiBaseUrl', value));
   ipcMain.handle('updates:check', () => checkForUpdates());
+  ipcMain.handle('updates:history', async () => {
+    try { return await getReleaseHistory(); }
+    catch (error) { return { currentVersion: app.getVersion(), releases: [], error: error?.message || 'تعذر تحميل سجل الإصدارات' }; }
+  });
   ipcMain.handle('updates:download', async () => {
     if (!app.isPackaged) return { skipped: true };
     updateOperation = 'download';
