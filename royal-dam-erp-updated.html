@@ -1249,7 +1249,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
       <button class="nav-btn" data-tab="users" data-perm="manageUsers"><svg class="ic"><use href="#i-users"/></svg><span>المستخدمون</span></button>
       <button class="nav-btn" data-tab="credits"><svg class="ic"><use href="#i-info"/></svg><span>الدعم الفني والمنظومة</span></button>
     </nav>
-    <div class="sidebar-foot">الإصدار 5.4.33<br><b>النسخة الملكية</b></div>
+    <div class="sidebar-foot">الإصدار 5.4.34<br><b>النسخة الملكية</b></div>
   </aside>
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
@@ -2305,7 +2305,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
 'use strict';
 
 /* =========================================================
-   منظومة السد الملكي ERP — النسخة الملكية 5.4.33
+   منظومة السد الملكي ERP — النسخة الملكية 5.4.34
    ✅ Logout يعمل الآن بشكل فوري ومضمون 100% للجميع
    ✅ المشاهد (Viewer) يرى جميع التبويبات لكن لا يمكنه التعديل
 ========================================================= */
@@ -7085,7 +7085,7 @@ function renderUsers() {
                 ${canEdit && !isProtectedSalem(u) ? `
                   <button class="icon-btn" data-action="edit-user" data-id="${u.id}" aria-label="تعديل"><svg class="ic ic-sm"><use href="#i-pen"/></svg></button>
                   <button class="icon-btn" data-action="edit-perms" data-id="${u.id}" title="الصلاحيات التفصيلية" aria-label="الصلاحيات"><svg class="ic ic-sm"><use href="#i-lock"/></svg></button>
-                  <button class="icon-btn danger" data-action="del-user" data-id="${u.id}" ${u.id === currentUser()?.id ? 'disabled title="لا يمكن حذف نفسك"' : (u.isProtected ? 'disabled title="حساب سالم محمي ولا يمكن حذفه"' : '')} aria-label="حذف"><svg class="ic ic-sm"><use href="#i-trash"/></svg></button>
+                  <button class="icon-btn danger" data-action="del-user" data-id="${u.id}" ${u.id === currentUser()?.id ? 'disabled title="لا يمكن حذف نفسك"' : (u.isProtected ? 'disabled title="حساب سالم محمي ولا يمكن حذفه"' : (u.role === 'owner' && currentUser()?.role !== 'admin' ? 'disabled title="حذف حسابات المالكين متاح لحساب admin فقط"' : ''))} aria-label="حذف"><svg class="ic ic-sm"><use href="#i-trash"/></svg></button>
                 ` : (isProtectedSalem(u) ? '<span class="badge read-only"><svg class="ic ic-sm"><use href="#i-lock"/></svg> حساب سالم محمي</span>' : '<span class="badge read-only"><svg class="ic ic-sm"><use href="#i-lock"/></svg> مشاهدة</span>')}
               </td>
             </tr>`;
@@ -7281,6 +7281,7 @@ async function deleteUser(id) {
   const u = findUser(id);
   if (!u) return;
   if (u.isProtected || isProtectedSalem(u)) return toast('⛔ حساب سالم محمي ولا يمكن حذفه', 'error');
+  if (u.role === 'owner' && currentUser()?.role !== 'admin') return toast('⛔ حذف حسابات المالكين متاح لحساب admin فقط', 'error');
 
   const ok = await askDoubleConfirm(`حذف حساب المستخدم "${u.name}" نهائيًا؟`);
   if (!ok) return;

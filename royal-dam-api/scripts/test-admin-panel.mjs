@@ -54,6 +54,12 @@ try {
   const adminRoleAttempt = await json('/api/users', { method: 'POST', token: ownerToken, clientId: 'host-owner', body: { name: 'Fake admin', username: 'fake_admin', password: 'fake-admin-password', role: 'admin' } });
   assert.equal(adminRoleAttempt.status, 403);
 
+  const secondOwner = await json('/api/users', { method: 'POST', token: ownerToken, clientId: 'host-owner', body: { name: 'Second owner', username: 'second_owner', password: 'second-owner-password', role: 'owner' } });
+  assert.ok([201, 202].includes(secondOwner.status));
+  const secondOwnerId = secondOwner.data.id;
+  assert.equal((await json(`/api/users/${secondOwnerId}`, { method: 'DELETE', token: ownerToken, clientId: 'host-owner' })).status, 403);
+  assert.ok([204, 202].includes((await json(`/api/users/${secondOwnerId}`, { method: 'DELETE', token: salemToken, clientId: 'salem-device' })).status));
+
   const protectedSalem = salemLogin.data.user.id;
   assert.equal((await json(`/api/admin/users/${protectedSalem}/suspend`, { method: 'POST', token: salemToken, clientId: 'salem-device' })).status, 403);
   assert.equal((await json(`/api/users/${protectedSalem}`, { method: 'DELETE', token: salemToken, clientId: 'salem-device' })).status, 403);
