@@ -1236,7 +1236,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
       <button class="nav-btn" data-tab="users" data-perm="manageUsers"><svg class="ic"><use href="#i-users"/></svg><span>المستخدمون</span></button>
       <button class="nav-btn" data-tab="credits"><svg class="ic"><use href="#i-info"/></svg><span>الدعم الفني والمنظومة</span></button>
     </nav>
-    <div class="sidebar-foot">الإصدار 5.4.30<br><b>النسخة الملكية</b></div>
+    <div class="sidebar-foot">الإصدار 5.4.31<br><b>النسخة الملكية</b></div>
   </aside>
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
@@ -2292,14 +2292,14 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
 'use strict';
 
 /* =========================================================
-   منظومة السد الملكي ERP — النسخة الملكية 5.4.30
+   منظومة السد الملكي ERP — النسخة الملكية 5.4.31
    ✅ Logout يعمل الآن بشكل فوري ومضمون 100% للجميع
    ✅ المشاهد (Viewer) يرى جميع التبويبات لكن لا يمكنه التعديل
 ========================================================= */
 
 const CONFIG = {
   APP_NAME: 'منظومة شركة السد الملكي ERP',
-  VERSION: '5.4.30',
+  VERSION: '5.4.31',
   SUPPORT_WA: '218926822581',
   SUPPORT_EMAIL: 'shoshanshoshan12@gmail.com',
   KEYS: {
@@ -2930,7 +2930,8 @@ const STATUS_LABEL = { ok: 'متوفر', low: 'منخفض', out: 'نفد' };
 function currentUser() { return state.session?.user || (state.session ? findUser(state.session.userId) : null); }
 function isProtectedSalem(user) { const name = String(user?.name || '').toLowerCase(); const username = String(user?.username || '').toLowerCase(); return user?.role === 'owner' && (username === 'salem' || name.includes('salem')); }
 function currentUserRole() { const u = currentUser(); return u ? ROLE_PERMISSIONS[u.role] : null; }
-function canAccessOwnerPanel() { const u = currentUser(); return !Api.offlineMode && u?.role === 'owner' && (Api.isHost || isProtectedSalem(u)); }
+function isSalemAdminAccount(user) { return user?.role === 'owner' && String(user?.username || '').toLowerCase() === 'salem'; }
+function canAccessOwnerPanel() { return !Api.offlineMode && isSalemAdminAccount(currentUser()); }
 
 /* الصلاحية الفعلية لأي مستخدم = صلاحيات دوره + استثناءات فردية (permsOverride) يضبطها المالك */
 function userHasPermission(user, perm) {
@@ -3551,7 +3552,7 @@ function adminDate(value) {
 function renderAdminPanel(data = null) {
   const wrap = $('#adminContent'); if (!wrap) return;
   if (!Api.isHost || currentUser()?.role !== 'owner') {
-    wrap.innerHTML = `<div class="panel"><div class="panel-body denied-card"><svg class="ic-lg"><use href="#i-lock"/></svg><h3>⛔ لوحة غير متاحة</h3><p>لوحة المالك تعمل من جهاز الخادم أو بحساب سالم المحمي فقط.</p></div></div>`;
+    wrap.innerHTML = `<div class="panel"><div class="panel-body denied-card"><svg class="ic-lg"><use href="#i-lock"/></svg><h3>⛔ لوحة غير متاحة</h3><p>لوحة الإدارة متاحة لحساب سالم فقط، أما بقية الحسابات فتستخدم المنظومة بشكل طبيعي.</p></div></div>`;
     return;
   }
   if (data) adminPanelData = data;
@@ -3573,7 +3574,7 @@ function renderAdminPanel(data = null) {
   wrap.innerHTML = `
     <div class="admin-hero">
       <div class="admin-hero-content">
-        <div><h2>لوحة المالك</h2><p>مراقبة الجلسات وإدارة وصول المستخدمين بأمان من حساب المالك.</p></div>
+        <div><h2>لوحة المالك</h2><p>مراقبة الجلسات وإدارة وصول المستخدمين من حساب سالم الإداري فقط.</p></div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <span class="admin-live-badge">الخادم المحلي يعمل</span>
           <button class="btn btn-ghost btn-sm" id="btnAdminRefresh" type="button"><svg class="ic ic-sm"><use href="#i-refresh"/></svg> تحديث الآن</button>

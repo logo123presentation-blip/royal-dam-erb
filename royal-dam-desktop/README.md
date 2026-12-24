@@ -20,7 +20,7 @@ The host PC runs the embedded API on port `3210` and stores the company database
 
 On the host PC, create `.env` beside the development app with `ROYAL_DAM_SERVER_MODE=host` (host mode is already the default). On another device, create `.env` with `ROYAL_DAM_SERVER_MODE=client` and `API_BASE_URL=http://HOST-PC-LAN-IP:3210/api`; for an installed build, place that file in the Electron user-data folder shown by the app's installation profile. Then allow the app through Windows Firewall on the Private network. When the host is unavailable, the client uses its encrypted local cache for previously loaded records and queues normal project edits until the host returns. Account registration and AI/file extraction remain online-only.
 
-When the owner signs in on the host PC, the app opens the owner dashboard first. It shows live users through a heartbeat, marks inactive sessions offline, and can suspend or reactivate accounts. The admin API requires the owner role; normal owners are restricted to the host, while the protected `salem` owner account can open the dashboard from another device too.
+When the protected `salem` owner account signs in, the app opens the owner dashboard first. It shows live users through a heartbeat, marks inactive sessions offline, and can suspend or reactivate accounts. The admin API is restricted to the exact `salem` username; other owners and newly created accounts never receive the admin dashboard, even on the host PC.
 
 ## Folder guide
 

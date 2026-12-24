@@ -40,22 +40,22 @@ try {
   const viewerId = viewerLogin.data.user.id;
 
   assert.equal((await json('/api/presence/heartbeat', { method: 'POST', token: viewerToken, clientId: 'viewer-device' })).status, 200);
-  const overview = await json('/api/admin/overview', { token: ownerToken, clientId: 'host-owner' });
+  const overview = await json('/api/admin/overview', { token: salemToken, clientId: 'salem-device' });
   assert.equal(overview.status, 200);
   assert.equal(overview.data.users.find(user => user.id === viewerId).online, true);
   assert.ok(['mysql', 'offline-cache'].includes(overview.data.database));
-  assert.equal((await json('/api/admin/overview', { token: salemToken, clientId: 'salem-device' })).status, 200);
+  assert.equal((await json('/api/admin/overview', { token: ownerToken, clientId: 'host-owner' })).status, 403);
 
-  assert.ok([200, 202].includes((await json(`/api/admin/users/${viewerId}/logout`, { method: 'POST', token: ownerToken, clientId: 'host-owner' })).status));
+  assert.ok([200, 202].includes((await json(`/api/admin/users/${viewerId}/logout`, { method: 'POST', token: salemToken, clientId: 'salem-device' })).status));
   assert.ok([401, 403].includes((await json('/api/me', { token: viewerToken, clientId: 'viewer-device' })).status));
   const viewerRelogin = await json('/api/auth/login', { method: 'POST', body: { username: 'viewer', password } });
   assert.equal(viewerRelogin.status, 200);
 
-  assert.ok([200, 202].includes((await json(`/api/admin/users/${viewerId}/suspend`, { method: 'POST', token: ownerToken, clientId: 'host-owner', body: { reason: 'test suspension' } })).status));
+  assert.ok([200, 202].includes((await json(`/api/admin/users/${viewerId}/suspend`, { method: 'POST', token: salemToken, clientId: 'salem-device', body: { reason: 'test suspension' } })).status));
   assert.ok([401, 403].includes((await json('/api/me', { token: viewerToken, clientId: 'viewer-device' })).status));
   assert.equal((await json('/api/auth/login', { method: 'POST', body: { username: 'viewer', password } })).status, 403);
 
-  assert.ok([200, 202].includes((await json(`/api/admin/users/${viewerId}/resume`, { method: 'POST', token: ownerToken, clientId: 'host-owner' })).status));
+  assert.ok([200, 202].includes((await json(`/api/admin/users/${viewerId}/resume`, { method: 'POST', token: salemToken, clientId: 'salem-device' })).status));
   assert.equal((await json('/api/auth/login', { method: 'POST', body: { username: 'viewer', password } })).status, 200);
   console.log('PASS: host-owner admin presence and suspension flow.');
 } finally {
