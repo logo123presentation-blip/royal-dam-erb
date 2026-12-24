@@ -36,12 +36,33 @@ function sendUpdateState(state) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('updates:state', state);
 }
 
+function cleanReleaseText(value = '') {
+  return String(value)
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/p>/gi, '\n\n')
+    .replace(/<li[^>]*>/gi, '• ')
+    .replace(/<\/li>/gi, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/^#{1,6}\s*/gm, '')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 function getReleaseNotes(info = {}) {
   const notes = info.releaseNotes;
   if (Array.isArray(notes)) {
-    return notes.map(entry => typeof entry === 'string' ? entry : (entry?.note || entry?.releaseName || '')).filter(Boolean).join('\n');
+    return cleanReleaseText(notes.map(entry => typeof entry === 'string' ? entry : (entry?.note || entry?.releaseName || '')).filter(Boolean).join('\n'));
   }
-  return typeof notes === 'string' ? notes : '';
+  return typeof notes === 'string' ? cleanReleaseText(notes) : '';
 }
 
 function getJson(url) {
@@ -70,7 +91,7 @@ async function getReleaseHistory() {
       publishedAt: release.published_at || release.created_at || null,
       prerelease: !!release.prerelease,
       url: release.html_url || '',
-      notes: String(release.body || '').trim().slice(0, 1200),
+      notes: cleanReleaseText(release.body || '').slice(0, 1200),
     })).filter(release => release.version) : [],
   };
 }
