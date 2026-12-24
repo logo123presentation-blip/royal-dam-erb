@@ -295,6 +295,46 @@ html.theme-light .hamburger:hover{background:#EFF6FF;border-color:#2563EB;color:
 .update-button{position:relative;order:-1;color:var(--accent-gold-hover)!important;border-color:var(--accent-gold)!important}
 .update-button[hidden]{display:none!important}
 .update-arrow{font-size:1.35rem;line-height:1;display:block}
+.update-settings-panel{border-color:var(--accent-border);background:linear-gradient(135deg,var(--bg-card),rgba(30,64,175,.08))}
+.update-settings-panel .panel-head{background:linear-gradient(90deg,var(--accent-soft),transparent)}
+.update-settings-panel .ph-ic{background:var(--accent);color:#fff;box-shadow:0 0 18px var(--accent-soft)}
+.update-settings-status{padding:5px 11px;border:1px solid var(--border);border-radius:999px;color:var(--text-muted);font-size:.78rem;font-weight:900;white-space:nowrap}
+.update-settings-status[data-state="available"],.update-settings-status[data-state="downloaded"]{border-color:var(--accent-gold);color:var(--accent-gold-hover);background:var(--accent-gold-soft)}
+.update-settings-status[data-state="downloading"],.update-settings-status[data-state="checking"]{border-color:var(--accent-border);color:var(--accent-hover);background:var(--accent-soft)}
+.update-settings-status[data-state="error"]{border-color:rgba(239,68,68,.45);color:#FCA5A5;background:rgba(239,68,68,.1)}
+.update-settings-content{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap}
+.update-settings-copy{flex:1;min-width:240px}
+.update-settings-meta{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:9px}
+.update-settings-meta span{display:flex;align-items:center;gap:7px;color:var(--text-muted);font-size:.84rem}
+.update-settings-meta b{color:var(--text-white);font-weight:900}
+.update-settings-message{margin:0;line-height:1.75;color:var(--text-muted);font-size:.86rem}
+.update-settings-actions{display:flex;gap:9px;flex-wrap:wrap}
+.update-settings-actions button{min-width:156px}
+.admin-hero{position:relative;overflow:hidden;margin-bottom:18px;padding:24px;border:1px solid var(--accent-border);border-radius:var(--r-lg);background:linear-gradient(135deg,rgba(30,64,175,.28),var(--bg-card) 62%);box-shadow:var(--shadow-md)}
+.admin-hero::after{content:"";position:absolute;width:220px;height:220px;inset-inline-end:-80px;top:-105px;border-radius:50%;background:var(--accent);filter:blur(44px);opacity:.24;pointer-events:none}
+.admin-hero-content{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.admin-hero h2{margin:0 0 6px;color:var(--accent-gold-hover);font-size:1.35rem}
+.admin-hero p{margin:0;color:var(--text-muted);line-height:1.75}
+.admin-live-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.28);color:#34D399;font-size:.8rem;font-weight:900;white-space:nowrap}
+.admin-live-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.admin-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.admin-kpi{padding:16px 18px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-card);box-shadow:var(--shadow-sm)}
+.admin-kpi-label{color:var(--text-muted);font-size:.78rem;font-weight:800}
+.admin-kpi-value{display:block;margin-top:6px;color:var(--text-white);font-size:1.55rem;font-weight:950}
+.admin-kpi.online .admin-kpi-value{color:#34D399}
+.admin-kpi.suspended .admin-kpi-value{color:#FCA5A5}
+.admin-users-table .table-wrap{max-height:520px}
+.admin-users-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg-secondary)}
+.admin-users-toolbar .search-box{flex:1;min-width:210px;max-width:360px}
+.admin-users-toolbar select{width:auto;min-width:150px}
+.admin-presence{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:900;white-space:nowrap}
+.admin-presence::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.admin-presence.online{color:#34D399}.admin-presence.offline{color:var(--text-muted)}
+.admin-user-name{display:flex;align-items:center;gap:8px}
+.admin-user-name small{color:var(--text-muted);font-size:.72rem;font-weight:700}
+.admin-refresh-note{color:var(--text-muted);font-size:.76rem}
+@media (max-width:900px){.admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.admin-kpis{grid-template-columns:1fr}.admin-hero{padding:18px}.admin-hero h2{font-size:1.15rem}}
 
 /* Clock Chip */
 .clock-chip{
@@ -1192,10 +1232,11 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
       <button class="nav-btn" data-tab="reports"><svg class="ic"><use href="#i-print"/></svg><span>التقارير</span></button>
       <button class="nav-btn" data-tab="calculator"><svg class="ic"><use href="#i-calc"/></svg><span>الحاسبة</span></button>
       <button class="nav-btn" data-tab="settings"><svg class="ic"><use href="#i-gear"/></svg><span>الإعدادات</span></button>
+      <button class="nav-btn" data-tab="admin" data-host-admin hidden><svg class="ic"><use href="#i-crown"/></svg><span>لوحة المالك</span></button>
       <button class="nav-btn" data-tab="users" data-perm="manageUsers"><svg class="ic"><use href="#i-users"/></svg><span>المستخدمون</span></button>
       <button class="nav-btn" data-tab="credits"><svg class="ic"><use href="#i-info"/></svg><span>الدعم الفني والمنظومة</span></button>
     </nav>
-    <div class="sidebar-foot">الإصدار 5.4.29<br><b>النسخة الملكية</b></div>
+    <div class="sidebar-foot">الإصدار 5.4.30<br><b>النسخة الملكية</b></div>
   </aside>
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
@@ -1639,6 +1680,27 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
             <div style="margin-top:14px"><button class="btn btn-primary" id="btnChangePassword"><svg class="ic ic-sm"><use href="#i-lock"/></svg> تغيير كلمة المرور</button></div>
           </div>
         </div>
+        <div class="panel update-settings-panel" id="updateSettingsPanel" style="margin-bottom:18px">
+          <div class="panel-head">
+            <span class="ph-ic"><svg class="ic"><use href="#i-refresh"/></svg></span>
+            <div><h3>تحديث المنظومة</h3><div class="sub-text">تحقق من أحدث إصدار وثبّته مع الحفاظ على بياناتك</div></div>
+            <span class="panel-spacer"></span>
+            <span class="update-settings-status" id="settingsUpdateStatus" data-state="idle" role="status" aria-live="polite">جاهز للتحقق</span>
+          </div>
+          <div class="panel-body update-settings-content">
+            <div class="update-settings-copy">
+              <div class="update-settings-meta">
+                <span>الإصدار المثبت <b id="settingsCurrentVersion">—</b></span>
+                <span>أحدث إصدار <b id="settingsLatestVersion">غير معروف</b></span>
+              </div>
+              <p class="update-settings-message" id="settingsUpdateMessage">اضغط «تحقق من التحديثات» للبحث عن إصدار جديد.</p>
+            </div>
+            <div class="update-settings-actions">
+              <button class="btn btn-ghost" id="btnSettingsCheckUpdate" type="button"><svg class="ic ic-sm"><use href="#i-refresh"/></svg> تحقق من التحديثات</button>
+              <button class="btn btn-gold" id="btnSettingsUpdateAction" type="button" hidden>تحديث الآن</button>
+            </div>
+          </div>
+        </div>
         <div class="grid-2">
           <div class="panel">
             <div class="panel-head"><span class="ph-ic"><svg class="ic"><use href="#i-gear"/></svg></span><h3>بيانات الشركة</h3></div>
@@ -1678,6 +1740,10 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
             </div>
           </div>
         </div>
+      </section>
+
+      <section class="view" id="view-admin">
+        <div id="adminContent"></div>
       </section>
 
       <section class="view" id="view-users">
@@ -2202,7 +2268,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
     <div class="update-glow"></div>
     <div class="update-icon" aria-hidden="true">↟</div>
     <h2 id="updateTitle">تحديث جديد متاح</h2>
-    <p id="updateMessage">نسخة جديدة من منظومة السد الملكي جاهزة. يمكنك تنزيلها الآن أو المتابعة لاحقًا.</p>
+    <p id="updateMessage">يتوفر إصدار جديد. هل تريد تنزيله الآن أم تذكيرك لاحقًا؟</p>
     <div class="update-version" id="updateVersion"></div>
     <div class="update-notes-wrap">
       <div class="update-notes-title">ما الجديد في هذا التحديث؟</div>
@@ -2214,7 +2280,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
     </div>
     <div class="update-actions">
       <button class="btn btn-gold" id="btnUpdateNow">تحديث الآن</button>
-      <button class="btn btn-ghost" id="btnUpdateLater">لاحقًا</button>
+      <button class="btn btn-ghost" id="btnUpdateLater">تذكير لاحقًا</button>
     </div>
   </div>
 </div>
@@ -2226,14 +2292,14 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
 'use strict';
 
 /* =========================================================
-   منظومة السد الملكي ERP — النسخة الملكية 5.4.29
+   منظومة السد الملكي ERP — النسخة الملكية 5.4.30
    ✅ Logout يعمل الآن بشكل فوري ومضمون 100% للجميع
    ✅ المشاهد (Viewer) يرى جميع التبويبات لكن لا يمكنه التعديل
 ========================================================= */
 
 const CONFIG = {
   APP_NAME: 'منظومة شركة السد الملكي ERP',
-  VERSION: '5.4.1',
+  VERSION: '5.4.30',
   SUPPORT_WA: '218926822581',
   SUPPORT_EMAIL: 'shoshanshoshan12@gmail.com',
   KEYS: {
@@ -2263,7 +2329,7 @@ const ROLE_PERMISSIONS = {
     badgeClass: 'owner',
     perms: new Set([
       'viewDashboard','viewProjects','viewPurchases','viewWorkers','viewTreasury',
-      'viewMaterials','viewTakeoffs','viewReports','viewCalculator','viewSettings','viewUsers','viewCredits',
+      'viewMaterials','viewTakeoffs','viewReports','viewCalculator','viewSettings','viewUsers','viewCredits','viewAdmin',
       'editProjects','editPurchases','editWorkers','editTreasury','editMaterials','editTakeoffs','editSettings','editUsers',
       'ownerWithdraw','logoutAll','manageUsers'
     ])
@@ -2333,6 +2399,67 @@ const DEFAULT_USERS = [];
 /* ===== Cloud API Layer — robust token persistence, single-flight refresh & session management ===== */
 const Storage = { read: (_k, fallback) => fallback, write: () => true, remove: () => true };
 
+/* ===== Device offline cache =====
+   Business records are cached only when the host cannot be reached. Mutations
+   are queued per account and replayed after the host becomes available again. */
+const OfflineStore = {
+  loaded: false,
+  cache: {},
+  queue: [],
+  user: null,
+  async load() {
+    if (this.loaded) return;
+    try {
+      const saved = window.electronAPI?.get ? await window.electronAPI.get('offlineBusinessCache') : JSON.parse(localStorage.getItem('royal_dam_offline_cache') || 'null');
+      if (saved && typeof saved === 'object') {
+        this.cache = saved.cache && typeof saved.cache === 'object' ? saved.cache : {};
+        this.queue = Array.isArray(saved.queue) ? saved.queue : [];
+        this.user = saved.user || null;
+      }
+    } catch (_) {}
+    this.loaded = true;
+  },
+  async save() {
+    const value = { cache: this.cache, queue: this.queue, user: this.user };
+    try {
+      if (window.electronAPI?.set) await window.electronAPI.set('offlineBusinessCache', value);
+      else localStorage.setItem('royal_dam_offline_cache', JSON.stringify(value));
+    } catch (_) {}
+  },
+  clone(value) {
+    return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+  },
+  async get(path) {
+    await this.load();
+    return this.clone(this.cache[path]);
+  },
+  async set(path, value) {
+    await this.load();
+    this.cache[path] = this.clone(value);
+    await this.save();
+  },
+  async setUser(user) {
+    await this.load();
+    this.user = this.clone(user);
+    await this.save();
+  },
+  async clearUser() {
+    await this.load();
+    this.user = null;
+    await this.save();
+  },
+  async addQueue(operation) {
+    await this.load();
+    this.queue.push({ id: crypto.randomUUID(), ownerId: this.user?.id || null, createdAt: nowISO(), ...operation });
+    await this.save();
+  },
+  async removeQueue(id) {
+    await this.load();
+    this.queue = this.queue.filter(item => item.id !== id);
+    await this.save();
+  }
+};
+
 let isSessionTransitioning = false;
 let refreshPromise = null;
 
@@ -2386,11 +2513,27 @@ const Api = {
   base: 'http://127.0.0.1:3000/api',
   accessToken: null,
   refreshToken: null,
+  offlineMode: false,
+  isHost: false,
+  clientId: null,
+  presenceTimer: null,
 
   async init() {
+    await OfflineStore.load();
     try {
       const c = await window.electronAPI?.config?.();
       this.base = c?.apiBaseUrl || this.base;
+      this.isHost = c?.serverMode === 'host';
+      state.isHost = this.isHost;
+    } catch (_) {}
+
+    try {
+      this.clientId = window.electronAPI?.get ? await window.electronAPI.get('presenceClientId') : localStorage.getItem('royal_dam_presence_client_id');
+      if (!this.clientId) {
+        this.clientId = globalThis.crypto?.randomUUID?.() || `client-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        if (window.electronAPI?.set) await window.electronAPI.set('presenceClientId', this.clientId);
+        else localStorage.setItem('royal_dam_presence_client_id', this.clientId);
+      }
     } catch (_) {}
 
     let at = null, rt = null;
@@ -2416,10 +2559,13 @@ const Api = {
         if (this.refreshToken) await window.electronAPI.set('refreshToken', this.refreshToken);
       }
     } catch (_) {}
-
+    if (t.user) await OfflineStore.setUser(t.user);
+    this.offlineMode = false;
+    this.startPresence();
   },
 
   async clearTokens() {
+    this.stopPresence();
     this.accessToken = null;
     this.refreshToken = null;
     try {
@@ -2428,6 +2574,35 @@ const Api = {
         await window.electronAPI.remove('refreshToken');
       }
     } catch (_) {}
+  },
+
+  startPresence() {
+    if (this.presenceTimer || !this.accessToken || this.offlineMode) return;
+    const beat = () => { if (this.accessToken && !this.offlineMode) this.post('/presence/heartbeat', {}, { maxAttempts: 1, timeoutMs: 5000 }).catch(() => {}); };
+    beat();
+    this.presenceTimer = setInterval(beat, 20_000);
+  },
+
+  stopPresence() {
+    if (this.presenceTimer) clearInterval(this.presenceTimer);
+    this.presenceTimer = null;
+  },
+
+  async flushOfflineQueue() {
+    await OfflineStore.load();
+    if (!this.accessToken || !OfflineStore.queue.length) return { flushed: 0, remaining: OfflineStore.queue.length };
+    let flushed = 0;
+    for (const item of [...OfflineStore.queue]) {
+      if (item.ownerId && OfflineStore.user?.id && item.ownerId !== OfflineStore.user.id) continue;
+      try {
+        await this.request(item.path, { method: item.method, body: item.body, _offlineReplay: true, timeoutMs: 10000, maxAttempts: 1 });
+        await OfflineStore.removeQueue(item.id);
+        flushed++;
+      } catch (_) {
+        break;
+      }
+    }
+    return { flushed, remaining: OfflineStore.queue.length };
   },
 
   async refreshSession() {
@@ -2466,8 +2641,49 @@ const Api = {
     return refreshPromise;
   },
 
+  async makeOfflineMutation(path, method, rawBody) {
+    if (method === 'GET' || method === 'DELETE' && !/^\/(projects|purchases|workers|treasury|materials)\//.test(path) || method !== 'DELETE' && typeof rawBody !== 'string') return undefined;
+    let data;
+    try { data = JSON.parse(rawBody || '{}'); } catch (_) { return undefined; }
+    const collectionMatch = path.match(/^\/(projects|purchases|workers|treasury|materials)(?:\/([^/]+))?$/);
+    if (collectionMatch) {
+      const [, collection, id] = collectionMatch;
+      const cachePath = `/${collection}`;
+      const list = await OfflineStore.get(cachePath) || [];
+      if (!Array.isArray(list)) return undefined;
+      if (method === 'POST') {
+        const record = { ...data, id: data.id || crypto.randomUUID(), createdAt: data.createdAt || nowISO(), updatedAt: nowISO() };
+        list.push(record);
+        await OfflineStore.set(cachePath, list);
+        await OfflineStore.addQueue({ path, method, body: JSON.stringify(record) });
+        return { ...record, syncStatus: 'pending' };
+      }
+      const index = list.findIndex(item => item.id === id);
+      if (index < 0) return undefined;
+      if (method === 'PUT') {
+        const record = { ...list[index], ...data, id, updatedAt: nowISO() };
+        list[index] = record;
+        await OfflineStore.set(cachePath, list);
+        await OfflineStore.addQueue({ path, method, body: JSON.stringify(record) });
+        return { ...record, syncStatus: 'pending' };
+      }
+      list.splice(index, 1);
+      await OfflineStore.set(cachePath, list);
+      await OfflineStore.addQueue({ path, method, body: '' });
+      return null;
+    }
+    if (path === '/settings' && method === 'PUT') {
+      const settings = { ...(await OfflineStore.get(path) || {}), ...data, id: 'global', updatedAt: nowISO() };
+      await OfflineStore.set(path, settings);
+      await OfflineStore.addQueue({ path, method, body: JSON.stringify(settings) });
+      return { ...settings, syncStatus: 'pending' };
+    }
+    return undefined;
+  },
+
   async request(path, options = {}) {
     const isAuthRoute = path.startsWith('/auth/');
+    const method = String(options.method || 'GET').toUpperCase();
 
     // Proactive token refresh if access token is near expiry
     if (!isAuthRoute && this.accessToken && isTokenExpired(this.accessToken, 30)) {
@@ -2486,6 +2702,7 @@ const Api = {
     if (this.accessToken) {
       headers.Authorization = `Bearer ${this.accessToken}`;
     }
+    if (this.clientId) headers['X-Client-Id'] = this.clientId;
 
     let res = null;
     let netErr = null;
@@ -2524,9 +2741,31 @@ const Api = {
           }
         } catch (_) {}
       }
-      setConnection(false);
       const isTimeout = netErr?.name === 'AbortError';
       const msg = isTimeout ? 'انتهت مهلة الاتصال بالخادم' : 'تعذر الاتصال بالخادم — يرجى التأكد من تشغيل الخادم';
+      if (options._offlineReplay) throw new Error(msg);
+      if (!isAuthRoute) {
+        const cached = method === 'GET' ? await OfflineStore.get(path) : undefined;
+        if (method === 'GET' && cached !== undefined && !options.skipOfflineCache) {
+          this.offlineMode = true;
+          setConnection('pending');
+          return cached;
+        }
+        if (method === 'GET' && path === '/sync-status') {
+          this.offlineMode = true;
+          setConnection('pending');
+          return { online: false, queued: OfflineStore.queue.length, lastSync: null };
+        }
+        if (['POST', 'PUT', 'DELETE'].includes(method) && !isFormData) {
+          const queued = await this.makeOfflineMutation(path, method, options.body);
+          if (queued !== undefined) {
+            this.offlineMode = true;
+            setConnection('pending');
+            return queued;
+          }
+        }
+      }
+      setConnection(false);
       throw new Error(msg);
     }
 
@@ -2549,13 +2788,14 @@ const Api = {
     // 403: Forbidden or Trial expired
     if (res.status === 403) {
       const body = await res.json().catch(() => ({}));
-      if (body.message && body.message.includes('تجريبية')) {
+      if (body.message && (body.message.includes('تجريبية') || body.message.includes('تعليق'))) {
         handleSessionExpired(body.message);
       }
       throw new Error(body.message || 'ليس لديك الصلاحية المطلوبة');
     }
 
     if (res.status === 204) {
+      this.offlineMode = false;
       setConnection(true);
       return null;
     }
@@ -2574,6 +2814,8 @@ const Api = {
       throw new Error(body.message || 'حدث خطأ في الخادم');
     }
 
+    this.offlineMode = false;
+    if (method === 'GET' && !options.skipOfflineCache) await OfflineStore.set(path, body);
     setConnection(body.syncStatus === 'pending' ? 'pending' : true);
     return body;
   },
@@ -2619,6 +2861,7 @@ function setConnection(status) {
 const state = {
   projects: [], purchases: [], workers: [], treasury: [], materials: [], quantityTakeoffs: [],
   settings: { ...DEFAULT_SETTINGS }, users: [], session: null,
+  isHost: false,
   ui: {
     tab: 'dashboard', projectSearch: '', purchaseSearch: '', purchaseFilter: 'all',
     workerSearch: '', workerSite: 'all', trxSearch: '', materialSearch: '', materialSite: 'all', takeoffSearch: '',
@@ -2687,6 +2930,7 @@ const STATUS_LABEL = { ok: 'متوفر', low: 'منخفض', out: 'نفد' };
 function currentUser() { return state.session?.user || (state.session ? findUser(state.session.userId) : null); }
 function isProtectedSalem(user) { const name = String(user?.name || '').toLowerCase(); const username = String(user?.username || '').toLowerCase(); return user?.role === 'owner' && (username === 'salem' || name.includes('salem')); }
 function currentUserRole() { const u = currentUser(); return u ? ROLE_PERMISSIONS[u.role] : null; }
+function canAccessOwnerPanel() { const u = currentUser(); return !Api.offlineMode && u?.role === 'owner' && (Api.isHost || isProtectedSalem(u)); }
 
 /* الصلاحية الفعلية لأي مستخدم = صلاحيات دوره + استثناءات فردية (permsOverride) يضبطها المالك */
 function userHasPermission(user, perm) {
@@ -2702,9 +2946,10 @@ function canView(tab) {
   const map = {
     dashboard:'viewDashboard', projects:'viewProjects', purchases:'viewPurchases',
     workers:'viewWorkers', treasury:'viewTreasury', materials:'viewMaterials', takeoffs:'viewTakeoffs',
-    reports:'viewReports', calculator:'viewCalculator', settings:'viewSettings',
+    reports:'viewReports', calculator:'viewCalculator', settings:'viewSettings', admin:'viewAdmin',
     users:'viewUsers', credits:'viewCredits'
   };
+  if (tab === 'admin' && !canAccessOwnerPanel()) return false;
   return hasPermission(map[tab]);
 }
 
@@ -2718,6 +2963,13 @@ function applyPermissions() {
   /* تبويبة المستخدمين */
   const usersTab = document.querySelector('.nav-btn[data-tab="users"]');
   if (usersTab) usersTab.style.display = hasPermission('viewUsers') ? '' : 'none';
+
+  const adminTab = document.querySelector('.nav-btn[data-tab="admin"]');
+  if (adminTab) {
+    const showAdmin = canAccessOwnerPanel() && hasPermission('viewAdmin');
+    adminTab.hidden = !showAdmin;
+    adminTab.style.display = showAdmin ? '' : 'none';
+  }
 
   /* منطقة المالك الحصرية */
   const oz = $('#ownerZone');
@@ -2755,8 +3007,84 @@ function toast(message, type = 'success') {
 }
 
 /* ===== In-app updater ===== */
+const UPDATE_STATUS_LABELS = {
+  idle: 'جاهز للتحقق',
+  checking: 'جارٍ التحقق...',
+  none: 'النسخة محدثة',
+  available: 'تحديث متاح',
+  downloading: 'جارٍ التنزيل...',
+  downloaded: 'جاهز للتثبيت',
+  error: 'تعذر التحقق',
+};
+
+function renderSettingsUpdateState() {
+  const stateName = updateState.state || 'idle';
+  const status = $('#settingsUpdateStatus');
+  const currentVersion = $('#settingsCurrentVersion');
+  const latestVersion = $('#settingsLatestVersion');
+  const message = $('#settingsUpdateMessage');
+  const checkButton = $('#btnSettingsCheckUpdate');
+  const actionButton = $('#btnSettingsUpdateAction');
+  const isBusy = ['checking', 'downloading'].includes(stateName);
+
+  if (status) {
+    status.dataset.state = stateName;
+    status.textContent = UPDATE_STATUS_LABELS[stateName] || 'حالة التحديث';
+  }
+  if (currentVersion && updateState.currentVersion) currentVersion.textContent = updateState.currentVersion;
+  if (latestVersion) latestVersion.textContent = updateState.version || (stateName === 'none' ? updateState.currentVersion || 'الحالي' : 'غير معروف');
+  if (checkButton) checkButton.disabled = isBusy;
+  if (actionButton) {
+    const canDownload = stateName === 'available';
+    const canInstall = stateName === 'downloaded';
+    actionButton.hidden = !canDownload && !canInstall;
+    actionButton.disabled = stateName === 'downloading';
+    actionButton.textContent = canInstall ? 'إعادة التشغيل والتثبيت' : 'تنزيل التحديث';
+  }
+
+  if (message) {
+    const messages = {
+      idle: 'اضغط «تحقق من التحديثات» للبحث عن إصدار جديد.',
+      checking: 'يتم الآن فحص خادم التحديثات...',
+      none: 'أنت تستخدم أحدث إصدار متاح.',
+      available: 'يتوفر إصدار جديد. هل تريد تنزيله الآن أم تذكيرك لاحقًا؟',
+      downloading: `يتم تنزيل الإصدار ${updateState.version || 'الجديد'} في الخلفية${updateState.percent ? ` — ${Math.round(updateState.percent)}%` : '...'}.`,
+      downloaded: 'اكتمل التنزيل. أعد تشغيل التطبيق الآن لتثبيت التحديث مع الحفاظ على بياناتك.',
+      error: updateState.message || 'تعذر الوصول إلى خادم التحديثات. تحقق من الإنترنت وحاول مرة أخرى.',
+    };
+    message.textContent = messages[stateName] || messages.idle;
+  }
+}
+
+async function loadInstalledVersion() {
+  try {
+    const config = await window.electronAPI?.config?.();
+    if (config?.version) {
+      updateState.currentVersion = config.version;
+      renderSettingsUpdateState();
+    }
+  } catch (_) {}
+}
+
+async function performUpdateAction(api = window.electronAPI?.updates) {
+  if (!api) return;
+  if (updateState.state === 'available') {
+    renderUpdateState({ state: 'downloading', percent: 0 });
+    try { await api.download?.(); } catch (error) { renderUpdateState({ state: 'error', silent: false, message: error?.message || 'تعذر تنزيل التحديث' }); }
+    return;
+  }
+  if (updateState.state === 'downloaded') {
+    const buttons = [$('#btnUpdateNow'), $('#btnSettingsUpdateAction')].filter(Boolean);
+    buttons.forEach(button => { button.disabled = true; button.textContent = 'جاري إعادة التشغيل...'; });
+    const updateMessage = $('#updateMessage');
+    if (updateMessage) updateMessage.textContent = 'سيغلق التطبيق لحظيًا ويعاد فتحه تلقائيًا بعد اكتمال التحديث.';
+    try { await api.install?.(); } catch (error) { renderUpdateState({ state: 'error', silent: false, message: error?.message || 'تعذر تثبيت التحديث' }); }
+  }
+}
+
 function renderUpdateState(nextState = updateState) {
   updateState = { ...updateState, ...nextState };
+  renderSettingsUpdateState();
   const button = $('#btnUpdateAvailable');
   const modal = $('#updateModal');
   const message = $('#updateMessage');
@@ -2778,14 +3106,14 @@ function renderUpdateState(nextState = updateState) {
   if (progressText) progressText.textContent = `${Math.max(0, Math.min(100, Number(updateState.percent) || (stateName === 'downloaded' ? 100 : 0)))}%`;
 
   if (stateName === 'available') {
-    if (message) message.textContent = 'نسخة جديدة من منظومة السد الملكي جاهزة. يمكنك تنزيلها الآن أو المتابعة لاحقًا.';
+    if (message) message.textContent = 'يتوفر إصدار جديد. هل تريد تنزيله الآن أم تذكيرك لاحقًا؟';
     if (updateNow) { updateNow.disabled = false; updateNow.textContent = 'تحديث الآن'; }
   } else if (stateName === 'downloading') {
     if (message) message.textContent = 'جاري تنزيل التحديث في الخلفية. يمكنك الانتظار أو إغلاق هذه النافذة والمتابعة في العمل.';
     if (updateNow) { updateNow.disabled = true; updateNow.textContent = 'جاري التنزيل...'; }
   } else if (stateName === 'downloaded') {
     if (message) message.textContent = 'اكتمل تنزيل التحديث. اضغط إعادة التشغيل ليتم تثبيته في نفس المكان مع الحفاظ على بياناتك ومستخدميك.';
-    if (updateNow) { updateNow.disabled = false; updateNow.textContent = 'إعادة التشغيل'; }
+    if (updateNow) { updateNow.disabled = false; updateNow.textContent = 'إعادة التشغيل والتثبيت'; }
   }
 }
 
@@ -2820,20 +3148,11 @@ function bindUpdateEvents() {
   });
   $('#btnUpdateAvailable')?.addEventListener('click', openUpdateModal);
   $('#btnUpdateLater')?.addEventListener('click', closeUpdateModal);
-  $('#btnUpdateNow')?.addEventListener('click', async () => {
-    if (updateState.state === 'available') {
-      renderUpdateState({ state: 'downloading', percent: 0 });
-      try { await api.download?.(); } catch (error) { toast(error?.message || 'تعذر تنزيل التحديث', 'error'); }
-      return;
-    }
-    if (updateState.state === 'downloaded') {
-      const button = $('#btnUpdateNow');
-      if (button) { button.disabled = true; button.textContent = 'جاري إعادة التشغيل...'; }
-      const updateMessage = $('#updateMessage');
-      if (updateMessage) updateMessage.textContent = 'سيغلق التطبيق لحظيًا ويعاد فتحه تلقائيًا بعد اكتمال التحديث.';
-      try { await api.install?.(); } catch (error) { toast(error?.message || 'تعذر تثبيت التحديث', 'error'); }
-    }
-  });
+  $('#btnUpdateNow')?.addEventListener('click', () => performUpdateAction(api));
+  $('#btnSettingsCheckUpdate')?.addEventListener('click', requestUpdateCheck);
+  $('#btnSettingsUpdateAction')?.addEventListener('click', () => performUpdateAction(api));
+  loadInstalledVersion();
+  renderSettingsUpdateState();
 }
 
 /* ===== Date Input Enhancement ===== */
@@ -3056,11 +3375,13 @@ function showApp() {
   applyTheme();
   applyLanguage();
 
-  let targetTab = 'dashboard';
-  try {
-    const lastTab = sessionStorage.getItem('royal_dam_active_tab');
-    if (lastTab && canView(lastTab)) targetTab = lastTab;
-  } catch (_) {}
+  let targetTab = canAccessOwnerPanel() ? 'admin' : 'dashboard';
+  if (targetTab !== 'admin') {
+    try {
+      const lastTab = sessionStorage.getItem('royal_dam_active_tab');
+      if (lastTab && canView(lastTab)) targetTab = lastTab;
+    } catch (_) {}
+  }
   switchTab(targetTab);
 }
 
@@ -3096,6 +3417,7 @@ async function handleLogin(e) {
   };
   state.session.user = user;
   await Api.setTokens(login);
+  await Api.flushOfflineQueue();
   const remembered = $('#rememberMe')?.checked;
   try {
     if (window.electronAPI?.set) {
@@ -3135,10 +3457,12 @@ async function handleRegister(e) {
 async function logoutCurrentUser(forced = false, forcedMessage = '') {
   if (!forced && !confirm('هل تريد تسجيل الخروج من حسابك الحالي؟')) return;
 
+  try { if (Api.accessToken) await Api.post('/presence/leave', {}, { maxAttempts: 1, timeoutMs: 3000, skipOfflineCache: true }); } catch (_) {}
   try { if (Api.accessToken) await Api.post('/auth/logout', {}); } catch (_) {}
   state.session = null;
   aiChatHistory = [];
   await Api.clearTokens();
+  await OfflineStore.clearUser();
   closeAllModals();
   closeSidebar();
 
@@ -3204,15 +3528,131 @@ function updateUserChip() {
 const TAB_TITLES = {
   dashboard: 'لوحة التحكم', projects: 'المشاريع', purchases: 'فواتير المشتريات',
   workers: 'العمال', treasury: 'الخزينة وسجل الحركات', materials: 'المواد والتوريدات', takeoffs: 'حصر الكميات بالذكاء الاصطناعي',
-  reports: 'التقارير', calculator: 'الحاسبة', settings: 'الإعدادات',
+  reports: 'التقارير', calculator: 'الحاسبة', settings: 'الإعدادات', admin: 'لوحة المالك',
   users: 'إدارة المستخدمين', credits: 'الدعم الفني والمنظومة',
 };
 const RENDERERS = {
   dashboard: renderDashboard, projects: renderProjects, purchases: renderPurchases,
   workers: renderWorkers, treasury: renderTreasury, materials: renderMaterials, takeoffs: renderQuantityTakeoffs,
-  reports: renderReports, calculator: renderCalculator, settings: renderSettings,
+  reports: renderReports, calculator: renderCalculator, settings: renderSettings, admin: renderAdminPanel,
   users: renderUsers, credits: () => {},
 };
+
+let adminRefreshTimer = null;
+let adminPanelData = null;
+let adminUserSearch = '';
+let adminUserFilter = 'all';
+function hostOwnerReady() { return canAccessOwnerPanel() && hasPermission('viewAdmin'); }
+function adminDate(value) {
+  if (!value) return 'لا توجد حركة';
+  try { return new Date(value).toLocaleString(CURRENT_LANG === 'en' ? 'en-US' : 'ar-LY', { dateStyle: 'short', timeStyle: 'short' }); }
+  catch { return '—'; }
+}
+function renderAdminPanel(data = null) {
+  const wrap = $('#adminContent'); if (!wrap) return;
+  if (!Api.isHost || currentUser()?.role !== 'owner') {
+    wrap.innerHTML = `<div class="panel"><div class="panel-body denied-card"><svg class="ic-lg"><use href="#i-lock"/></svg><h3>⛔ لوحة غير متاحة</h3><p>لوحة المالك تعمل من جهاز الخادم أو بحساب سالم المحمي فقط.</p></div></div>`;
+    return;
+  }
+  if (data) adminPanelData = data;
+  data = data || adminPanelData;
+  if (!data) {
+    wrap.innerHTML = `<div class="panel"><div class="panel-body empty"><span class="ai-working-spinner">↻</span><h3>جارٍ تحميل لوحة المالك...</h3><p>يتم قراءة حالة المستخدمين من الخادم المحلي.</p></div></div>`;
+    return;
+  }
+  const allUsers = Array.isArray(data.users) ? data.users : [];
+  const search = adminUserSearch.trim().toLowerCase();
+  const users = allUsers.filter(user => {
+    const matchesSearch = !search || [user.name, user.username, user.role].some(value => String(value || '').toLowerCase().includes(search));
+    const matchesFilter = adminUserFilter === 'all'
+      || (adminUserFilter === 'online' && user.online && !user.suspendedAt)
+      || (adminUserFilter === 'offline' && !user.online && !user.suspendedAt)
+      || (adminUserFilter === 'suspended' && !!user.suspendedAt);
+    return matchesSearch && matchesFilter;
+  });
+  wrap.innerHTML = `
+    <div class="admin-hero">
+      <div class="admin-hero-content">
+        <div><h2>لوحة المالك</h2><p>مراقبة الجلسات وإدارة وصول المستخدمين بأمان من حساب المالك.</p></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="admin-live-badge">الخادم المحلي يعمل</span>
+          <button class="btn btn-ghost btn-sm" id="btnAdminRefresh" type="button"><svg class="ic ic-sm"><use href="#i-refresh"/></svg> تحديث الآن</button>
+          <button class="btn btn-danger btn-sm" id="btnAdminLogoutAll" type="button"><svg class="ic ic-sm"><use href="#i-logout-all"/></svg> إنهاء جلسات الآخرين</button>
+        </div>
+      </div>
+      <div class="admin-refresh-note" style="position:relative;z-index:1;margin-top:14px">قاعدة البيانات: <b>${esc(data.database === 'mysql' ? 'MySQL متصلة' : 'التخزين المحلي')}</b> · آخر مزامنة: ${esc(adminDate(data.lastSync))}</div>
+    </div>
+    <div class="admin-kpis">
+      <div class="admin-kpi online"><span class="admin-kpi-label">المستخدمون المتصلون</span><b class="admin-kpi-value">${toNumber(data.onlineCount)}</b></div>
+      <div class="admin-kpi"><span class="admin-kpi-label">إجمالي الحسابات</span><b class="admin-kpi-value">${toNumber(data.totalUsers)}</b></div>
+      <div class="admin-kpi suspended"><span class="admin-kpi-label">الحسابات المعلقة</span><b class="admin-kpi-value">${toNumber(data.suspendedCount)}</b></div>
+      <div class="admin-kpi"><span class="admin-kpi-label">عمليات بانتظار المزامنة</span><b class="admin-kpi-value">${toNumber(data.queued)}</b></div>
+    </div>
+    <div class="panel admin-users-table">
+      <div class="panel-head"><span class="ph-ic"><svg class="ic"><use href="#i-users"/></svg></span><h3>المستخدمون والجلسات الحالية</h3><span class="panel-spacer"></span><span class="admin-refresh-note">آخر فحص: ${esc(adminDate(data.generatedAt))}</span></div>
+      <div class="admin-users-toolbar">
+        <div class="search-box"><svg class="ic"><use href="#i-search"/></svg><input id="adminUserSearch" value="${esc(adminUserSearch)}" placeholder="ابحث بالاسم أو اسم المستخدم..." autocomplete="off"></div>
+        <select id="adminUserFilter" aria-label="تصفية المستخدمين"><option value="all" ${adminUserFilter === 'all' ? 'selected' : ''}>كل الحسابات</option><option value="online" ${adminUserFilter === 'online' ? 'selected' : ''}>المتصلون الآن</option><option value="offline" ${adminUserFilter === 'offline' ? 'selected' : ''}>غير المتصلين</option><option value="suspended" ${adminUserFilter === 'suspended' ? 'selected' : ''}>المعلقون</option></select>
+        <span class="count-pill">${users.length} من ${allUsers.length}</span>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>المستخدم</th><th>الدور</th><th>الحالة</th><th>آخر نشاط</th><th>الأجهزة</th><th>الإجراء</th></tr></thead><tbody>
+          ${users.length ? users.map(u => {
+            const role = ROLE_PERMISSIONS[u.role] || {};
+            const isCurrent = u.id === currentUser()?.id;
+            const status = u.suspendedAt
+              ? `<span class="badge danger">معلق</span>`
+              : `<span class="admin-presence ${u.online ? 'online' : 'offline'}">${u.online ? 'متصل' : 'غير متصل'}</span>`;
+            const action = isCurrent
+              ? '<span class="badge read-only">جلستك الحالية</span>'
+              : u.isProtected
+                ? '<span class="badge read-only">حساب محمي</span>'
+                : u.suspendedAt
+                  ? `<button class="btn btn-sm btn-primary" type="button" data-admin-action="resume" data-admin-id="${esc(u.id)}">إلغاء التعليق</button>`
+                  : `<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm btn-danger" type="button" data-admin-action="suspend" data-admin-id="${esc(u.id)}">تعليق الحساب</button>${u.online ? `<button class="btn btn-sm btn-ghost" type="button" data-admin-action="logout" data-admin-id="${esc(u.id)}">إنهاء الجلسة</button>` : ''}</div>`;
+            return `<tr><td class="wrap"><div class="admin-user-name"><b>${esc(u.name || u.username)}</b>${u.username ? `<small dir="ltr">${esc(u.username)}</small>` : ''}</div></td><td><span class="badge ${role.badgeClass || ''}">${esc(role.label || u.role || '—')}</span></td><td>${status}</td><td class="sub-text">${esc(adminDate(u.lastSeen))}</td><td class="num">${u.online ? toNumber(u.deviceCount) : '—'}</td><td class="actions">${action}</td></tr>`;
+          }).join('') : '<tr><td colspan="6"><div class="empty"><h3>لا توجد حسابات</h3></div></td></tr>'}
+        </tbody></table>
+      </div>
+    </div>`;
+  $('#btnAdminRefresh')?.addEventListener('click', () => refreshAdminPanel(true));
+  $('#btnAdminLogoutAll')?.addEventListener('click', logoutAllAdminUsers);
+  $('#adminUserSearch')?.addEventListener('input', event => { adminUserSearch = event.target.value; renderAdminPanel(); const input = $('#adminUserSearch'); if (input) { input.focus(); input.setSelectionRange(adminUserSearch.length, adminUserSearch.length); } });
+  $('#adminUserFilter')?.addEventListener('change', event => { adminUserFilter = event.target.value; renderAdminPanel(); });
+  wrap.querySelectorAll('[data-admin-action]').forEach(button => button.addEventListener('click', () => changeAdminUserStatus(button.dataset.adminId, button.dataset.adminAction)));
+}
+async function refreshAdminPanel(showError = false) {
+  if (!hostOwnerReady()) return;
+  try { renderAdminPanel(await Api.get('/admin/overview', { maxAttempts: 1, timeoutMs: 7000, skipOfflineCache: true })); }
+  catch (error) { if (showError) toast(error.message || 'تعذر تحديث لوحة المالك', 'error'); }
+}
+function startAdminPanelRefresh() {
+  if (adminRefreshTimer) clearInterval(adminRefreshTimer);
+  adminRefreshTimer = null;
+  if (!hostOwnerReady()) return;
+  refreshAdminPanel();
+  adminRefreshTimer = setInterval(() => { if (state.ui.tab === 'admin') refreshAdminPanel(); }, 15_000);
+}
+function stopAdminPanelRefresh() { if (adminRefreshTimer) clearInterval(adminRefreshTimer); adminRefreshTimer = null; }
+async function logoutAllAdminUsers() {
+  if (!hostOwnerReady() || !confirm('سيتم إنهاء جلسات جميع المستخدمين الآخرين، ولن يتم تسجيل خروجك أنت. هل تريد المتابعة؟')) return;
+  try {
+    await Api.post('/admin/logout-all-users', {}, { skipOfflineCache: true });
+    toast('تم إنهاء جلسات المستخدمين الآخرين');
+    await refreshAdminPanel();
+  } catch (error) { toast(error.message || 'تعذر إنهاء الجلسات', 'error'); }
+}
+async function changeAdminUserStatus(id, action) {
+  if (!hostOwnerReady() || !id || !['suspend', 'resume', 'logout'].includes(action)) return;
+  const user = state.users.find(item => item.id === id);
+  if (action === 'suspend' && !confirm(`هل تريد تعليق حساب "${user?.name || user?.username || 'المستخدم'}" وإخراجه من جميع أجهزته؟`)) return;
+  if (action === 'logout' && !confirm(`هل تريد إنهاء جلسة "${user?.name || user?.username || 'المستخدم'}"؟`)) return;
+  try {
+    await Api.post(`/admin/users/${id}/${action}`, action === 'suspend' ? { reason: 'تم التعليق بواسطة مالك المنظومة' } : {}, { skipOfflineCache: true });
+    toast(action === 'suspend' ? 'تم تعليق الحساب وإنهاء جلساته' : action === 'logout' ? 'تم إنهاء جلسة المستخدم' : 'تم إعادة تفعيل الحساب');
+    await refreshAdminPanel();
+  } catch (error) { toast(error.message || 'تعذر تنفيذ الإجراء', 'error'); }
+}
 
 function switchTab(tab) {
   if (!canView(tab)) {
@@ -3226,6 +3666,7 @@ function switchTab(tab) {
   const arTitle = TAB_TITLES[tab] || 'لوحة التحكم';
   $('#pageTitle').textContent = CURRENT_LANG === 'en' ? (I18N_DICT[arTitle] || arTitle) : arTitle;
   try { RENDERERS[tab]?.(); } catch (err) { console.error('Tab render error:', err); }
+  if (tab === 'admin') startAdminPanelRefresh(); else stopAdminPanelRefresh();
   if (CURRENT_LANG === 'en') walkAndTranslate(document.body);
   closeSidebar();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -7310,12 +7751,13 @@ function updateClock() {
 
 /* ===== Init & Cloud Sync ===== */
 async function refreshCloudData() {
-  if (!Api.accessToken || isSessionTransitioning || !state.session) return;
+  if ((!Api.accessToken && !Api.offlineMode) || isSessionTransitioning || !state.session) return;
   const activeEl = document.activeElement;
   const isTyping = activeEl && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName);
   const isModalOpen = !!document.querySelector('.modal.open');
 
   try {
+    if (Api.accessToken) await Api.flushOfflineQueue();
     const [projects, purchases, workers, treasury, materials, settings, quantityTakeoffs] = await Promise.all([
       '/projects', '/purchases', '/workers', '/treasury', '/materials', '/settings', '/quantity-takeoffs'
     ].map(p => Api.get(p)));
@@ -7358,30 +7800,51 @@ async function init() {
   setupI18nObserver();
 
   await Api.init();
-  if (Api.accessToken) {
+  if (Api.accessToken && Api.refreshToken && isTokenExpired(Api.refreshToken, 0)) {
+    await Api.clearTokens();
+    if (OfflineStore.user) {
+      Api.offlineMode = true;
+      state.session = { userId: OfflineStore.user.id, user: OfflineStore.user, loginAt: nowISO(), loginTs: Date.now() };
+      await refreshCloudData();
+      showApp();
+      toast('تم فتح النسخة المحلية — ستتم مزامنة التغييرات عند عودة الخادم', 'warning');
+    } else {
+      showLoginScreen('⚠️ انتهت صلاحية الجلسة السابقة، يرجى تسجيل الدخول مجدداً.');
+    }
+  } else if (Api.accessToken) {
     try {
       const me = await Api.get('/me');
       state.session = { userId: me.id, user: me, loginAt: nowISO(), loginTs: Date.now() };
+      Api.startPresence();
       await refreshCloudData();
       showApp();
       requestUpdateCheck();
     } catch (err) {
       console.warn('Initial session validation failed:', err);
-      Api.clearTokens();
-      showLoginScreen('⚠️ انتهت صلاحية الجلسة السابقة، يرجى تسجيل الدخول مجدداً.');
+      const cachedUser = OfflineStore.user;
+      if (cachedUser) {
+        Api.offlineMode = true;
+        state.session = { userId: cachedUser.id, user: cachedUser, loginAt: nowISO(), loginTs: Date.now() };
+        await refreshCloudData();
+        showApp();
+        toast('تم فتح النسخة المحلية — ستتم مزامنة التغييرات عند عودة الخادم', 'warning');
+      } else {
+        await Api.clearTokens();
+        showLoginScreen('⚠️ انتهت صلاحية الجلسة السابقة، يرجى تسجيل الدخول مجدداً.');
+      }
     }
   } else {
     showLoginScreen();
   }
 
   setInterval(() => {
-    if (Api.accessToken && state.session && !isSessionTransitioning) {
+    if ((Api.accessToken || Api.offlineMode) && state.session && !isSessionTransitioning) {
       refreshCloudData();
     }
   }, 20000);
 
   window.addEventListener('focus', () => {
-    if (Api.accessToken && state.session && !isSessionTransitioning) {
+    if ((Api.accessToken || Api.offlineMode) && state.session && !isSessionTransitioning) {
       refreshCloudData();
     }
   });

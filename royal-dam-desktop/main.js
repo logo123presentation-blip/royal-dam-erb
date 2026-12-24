@@ -2,14 +2,34 @@ const { app, BrowserWindow, Menu, ipcMain, shell, dialog } = require('electron')
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const os = require('os');
 const { spawn, exec } = require('child_process');
 const { autoUpdater } = require('electron-updater');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 let store;
 let apiProcess;
 let mainWindow;
 let localApiUrl = 'http://127.0.0.1:3000/api';
 let updateCheckInFlight = false;
 let updateOperation = 'check';
+
+function serverMode() {
+  return String(process.env.ROYAL_DAM_SERVER_MODE || 'host').trim().toLowerCase() === 'client' ? 'client' : 'host';
+}
+
+function serverDataDir() {
+  return process.env.ROYAL_DAM_DATA_DIR || path.join(app.getPath('documents'), 'Royal Dam ERP Data');
+}
+
+function lanAddresses(port) {
+  const addresses = [];
+  for (const interfaces of Object.values(os.networkInterfaces())) {
+    for (const info of interfaces || []) {
+      if (info.family === 'IPv4' && !info.internal) addresses.push(`http://${info.address}:${port}/api`);
+    }
+  }
+  return [...new Set(addresses)];
+}
 
 function sendUpdateState(state) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('updates:state', state);
@@ -43,9 +63,33 @@ async function checkForUpdates() {
   finally { updateCheckInFlight = false; }
 }
 async function startLocalApi() {
-  // Let Windows choose a free loopback port so another app cannot block login.
-  process.env.PORT = '0';
-  process.env.LOCAL_DATA_DIR = process.env.LOCAL_DATA_DIR || path.join(app.getPath('userData'), 'offline-data');
+  if (serverMode() === 'client') {
+    localApiUrl = String(process.env.API_BASE_URL || '').replace(/\/$/, '');
+    if (!/^https?:\/\//i.test(localApiUrl)) {
+      throw new Error('Client mode needs API_BASE_URL, for example http://192.168.1.20:3210/api');
+    }
+    console.log(`Royal Dam client mode connected to ${localApiUrl}`);
+    return;
+  }
+
+  // Host mode keeps the database on this PC and exposes the API to the router.
+  // The visible Documents folder is deliberately outside the Electron install directory.
+  const port = Number(process.env.ROYAL_DAM_PORT || 3210);
+  process.env.PORT = String(Number.isInteger(port) && port > 0 && port < 65536 ? port : 3210);
+  process.env.HOST = '0.0.0.0';
+  process.env.LOCAL_DATA_DIR = process.env.ROYAL_DAM_DATA_DIR || serverDataDir();
+  fs.mkdirSync(process.env.LOCAL_DATA_DIR, { recursive: true });
+  const keepFile = path.join(process.env.LOCAL_DATA_DIR, 'DO_NOT_DELETE_THIS_FOLDER.txt');
+  if (!fs.existsSync(keepFile)) {
+    fs.writeFileSync(keepFile, [
+      'Royal Dam ERP — DATA SERVER',
+      '',
+      'This folder contains the company database, pending sync queue, and backups.',
+      'Do not delete, rename, or move this folder while the Royal Dam server is in use.',
+      'The app is configured to keep the company data on this computer.',
+      ''
+    ].join('\n'), 'utf8');
+  }
   const secretFile = path.join(app.getPath('userData'), 'offline-data', '.jwt-secret');
   try {
     const savedSecret = fs.readFileSync(secretFile, 'utf8').trim();
@@ -64,7 +108,7 @@ async function startLocalApi() {
       localApiServer.once('error', reject);
     });
     localApiUrl = `http://127.0.0.1:${localApiServer.address().port}/api`;
-    console.log('Local API running in main process');
+    console.log(`Royal Dam host mode listening on port ${localApiServer.address().port}`);
   } catch (error) {
     console.error('Could not start local API:', error);
     dialog.showErrorBox('تعذر تشغيل الخادم المحلي', error.message || String(error));
@@ -154,10 +198,13 @@ function registerIpc() {
   ipcMain.handle('store:set', (_, key, value) => store.set(key, value));
   ipcMain.handle('store:delete', (_, key) => store.delete(key));
   ipcMain.handle('config:get', () => ({
-    // Desktop owns an embedded API; old saved cloud URLs must not break local startup.
-    apiBaseUrl: process.env.DESKTOP_REMOTE_API === 'true' ? (store.get('apiBaseUrl') || process.env.API_BASE_URL || localApiUrl) : localApiUrl,
+    apiBaseUrl: localApiUrl,
+    serverMode: serverMode(),
+    serverPort: serverMode() === 'host' ? Number(process.env.PORT) : null,
+    dataDir: serverMode() === 'host' ? process.env.LOCAL_DATA_DIR : null,
+    lanApiUrls: serverMode() === 'host' ? lanAddresses(Number(process.env.PORT)) : [],
     version: app.getVersion(),
-    backupFolder: path.join(app.getPath('userData'), 'offline-data', 'backups')
+    backupFolder: serverMode() === 'host' ? path.join(process.env.LOCAL_DATA_DIR, 'backups') : null
   }));
   ipcMain.handle('config:setApi', (_, value) => store.set('apiBaseUrl', value));
   ipcMain.handle('updates:check', () => checkForUpdates());
@@ -359,5 +406,5 @@ function registerIpc() {
     }
   });
 }
-app.whenReady().then(async()=>{ const { default: Store } = await import('electron-store'); store = new Store({encryptionKey:process.env.STORE_ENCRYPTION_KEY||'replace-this-before-production'}); await startLocalApi(); configureAutoUpdater(); registerIpc(); Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'ملف',submenu:[{role:'quit',label:'خروج'}]},{label:'تحرير',submenu:[{role:'undo'},{role:'redo'},{role:'cut'},{role:'copy'},{role:'paste'}]},{label:'عرض',submenu:[{role:'reload'},{role:'toggledevtools'},{role:'togglefullscreen'}]},{label:'مساعدة',submenu:[{label:'الموقع',click:()=>shell.openExternal('https://github.com/logo123presentation-blip/royal-dam-erb')}]}])); createWindow(); });
+app.whenReady().then(async()=>{ require('dotenv').config({ path: path.join(app.getPath('userData'), '.env') }); const { default: Store } = await import('electron-store'); store = new Store({encryptionKey:process.env.STORE_ENCRYPTION_KEY||'replace-this-before-production'}); await startLocalApi(); configureAutoUpdater(); registerIpc(); Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'ملف',submenu:[{role:'quit',label:'خروج'}]},{label:'تحرير',submenu:[{role:'undo'},{role:'redo'},{role:'cut'},{role:'copy'},{role:'paste'}]},{label:'عرض',submenu:[{role:'reload'},{role:'toggledevtools'},{role:'togglefullscreen'}]},{label:'مساعدة',submenu:[{label:'الموقع',click:()=>shell.openExternal('https://github.com/logo123presentation-blip/royal-dam-erb')}]}])); createWindow(); if (app.isPackaged) { setTimeout(() => checkForUpdates(), 8000).unref(); setInterval(() => checkForUpdates(), 6 * 60 * 60 * 1000).unref(); } });
 app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit()});

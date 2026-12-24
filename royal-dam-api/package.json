@@ -8,6 +8,9 @@
     "start": "node src/server.js",
     "seed": "node scripts/seed-admin.js",
     "migrate": "node scripts/migrate-from-backup.js",
+    "test:local-persistence": "node scripts/test-local-persistence.mjs",
+    "test:api-core": "node scripts/test-api-core.mjs",
+    "test:admin-panel": "node scripts/test-admin-panel.mjs",
     "test:offline-sync": "node scripts/test-offline-sync.mjs",
     "test:quantity-takeoff": "node scripts/test-quantity-takeoff.mjs"
   },

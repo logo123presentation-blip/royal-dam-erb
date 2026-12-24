@@ -9,9 +9,11 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 20
-      - key: MONGODB_URI
+      - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGIN
         value: "*"
+      - key: REQUIRE_REMOTE_DB
+        value: "true"
