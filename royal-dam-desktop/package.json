@@ -1,6 +1,6 @@
 {
   "name": "royal-dam-desktop",
-  "version": "6.0.1",
+  "version": "6.0.2",
   "main": "main.js",
   "private": true,
   "description": "Royal Dam ERP desktop application",
