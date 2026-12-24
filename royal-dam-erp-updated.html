@@ -635,6 +635,7 @@ td.empty-cell{text-align:center;color:var(--text-muted);padding:28px;white-space
 .badge.partial{background:var(--warning-bg);color:var(--warning)}
 .badge.credit{background:rgba(136,146,176,.15);color:var(--text-muted)}
 .badge.owner{background:var(--accent-gold-soft);color:var(--accent-gold-hover);border:1px solid var(--accent-gold)}
+.badge.admin{background:rgba(123,97,255,.16);color:#b9a9ff;border:1px solid rgba(123,97,255,.55)}
 .badge.accountant{background:var(--success-bg);color:var(--success)}
 .badge.manager{background:rgba(136,146,176,.2);color:var(--text-white)}
 .badge.viewer{background:rgba(233,196,106,.12);color:var(--warning)}
@@ -1248,7 +1249,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
       <button class="nav-btn" data-tab="users" data-perm="manageUsers"><svg class="ic"><use href="#i-users"/></svg><span>المستخدمون</span></button>
       <button class="nav-btn" data-tab="credits"><svg class="ic"><use href="#i-info"/></svg><span>الدعم الفني والمنظومة</span></button>
     </nav>
-    <div class="sidebar-foot">الإصدار 5.4.32<br><b>النسخة الملكية</b></div>
+    <div class="sidebar-foot">الإصدار 5.4.33<br><b>النسخة الملكية</b></div>
   </aside>
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
@@ -2304,7 +2305,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
 'use strict';
 
 /* =========================================================
-   منظومة السد الملكي ERP — النسخة الملكية 5.4.32
+   منظومة السد الملكي ERP — النسخة الملكية 5.4.33
    ✅ Logout يعمل الآن بشكل فوري ومضمون 100% للجميع
    ✅ المشاهد (Viewer) يرى جميع التبويبات لكن لا يمكنه التعديل
 ========================================================= */
@@ -2339,6 +2340,16 @@ const ROLE_PERMISSIONS = {
   owner: {
     label: '👑 مالك',
     badgeClass: 'owner',
+    perms: new Set([
+      'viewDashboard','viewProjects','viewPurchases','viewWorkers','viewTreasury',
+      'viewMaterials','viewTakeoffs','viewReports','viewCalculator','viewSettings','viewUsers','viewCredits','viewAdmin',
+      'editProjects','editPurchases','editWorkers','editTreasury','editMaterials','editTakeoffs','editSettings','editUsers',
+      'ownerWithdraw','logoutAll','manageUsers'
+    ])
+  },
+  admin: {
+    label: '🔐 Admin',
+    badgeClass: 'admin',
     perms: new Set([
       'viewDashboard','viewProjects','viewPurchases','viewWorkers','viewTreasury',
       'viewMaterials','viewTakeoffs','viewReports','viewCalculator','viewSettings','viewUsers','viewCredits','viewAdmin',
@@ -2940,9 +2951,9 @@ const STATUS_LABEL = { ok: 'متوفر', low: 'منخفض', out: 'نفد' };
 
 /* ===== Auth & Permissions ===== */
 function currentUser() { return state.session?.user || (state.session ? findUser(state.session.userId) : null); }
-function isProtectedSalem(user) { const name = String(user?.name || '').toLowerCase(); const username = String(user?.username || '').toLowerCase(); return user?.role === 'owner' && (username === 'salem' || name.includes('salem')); }
+function isProtectedSalem(user) { const name = String(user?.name || '').toLowerCase(); const username = String(user?.username || '').toLowerCase(); return ['owner', 'admin'].includes(user?.role) && (username === 'salem' || name.includes('salem')); }
 function currentUserRole() { const u = currentUser(); return u ? ROLE_PERMISSIONS[u.role] : null; }
-function isSalemAdminAccount(user) { return user?.role === 'owner' && String(user?.username || '').toLowerCase() === 'salem'; }
+function isSalemAdminAccount(user) { return user?.role === 'admin' && String(user?.username || '').toLowerCase() === 'salem'; }
 function canAccessOwnerPanel() { return !Api.offlineMode && isSalemAdminAccount(currentUser()); }
 
 /* الصلاحية الفعلية لأي مستخدم = صلاحيات دوره + استثناءات فردية (permsOverride) يضبطها المالك */
@@ -7102,7 +7113,7 @@ function renderUsers() {
 function openUserForm(user = null) {
   if (!hasPermission('editUsers')) return toast('⛔ صلاحية مطلوبة', 'error');
   if (isProtectedSalem(user)) return toast('⛔ حساب سالم محمي ولا يمكن تعديله', 'error');
-  const isOwner = currentUser()?.role === 'owner';
+  const isOwner = ['owner', 'admin'].includes(currentUser()?.role);
 
   const isEdit = !!user;
   $('#userModalTitle').textContent = isEdit ? 'تعديل مستخدم' : 'مستخدم جديد';
@@ -7157,7 +7168,7 @@ async function handleUserSubmit(e) {
   if (!hasPermission('editUsers')) return toast('⛔ صلاحية مطلوبة', 'error');
   const id = $('#usrId').value;
   const isEdit = !!id;
-  const isOwner = currentUser()?.role === 'owner';
+  const isOwner = ['owner', 'admin'].includes(currentUser()?.role);
   const existingUser = id ? findUser(id) : null;
   if (isProtectedSalem(existingUser)) return toast('⛔ حساب سالم محمي ولا يمكن تعديله', 'error');
   const passInput = $('#usrPassword').value.trim();
@@ -7231,7 +7242,7 @@ async function saveUserPerms() {
   if (!user) return;
   if (isProtectedSalem(user)) return toast('⛔ لا يمكن تغيير صلاحيات حساب سالم', 'error');
   if (!hasPermission('editUsers')) return toast('⛔ صلاحية مطلوبة', 'error');
-  if (user.id === currentUser()?.id && user.role === 'owner') {
+  if (user.id === currentUser()?.id && ['owner', 'admin'].includes(user.role)) {
     /* حماية: لا يفقد المالك الحالي صلاحية إدارة المستخدمين عن طريق الخطأ */
     const editUsersBox = $('[data-perm-key="editUsers"]');
     const manageUsersBox = $('[data-perm-key="manageUsers"]');
@@ -7812,11 +7823,17 @@ function updateClock() {
 }
 
 /* ===== Init & Cloud Sync ===== */
+function isTextEntryElement(element = document.activeElement) {
+  return !!element && (
+    ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName) ||
+    element.isContentEditable ||
+    !!element.closest?.('[contenteditable="true"]')
+  );
+}
+
 async function refreshCloudData() {
   if ((!Api.accessToken && !Api.offlineMode) || isSessionTransitioning || !state.session) return;
-  const activeEl = document.activeElement;
-  const isTyping = activeEl && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName);
-  const isModalOpen = !!document.querySelector('.modal.open');
+  if (isTextEntryElement()) return;
 
   try {
     if (Api.accessToken) await Api.flushOfflineQueue();
@@ -7835,8 +7852,10 @@ async function refreshCloudData() {
     const sync = await Api.get('/sync-status');
     setConnection(sync.online ? true : 'pending');
 
-    // Protect active typing and open modals from focus interruption
-    if (!isTyping && !isModalOpen) {
+    // Re-check after the async request: the user may have started typing while it was in flight.
+    const isTypingNow = isTextEntryElement();
+    const isModalOpenNow = !!document.querySelector('.modal.open');
+    if (!isTypingNow && !isModalOpenNow) {
       RENDERERS[state.ui.tab]?.();
     }
   } catch(e) {

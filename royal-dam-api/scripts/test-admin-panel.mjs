@@ -32,7 +32,7 @@ try {
   const viewerLogin = await json('/api/auth/login', { method: 'POST', body: { username: 'viewer', password } });
   assert.equal(ownerLogin.status, 200);
   assert.equal(salemLogin.status, 200);
-  assert.equal(salemLogin.data.user.role, 'owner');
+  assert.equal(salemLogin.data.user.role, 'admin');
   assert.equal(viewerLogin.status, 200);
   const ownerToken = ownerLogin.data.accessToken;
   const salemToken = salemLogin.data.accessToken;
@@ -50,6 +50,13 @@ try {
   assert.ok(viewerOverview.loginCount >= 1);
   assert.ok(['mysql', 'offline-cache'].includes(overview.data.database));
   assert.equal((await json('/api/admin/overview', { token: ownerToken, clientId: 'host-owner' })).status, 403);
+
+  const adminRoleAttempt = await json('/api/users', { method: 'POST', token: ownerToken, clientId: 'host-owner', body: { name: 'Fake admin', username: 'fake_admin', password: 'fake-admin-password', role: 'admin' } });
+  assert.equal(adminRoleAttempt.status, 403);
+
+  const protectedSalem = salemLogin.data.user.id;
+  assert.equal((await json(`/api/admin/users/${protectedSalem}/suspend`, { method: 'POST', token: salemToken, clientId: 'salem-device' })).status, 403);
+  assert.equal((await json(`/api/users/${protectedSalem}`, { method: 'DELETE', token: salemToken, clientId: 'salem-device' })).status, 403);
 
   assert.ok([200, 202].includes((await json(`/api/admin/users/${viewerId}/logout`, { method: 'POST', token: salemToken, clientId: 'salem-device' })).status));
   assert.ok([401, 403].includes((await json('/api/me', { token: viewerToken, clientId: 'viewer-device' })).status));

@@ -20,10 +20,11 @@ const geminiApiKeys = () => [process.env.GEMINI_API_KEY, process.env.GEMINI_API_
 const ENTITIES = ['projects', 'purchases', 'workers', 'treasury', 'materials', 'quantityTakeoffs', 'chatSessions', 'chatMessages'];
 const permissions = {
   owner: ['editProjects','editPurchases','editWorkers','editTreasury','editMaterials','editSettings','editUsers','manageUsers','ownerWithdraw','viewTakeoffs','editTakeoffs'],
+  admin: ['editProjects','editPurchases','editWorkers','editTreasury','editMaterials','editSettings','editUsers','manageUsers','ownerWithdraw','viewTakeoffs','editTakeoffs'],
   accountant: ['editPurchases','editWorkers','editTreasury','editMaterials','editSettings','manageUsers','viewTakeoffs','editTakeoffs'],
   manager: ['editProjects','editPurchases','editWorkers','editMaterials','viewTakeoffs','editTakeoffs'], viewer: ['viewTakeoffs'],
 };
-const validRoles = new Set(['owner', 'accountant', 'manager', 'viewer']);
+const validRoles = new Set(['owner', 'admin', 'accountant', 'manager', 'viewer']);
 const root = process.env.LOCAL_DATA_DIR || path.join(process.cwd(), '.royal-dam-data');
 const cacheFile = path.join(root, 'royal-dam-cache.json.gz');
 const queueFile = path.join(root, 'royal-dam-pending-sync.json.gz');
@@ -117,8 +118,8 @@ async function loadCache() {
 }
 function cleanUser(row) { const data = typeof row.data === 'string' ? JSON.parse(row.data) : row.data; return { ...data, id: row.id, username: row.username, role: data.role || 'viewer' }; }
 function userRow(user) { return { id: user.id, username: user.username, passwordHash: user.passwordHash, data: { name: user.name, role: user.role, phone: user.phone || '', email: user.email || '', permsOverride: user.permsOverride || {}, prefs: user.prefs || { theme: 'dark', lang: 'ar' }, mustChangePassword: !!user.mustChangePassword, isTrial: !!user.isTrial, trialExpiresAt: user.trialExpiresAt || null, trialDuration: user.trialDuration || null, suspendedAt: user.suspendedAt || null, suspendReason: user.suspendReason || '', salemBootstrap: !!user.salemBootstrap, lastLoginAt: user.lastLoginAt || null, lastLogoutAt: user.lastLogoutAt || null, lastSeenAt: user.lastSeenAt || null, activeSince: user.activeSince || null, totalUsageSeconds: Number(user.totalUsageSeconds) || 0, loginCount: Number(user.loginCount) || 0 }, tokenVersion: user.tokenVersion || 0, createdAt: user.createdAt || iso(), updatedAt: user.updatedAt || iso() }; }
-function isProtectedSalem(user) { const name = String(user?.data?.name || user?.name || '').toLowerCase(); const username = String(user?.username || '').toLowerCase(); return (user?.data?.role || user?.role) === 'owner' && (username === 'salem' || name.includes('salem')); }
-function isSalemAdminAccount(user) { return (user?.data?.role || user?.role) === 'owner' && String(user?.username || '').toLowerCase() === 'salem'; }
+function isProtectedSalem(user) { const name = String(user?.data?.name || user?.name || '').toLowerCase(); const username = String(user?.username || '').toLowerCase(); const role = user?.data?.role || user?.role; return ['owner', 'admin'].includes(role) && (username === 'salem' || name.includes('salem')); }
+function isSalemAdminAccount(user) { return (user?.data?.role || user?.role) === 'admin' && String(user?.username || '').toLowerCase() === 'salem'; }
 function publicUser(user) { const { passwordHash, tokenVersion, ...safe } = user; return { ...safe, ...safe.data, isProtected: isProtectedSalem(user) }; }
 function signAccess(user) { return jwt.sign({ sub: user.id, tv: user.tokenVersion }, process.env.JWT_SECRET, { expiresIn: '15m' }); }
 function signRefresh(user) { return jwt.sign({ sub: user.id, tv: user.tokenVersion, type: 'refresh' }, process.env.JWT_SECRET, { expiresIn: '30d' }); }
@@ -225,15 +226,16 @@ async function ensureSalemAccount() {
   if (password.length < 4) throw Error('SALEM_PASSWORD must be at least 4 characters');
   let user = Object.values(state.users).find(item => item.username === username);
   if (!user) {
-    user = userRow({ id: uid(), name: 'سالم أحمد', username, passwordHash: await bcrypt.hash(password, 12), role: 'owner', mustChangePassword: false, salemBootstrap: true });
+    user = userRow({ id: uid(), name: 'سالم أحمد', username, passwordHash: await bcrypt.hash(password, 12), role: 'admin', mustChangePassword: false, salemBootstrap: true });
     state.users[user.id] = user;
     queue({ type: 'userUpsert', user });
     await persist();
     return;
   }
-  if (user.data?.salemBootstrap) return;
-  user.data = { ...user.data, name: 'سالم أحمد', role: 'owner', salemBootstrap: true, suspendedAt: null, suspendReason: '' };
-  user.passwordHash = await bcrypt.hash(password, 12);
+  if (user.data?.salemBootstrap && user.data?.role === 'admin') return;
+  const wasBootstrapped = !!user.data?.salemBootstrap;
+  user.data = { ...user.data, name: 'سالم أحمد', role: 'admin', salemBootstrap: true, suspendedAt: null, suspendReason: '' };
+  if (!wasBootstrapped) user.passwordHash = await bcrypt.hash(password, 12);
   user.tokenVersion = (user.tokenVersion || 0) + 1;
   user.updatedAt = iso();
   queue({ type: 'userUpsert', user });
@@ -353,7 +355,7 @@ app.get('/api/me', (req, res) => res.json(publicUser(req.user)));
 app.put('/api/me', async (req, res) => { if (req.body.name && !isProtectedSalem(req.user)) req.user.data.name = String(req.body.name).trim(); if (req.body.prefs) req.user.data.prefs = { ...req.user.data.prefs, ...req.body.prefs }; req.user.updatedAt = iso(); const result = await commit({ type: 'userUpsert', user: req.user }); response(res, publicUser(req.user), result); });
 app.put('/api/me/password', async (req, res) => { if (isProtectedSalem(req.user)) return res.status(403).json({ message: 'حساب سالم محمي ولا يمكن تغيير كلمة مروره' }); const password = String(req.body.password || ''); if (password.length < 4) return res.status(422).json({ message: 'كلمة المرور يجب أن تكون 4 أحرف على الأقل' }); req.user.passwordHash = await bcrypt.hash(password, 12); req.user.updatedAt = iso(); const result = await commit({ type: 'userUpsert', user: req.user }); response(res, { message: 'تم تغيير كلمة المرور' }, result); });
 
-function ownsTakeoff(req, takeoff) { return takeoff && (takeoff.createdBy === req.user.id || req.user.data?.role === 'owner'); }
+function ownsTakeoff(req, takeoff) { return takeoff && (takeoff.createdBy === req.user.id || ['owner', 'admin'].includes(req.user.data?.role)); }
 function chatForUser(session, userId) { return session?.createdBy === userId; }
 function addRecord(entity, record) { state.records[entity][record.id] = record; queue({ type: 'recordUpsert', entity, record }); }
 const takeoffRateLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 30, keyGenerator: req => req.user.id, standardHeaders: true, legacyHeaders: false });
@@ -507,8 +509,8 @@ app.post('/api/admin/logout-all-users', hostOwnerOnly, async (req, res) => {
 app.post('/api/admin/users/:id/suspend', hostOwnerOnly, async (req, res) => {
   const user = state.users[req.params.id];
   if (!user) return res.status(404).json({ message: 'المستخدم غير موجود' });
-  if (user.id === req.user.id) return res.status(400).json({ message: 'لا يمكنك تعليق حسابك الحالي' });
   if (isProtectedSalem(user)) return res.status(403).json({ message: 'حساب سالم محمي ولا يمكن تعليقه' });
+  if (user.id === req.user.id) return res.status(400).json({ message: 'لا يمكنك تعليق حسابك الحالي' });
   user.data.suspendedAt = iso();
   user.data.suspendReason = String(req.body?.reason || 'تم التعليق بواسطة مالك المنظومة').trim().slice(0, 240);
   user.tokenVersion = (user.tokenVersion || 0) + 1;
@@ -531,6 +533,7 @@ app.post('/api/users', allow('editUsers'), async (req, res) => {
   await sync();
   const { name, username, password, role = 'viewer', phone = '', email = '', isTrial = false, trialExpiresAt = null, trialDuration = null } = req.body;
   const normalizedUsername = String(username || '').trim().toLowerCase();
+  if (role === 'admin') return res.status(403).json({ message: 'دور admin محجوز لحساب سالم' });
   if (!String(name || '').trim() || !/^[a-z0-9_]{3,}$/i.test(normalizedUsername) || String(password || '').length < 4 || !validRoles.has(role)) return res.status(422).json({ message: 'بيانات المستخدم غير صالحة' });
   if (Object.values(state.users).some(x => x.username === normalizedUsername)) return res.status(409).json({ message: 'اسم المستخدم موجود' });
   const user = userRow({ id: uid(), name: String(name).trim(), username: normalizedUsername, passwordHash: await bcrypt.hash(String(password), 12), role, phone, email, isTrial, trialExpiresAt, trialDuration });
@@ -544,6 +547,7 @@ app.put('/api/users/:id', allow('editUsers'), async (req, res) => {
   if (isProtectedSalem(user)) return res.status(403).json({ message: 'حساب سالم محمي ولا يمكن تعديله' });
   const body = req.body;
   const normalizedUsername = body.username === undefined ? user.username : String(body.username).trim().toLowerCase();
+  if (body.role === 'admin') return res.status(403).json({ message: 'دور admin محجوز لحساب سالم' });
   if (!/^[a-z0-9_]{3,}$/i.test(normalizedUsername) || (body.role !== undefined && !validRoles.has(body.role))) return res.status(422).json({ message: 'بيانات المستخدم غير صالحة' });
   if (normalizedUsername !== user.username && Object.values(state.users).some(x => x.id !== user.id && x.username === normalizedUsername)) return res.status(409).json({ message: 'اسم المستخدم موجود' });
   user.username = normalizedUsername;
@@ -554,7 +558,7 @@ app.put('/api/users/:id', allow('editUsers'), async (req, res) => {
   response(res, publicUser(user), result);
 });
 app.put('/api/users/:id/permissions', allow('editUsers'), async (req, res) => { const user = state.users[req.params.id]; if (!user) return res.status(404).json({ message: 'غير موجود' }); if (isProtectedSalem(user)) return res.status(403).json({ message: 'لا يمكن تغيير صلاحيات حساب سالم' }); user.data.permsOverride = req.body.permsOverride || {}; user.updatedAt = iso(); const result = await commit({ type: 'userUpsert', user }); response(res, publicUser(user), result); });
-app.delete('/api/users/:id', allow('editUsers'), async (req, res) => { if (req.params.id === req.user.id) return res.status(400).json({ message: 'لا يمكن حذف حسابك' }); const user = state.users[req.params.id]; if (isProtectedSalem(user)) return res.status(403).json({ message: 'حساب سالم محمي ولا يمكن حذفه' }); delete state.users[req.params.id]; const result = await commit({ type: 'userDelete', id: req.params.id }); res.status(result.synced ? 204 : 202).end(); });
+app.delete('/api/users/:id', allow('editUsers'), async (req, res) => { const user = state.users[req.params.id]; if (isProtectedSalem(user)) return res.status(403).json({ message: 'حساب سالم محمي ولا يمكن حذفه' }); if (req.params.id === req.user.id) return res.status(400).json({ message: 'لا يمكن حذف حسابك' }); delete state.users[req.params.id]; const result = await commit({ type: 'userDelete', id: req.params.id }); res.status(result.synced ? 204 : 202).end(); });
 app.post('/api/logout-all', allow('ownerWithdraw'), async (req, res) => { for (const user of Object.values(state.users)) if (user.id !== req.user.id) { user.tokenVersion++; user.updatedAt = iso(); queue({ type: 'userUpsert', user }); } const old = localRecord('settings', 'global') || defaultSettings(); const record = { ...old, sessionsRevokedAt: Date.now(), updatedAt: iso() }; state.records.settings.global = record; queue({ type: 'recordUpsert', entity: 'settings', record }); await persist(); const synced = await sync(); res.json({ message: 'تم إنهاء جميع الجلسات', syncStatus: synced ? 'synced' : 'pending' }); });
 app.use((error, _, res, __) => { console.error(error); if (error.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ message: 'حجم الملف يتجاوز 20 ميجابايت' }); res.status(500).json({ message: 'حدث خطأ في الخادم' }); });
 const listenPort = process.env.PORT === '0' ? 0 : (process.env.PORT || 3000);
