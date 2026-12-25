@@ -503,6 +503,13 @@ html.theme-light .login-head{
   border:1px solid var(--accent-border);line-height:1.5;
 }
 .login-notice.show{display:block;animation:slideUp .3s ease}
+.mobile-server-setup{display:none;margin:0 0 16px;padding:13px;border:1px solid var(--accent-border);border-radius:12px;background:var(--accent-soft);text-align:start}
+.mobile-server-setup[aria-hidden="false"]{display:block}
+.mobile-server-setup-title{margin-bottom:6px;color:var(--accent-gold-hover);font-size:.82rem;font-weight:900}
+.mobile-server-setup-copy{margin:0 0 9px;color:var(--text-muted);font-size:.74rem;line-height:1.7}
+.mobile-server-setup-row{display:flex;gap:7px;align-items:stretch}
+.mobile-server-setup-row input{min-width:0;direction:ltr;text-align:left;font-size:.78rem}
+.mobile-server-setup-row button{flex:0 0 auto;padding-inline:12px}
 .login-error{
   margin-bottom:14px;padding:11px;background:var(--danger-bg);color:var(--danger);
   border-radius:8px;font-size:.85rem;font-weight:700;text-align:center;display:none;
@@ -1185,6 +1192,14 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
       </div>
       <div class="login-notice" id="loginNotice"></div>
       <div class="login-error" id="loginError"></div>
+      <div class="mobile-server-setup" id="mobileServerSetup" aria-hidden="true">
+        <div class="mobile-server-setup-title">اتصال جهاز الهاتف بكمبيوتر البيانات</div>
+        <p class="mobile-server-setup-copy">اكتب عنوان الكمبيوتر على نفس شبكة Wi‑Fi، ثم اضغط حفظ. مثال: http://192.168.1.10:3210/api</p>
+        <div class="mobile-server-setup-row">
+          <input id="mobileApiUrl" inputmode="url" placeholder="http://192.168.1.10:3210/api" autocomplete="url">
+          <button class="btn btn-primary btn-sm" id="btnSaveMobileApi" type="button">حفظ</button>
+        </div>
+      </div>
 
       <div class="login-form-wrapper" id="loginFormWrap">
         <form id="loginForm">
@@ -2556,7 +2571,7 @@ function handleSessionExpired(message = '⚠️ انتهت صلاحية الجل
 }
 
 const Api = {
-  base: 'http://127.0.0.1:3000/api',
+  base: globalThis.__ROYAL_DAM_API_BASE__ || localStorage.getItem('royal_dam_mobile_api_base') || 'http://127.0.0.1:3000/api',
   accessToken: null,
   refreshToken: null,
   offlineMode: false,
@@ -2568,7 +2583,7 @@ const Api = {
     await OfflineStore.load();
     try {
       const c = await window.electronAPI?.config?.();
-      this.base = c?.apiBaseUrl || this.base;
+      this.base = c?.apiBaseUrl || globalThis.__ROYAL_DAM_API_BASE__ || localStorage.getItem('royal_dam_mobile_api_base') || this.base;
       this.isHost = c?.serverMode === 'host';
       state.isHost = this.isHost;
     } catch (_) {}
@@ -2587,6 +2602,9 @@ const Api = {
       if (window.electronAPI?.get) {
         at = await window.electronAPI.get('accessToken');
         rt = await window.electronAPI.get('refreshToken');
+      } else {
+        at = localStorage.getItem('royal_dam_access_token');
+        rt = localStorage.getItem('royal_dam_refresh_token');
       }
     } catch (_) {}
 
@@ -2603,6 +2621,9 @@ const Api = {
       if (window.electronAPI?.set) {
         if (this.accessToken) await window.electronAPI.set('accessToken', this.accessToken);
         if (this.refreshToken) await window.electronAPI.set('refreshToken', this.refreshToken);
+      } else {
+        if (this.accessToken) localStorage.setItem('royal_dam_access_token', this.accessToken);
+        if (this.refreshToken) localStorage.setItem('royal_dam_refresh_token', this.refreshToken);
       }
     } catch (_) {}
     if (t.user) await OfflineStore.setUser(t.user);
@@ -2618,6 +2639,9 @@ const Api = {
       if (window.electronAPI?.remove) {
         await window.electronAPI.remove('accessToken');
         await window.electronAPI.remove('refreshToken');
+      } else {
+        localStorage.removeItem('royal_dam_access_token');
+        localStorage.removeItem('royal_dam_refresh_token');
       }
     } catch (_) {}
   },
@@ -3426,6 +3450,26 @@ function askDoubleConfirm(message, opts) {
 }
 
 /* ===== Login / Register / Remember ===== */
+function isMobileShell() { return !!globalThis.Capacitor && globalThis.Capacitor.getPlatform?.() !== 'web'; }
+function renderMobileServerSetup() {
+  const panel = $('#mobileServerSetup');
+  if (!panel) return;
+  const visible = isMobileShell();
+  panel.setAttribute('aria-hidden', visible ? 'false' : 'true');
+  if (visible) {
+    const input = $('#mobileApiUrl');
+    if (input) input.value = localStorage.getItem('royal_dam_mobile_api_base') || globalThis.__ROYAL_DAM_API_BASE__ || '';
+  }
+}
+function saveMobileServerUrl() {
+  const input = $('#mobileApiUrl');
+  const raw = String(input?.value || '').trim().replace(/\/$/, '');
+  if (!/^https?:\/\/[^\s/]+(?::\d+)?\/api$/i.test(raw)) return toast('اكتب عنوان الخادم بهذا الشكل: http://192.168.1.10:3210/api', 'error');
+  localStorage.setItem('royal_dam_mobile_api_base', raw);
+  Api.base = raw;
+  toast('تم حفظ عنوان كمبيوتر البيانات');
+}
+
 function switchLoginTab(tab) {
   $$('.login-tab').forEach(t => t.classList.toggle('active', t.dataset.loginTab === tab));
   $('#loginFormWrap').classList.toggle('hide', tab !== 'login');
@@ -7449,6 +7493,7 @@ async function handleGlobalRefresh() {
 function bindEvents() {
   /* Trial form controls listener */
   initTrialFormListeners();
+  $('#btnSaveMobileApi')?.addEventListener('click', saveMobileServerUrl);
 
   /* Global Refresh button & Sync Banner retry */
   $('#btnGlobalRefresh')?.addEventListener('click', handleGlobalRefresh);
@@ -7961,6 +8006,7 @@ async function init() {
     topbarImg.src = brandImg.src;
   }
   bindEvents();
+  renderMobileServerSetup();
   bindUpdateEvents();
   updateClock();
   setInterval(updateClock, 1000);

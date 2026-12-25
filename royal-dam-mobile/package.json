@@ -1,0 +1,22 @@
+{
+  "name": "royal-dam-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Royal Dam ERP Android client for the PC-hosted data server",
+  "scripts": {
+    "prepare-web": "node scripts/prepare-web.mjs",
+    "android:add": "npm run prepare-web && npx cap add android",
+    "android:sync": "npm run prepare-web && npx cap sync android",
+    "android:open": "npm run android:sync && npx cap open android",
+    "android:build": "npm run android:sync && cd android && gradlew.bat assembleDebug",
+    "test:web": "node scripts/test-web.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "typescript": "^7.1.2"
+  }
+}

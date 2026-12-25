@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">منظومة السد الملكي</string>
+    <string name="title_activity_main">منظومة السد الملكي</string>
+    <string name="package_name">com.royaldam.erp.mobile</string>
+    <string name="custom_url_scheme">com.royaldam.erp.mobile</string>
+</resources>

@@ -1,0 +1,11 @@
+{
+  "appId": "com.royaldam.erp.mobile",
+  "appName": "منظومة السد الملكي",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  },
+  "server": {
+    "cleartext": true
+  }
+}
