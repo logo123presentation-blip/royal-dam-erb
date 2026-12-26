@@ -8,7 +8,7 @@ const source = path.join(workspace, 'royal-dam-erp-updated.html');
 const destination = path.join(mobileDir, 'www', 'index.html');
 await mkdir(path.dirname(destination), { recursive: true });
 let html = await readFile(source, 'utf8');
-html = html.replace("VERSION: '6.0.6'", "VERSION: '1.0-mobile'");
+html = html.replace("VERSION: '6.0.7'", "VERSION: '1.0-mobile'");
 const publicApiUrl = String(process.env.ROYAL_DAM_PUBLIC_API_URL || '').trim().replace(/\/$/, '');
 if (publicApiUrl) {
   const apiBase = publicApiUrl.endsWith('/api') ? publicApiUrl : `${publicApiUrl}/api`;

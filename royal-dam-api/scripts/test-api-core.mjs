@@ -39,6 +39,11 @@ try {
   const signUp = await json('/api/auth/register', { method: 'POST', body: { name: 'Stranger', username: 'stranger', password } });
   assert.equal(signUp.status, 401, 'public sign-up must stay closed');
 
+  const made = await json('/api/users', { method: 'POST', token: ownerToken, body: { name: 'Temp', username: 'temp_user', password: 'first-pass', role: 'viewer' } });
+  const tempLogin = await json('/api/auth/login', { method: 'POST', body: { username: 'temp_user', password: 'first-pass' } });
+  await json(`/api/users/${made.data.id}`, { method: 'PUT', token: ownerToken, body: { password: 'second-pass' } });
+  assert.equal((await json('/api/me', { token: tempLogin.data.accessToken })).status, 401, 'password reset must end old sessions');
+
   const invalidRole = await json('/api/users', { method: 'POST', token: ownerToken, body: { name: 'Invalid role', username: 'invalid_role', password: '1234', role: 'administrator' } });
   assert.equal(invalidRole.status, 422);
 

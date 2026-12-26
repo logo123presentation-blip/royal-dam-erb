@@ -562,7 +562,7 @@ app.put('/api/users/:id', allow('editUsers'), async (req, res) => {
   if (normalizedUsername !== user.username && Object.values(state.users).some(x => x.id !== user.id && x.username === normalizedUsername)) return res.status(409).json({ message: 'اسم المستخدم موجود' });
   user.username = normalizedUsername;
   user.data = { ...user.data, ...Object.fromEntries(['name','role','phone','email','isTrial','trialExpiresAt','trialDuration'].filter(x => body[x] !== undefined).map(x => [x, body[x]])) };
-  if (body.password) user.passwordHash = await bcrypt.hash(String(body.password), 12);
+  if (body.password) { user.passwordHash = await bcrypt.hash(String(body.password), 12); user.tokenVersion++; }
   user.updatedAt = iso();
   const result = await commit({ type: 'userUpsert', user });
   response(res, publicUser(user), result);

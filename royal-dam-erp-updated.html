@@ -1197,6 +1197,11 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
             <input type="checkbox" id="rememberMe">
             تذكرني على هذا الجهاز
           </label>
+          <details class="login-field">
+            <summary>عنوان الخادم (الكمبيوتر الرئيسي)</summary>
+            <input id="loginServer" dir="ltr" inputmode="url" placeholder="192.168.1.20:3210" aria-label="عنوان الخادم">
+            <button type="button" class="btn btn-sm btn-ghost" id="btnSaveServer">حفظ العنوان</button>
+          </details>
           <button class="login-btn" type="submit">
             <svg class="ic" style="display:inline-block;vertical-align:middle;margin-inline-end:6px"><use href="#i-lock"/></svg>
             تسجيل الدخول
@@ -2330,7 +2335,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
 
 const CONFIG = {
   APP_NAME: 'منظومة شركة السد الملكي ERP',
-  VERSION: '6.0.6',
+  VERSION: '6.0.7',
   SUPPORT_WA: '218926822581',
   SUPPORT_EMAIL: 'shoshanshoshan12@gmail.com',
   KEYS: {
@@ -2550,6 +2555,16 @@ function handleSessionExpired(message = '⚠️ انتهت صلاحية الجل
   }, 1200);
 }
 
+// '' means "back to the default server", null means the text is not an address.
+function serverAddressToApi(text) {
+  const value = String(text || '').trim();
+  if (!value) return '';
+  try {
+    const url = new URL(/^https?:\/\//i.test(value) ? value : 'http://' + value);
+    return url.origin + '/api';
+  } catch (_) { return null; }
+}
+
 const Api = {
   base: globalThis.__ROYAL_DAM_API_BASE__ || 'http://127.0.0.1:3000/api',
   accessToken: null,
@@ -2567,6 +2582,19 @@ const Api = {
       this.isHost = c?.serverMode === 'host';
       state.isHost = this.isHost;
     } catch (_) {}
+    const server = localStorage.getItem('royal_dam_server');
+    if (server) { this.base = server; this.isHost = state.isHost = false; }
+    const serverInput = $('#loginServer');
+    if (serverInput) {
+      serverInput.value = server || '';
+      $('#btnSaveServer').onclick = async () => {
+        const url = serverAddressToApi(serverInput.value);
+        if (url === null) return toast('عنوان الخادم غير صالح', 'error');
+        if (url) localStorage.setItem('royal_dam_server', url); else localStorage.removeItem('royal_dam_server');
+        await Api.clearTokens();
+        location.reload();
+      };
+    }
 
     try {
       this.clientId = window.electronAPI?.get ? await window.electronAPI.get('presenceClientId') : localStorage.getItem('royal_dam_presence_client_id');
@@ -2784,12 +2812,12 @@ const Api = {
       // A free public tunnel can rotate. If an older saved endpoint is unreachable,
       // retry the endpoint bundled into the current APK before entering offline mode.
       const bundledBase = String(globalThis.__ROYAL_DAM_API_BASE__ || '').replace(/\/$/, '');
-      if (!options._bundledRecoveryAttempt && bundledBase && bundledBase !== this.base) {
+      if (!localStorage.getItem('royal_dam_server') && !options._bundledRecoveryAttempt && bundledBase && bundledBase !== this.base) {
         this.base = bundledBase;
         return this.request(path, { ...options, _bundledRecoveryAttempt: true });
       }
       // The desktop API uses an ephemeral port; refresh the IPC-provided URL once if startup raced the renderer.
-      if (!options._apiRecoveryAttempt && window.electronAPI?.config) {
+      if (!localStorage.getItem('royal_dam_server') && !options._apiRecoveryAttempt && window.electronAPI?.config) {
         try {
           const config = await window.electronAPI.config();
           if (config?.apiBaseUrl && config.apiBaseUrl !== this.base) {
@@ -3749,6 +3777,7 @@ function renderAdminPanel(data = null) {
         <div><h2>لوحة المالك</h2><p>مراقبة الجلسات وإدارة وصول المستخدمين من حساب سالم الإداري فقط.</p></div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <span class="admin-live-badge">الخادم المحلي يعمل</span>
+          <button class="btn btn-primary btn-sm" id="btnAdminAddUser" type="button"><svg class="ic ic-sm"><use href="#i-plus"/></svg> مستخدم جديد</button>
           <button class="btn btn-ghost btn-sm" id="btnAdminRefresh" type="button"><svg class="ic ic-sm"><use href="#i-refresh"/></svg> تحديث الآن</button>
           <button class="btn btn-danger btn-sm" id="btnAdminLogoutAll" type="button"><svg class="ic ic-sm"><use href="#i-logout-all"/></svg> إنهاء جلسات الآخرين</button>
         </div>
@@ -3786,31 +3815,35 @@ function renderAdminPanel(data = null) {
               ? `<span class="badge danger">معلق</span>`
               : `<span class="admin-presence ${u.online ? 'online' : 'offline'}">${u.online ? 'متصل' : 'غير متصل'}</span>`;
             const details = `<button class="btn btn-sm btn-ghost" type="button" data-admin-action="details" data-admin-id="${esc(u.id)}">تفاصيل</button>`;
+            const manage = `<button class="btn btn-sm btn-ghost" type="button" data-admin-action="edit" data-admin-id="${esc(u.id)}">تعديل / كلمة المرور</button><button class="btn btn-sm btn-danger" type="button" data-admin-action="delete" data-admin-id="${esc(u.id)}">حذف</button>`;
             const action = isCurrent
               ? details
               : u.isProtected
                 ? details
                 : u.suspendedAt
-                  ? `<div style="display:flex;gap:6px;flex-wrap:wrap">${details}<button class="btn btn-sm btn-primary" type="button" data-admin-action="resume" data-admin-id="${esc(u.id)}">إلغاء التعليق</button></div>`
-                  : `<div style="display:flex;gap:6px;flex-wrap:wrap">${details}<button class="btn btn-sm btn-danger" type="button" data-admin-action="suspend" data-admin-id="${esc(u.id)}">تعليق الحساب</button>${u.online ? `<button class="btn btn-sm btn-ghost" type="button" data-admin-action="logout" data-admin-id="${esc(u.id)}">إنهاء الجلسة</button>` : ''}</div>`;
+                  ? `<div style="display:flex;gap:6px;flex-wrap:wrap">${details}<button class="btn btn-sm btn-primary" type="button" data-admin-action="resume" data-admin-id="${esc(u.id)}">إلغاء التعليق</button>${manage}</div>`
+                  : `<div style="display:flex;gap:6px;flex-wrap:wrap">${details}<button class="btn btn-sm btn-danger" type="button" data-admin-action="suspend" data-admin-id="${esc(u.id)}">تعليق الحساب</button>${u.online ? `<button class="btn btn-sm btn-ghost" type="button" data-admin-action="logout" data-admin-id="${esc(u.id)}">إنهاء الجلسة</button>` : ''}${manage}</div>`;
             return `<tr><td class="wrap"><div class="admin-user-name"><b>${esc(u.name || u.username)}</b>${u.username ? `<small dir="ltr">${esc(u.username)}</small>` : ''}</div></td><td><span class="badge ${role.badgeClass || ''}">${esc(role.label || u.role || '—')}</span></td><td>${status}</td><td class="sub-text">${esc(adminDate(u.lastSeen))}</td><td class="num">${u.online ? toNumber(u.deviceCount) : '—'}</td><td class="actions">${action}</td></tr>`;
           }).join('') : '<tr><td colspan="6"><div class="empty"><h3>لا توجد حسابات</h3></div></td></tr>'}
         </tbody></table>
       </div>
     </div>
     ${renderAdminUserDetails(selectedUser)}`;
+  $('#btnAdminAddUser')?.addEventListener('click', () => openUserForm());
   $('#btnAdminRefresh')?.addEventListener('click', () => refreshAdminPanel(true));
   $('#btnAdminLogoutAll')?.addEventListener('click', logoutAllAdminUsers);
   $('#adminUserSearch')?.addEventListener('input', event => { adminUserSearch = event.target.value; renderAdminPanel(); const input = $('#adminUserSearch'); if (input) { input.focus(); input.setSelectionRange(adminUserSearch.length, adminUserSearch.length); } });
   $('#adminUserFilter')?.addEventListener('change', event => { adminUserFilter = event.target.value; renderAdminPanel(); });
   wrap.querySelectorAll('[data-admin-action]').forEach(button => button.addEventListener('click', () => {
     if (button.dataset.adminAction === 'details') { adminSelectedUserId = button.dataset.adminId; renderAdminPanel(); return; }
+    if (button.dataset.adminAction === 'edit') { openUserForm(findUser(button.dataset.adminId)); return; }
+    if (button.dataset.adminAction === 'delete') { deleteUser(button.dataset.adminId); return; }
     changeAdminUserStatus(button.dataset.adminId, button.dataset.adminAction);
   }));
 }
 async function refreshAdminPanel(showError = false) {
   if (!hostOwnerReady()) return;
-  try { renderAdminPanel(await Api.get('/admin/overview', { maxAttempts: 1, timeoutMs: 7000, skipOfflineCache: true })); }
+  try { const data = await Api.get('/admin/overview', { maxAttempts: 1, timeoutMs: 7000, skipOfflineCache: true }); state.users = data.users; renderAdminPanel(data); }
   catch (error) { if (showError) toast(error.message || 'تعذر تحديث لوحة المالك', 'error'); }
 }
 function startAdminPanelRefresh() {
@@ -7334,7 +7367,7 @@ async function handleUserSubmit(e) {
     } else {
       state.users.push(saved); toast('تمت الإضافة');
     }
-    closeModal('userModal'); renderUsers();
+    closeModal('userModal'); renderUsers(); if (state.ui.tab === 'admin') refreshAdminPanel();
   } catch(error) { toast(error.message, 'error'); }
 }
 
@@ -7411,7 +7444,7 @@ async function deleteUser(id) {
   try {
     await Api.delete(`/users/${id}`);
     state.users = state.users.filter(x => x.id !== id);
-    renderUsers();
+    renderUsers(); if (state.ui.tab === 'admin') refreshAdminPanel();
     toast(`تم حذف حساب "${u.name}" بنجاح 🗑️`, 'info');
   } catch (error) {
     toast(error.message, 'error');

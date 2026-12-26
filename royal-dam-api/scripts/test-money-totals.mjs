@@ -20,3 +20,10 @@ const ledger = new Function('state', 'toNumber', 'money', 'fmtNum', 'nowISO',
 // 300 paid wages + 500 paid invoice; unpaid invoice, unpaid worker and catalog item add nothing.
 assert.equal(ledger.reduce((s, t) => s + t.amount, 0), 800);
 console.log('money totals OK');
+
+const toApi = new Function(grab('serverAddressToApi') + '\nreturn serverAddressToApi;')();
+assert.equal(toApi(' 192.168.1.20:3210/ '), 'http://192.168.1.20:3210/api');
+assert.equal(toApi('https://x.example.com/api'), 'https://x.example.com/api');
+assert.equal(toApi(''), '');
+assert.equal(toApi('http://'), null);
+console.log('server address OK');
