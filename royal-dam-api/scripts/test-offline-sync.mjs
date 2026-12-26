@@ -7,6 +7,17 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const root = path.resolve(process.cwd());
+function hasRemoteDatabaseConfig() {
+  const connectionString = process.env.DATABASE_URL || process.env.MYSQL_URL;
+  if (connectionString) {
+    try { return new URL(connectionString).protocol === 'mysql:'; } catch { return false; }
+  }
+  return ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'].every(key => !!process.env[key]);
+}
+if (!hasRemoteDatabaseConfig()) {
+  console.log('SKIP: offline-sync integration needs a configured MySQL database; local-cache tests cover the no-database mode.');
+  process.exit(0);
+}
 const temp = await mkdtemp(path.join(tmpdir(), 'royal-dam-offline-test-'));
 const processes = [];
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));

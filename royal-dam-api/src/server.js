@@ -220,24 +220,32 @@ async function seedLocalUsers() {
   }
   await persist();
 }
+const salemPasswordFile = path.join(root, 'SALEM_PASSWORD.txt');
 async function ensureSalemAccount() {
   const username = 'salem';
-  const password = String(process.env.SALEM_PASSWORD || 'salem');
-  if (password.length < 4) throw Error('SALEM_PASSWORD must be at least 4 characters');
   let user = Object.values(state.users).find(item => item.username === username);
-  if (!user) {
-    user = userRow({ id: uid(), name: 'سالم أحمد', username, passwordHash: await bcrypt.hash(password, 12), role: 'admin', mustChangePassword: false, salemBootstrap: true });
-    state.users[user.id] = user;
-    queue({ type: 'userUpsert', user });
-    await persist();
-    return;
+  const bootstrapped = !!user?.data?.salemBootstrap;
+  // 'salem' was the public default in 6.0.4 and older, so it is replaced wherever it is still set.
+  const needsPassword = !bootstrapped || await bcrypt.compare(username, user.passwordHash);
+  if (!needsPassword && user.data?.role === 'admin') return;
+  let passwordHash = user?.passwordHash;
+  if (needsPassword) {
+    const fromEnv = process.env.SALEM_PASSWORD;
+    if (fromEnv && fromEnv.length < 12) throw Error('SALEM_PASSWORD must be at least 12 characters');
+    const password = fromEnv || crypto.randomBytes(12).toString('base64url');
+    // Written before the account changes, so a failed write can't leave an unknown password.
+    if (!fromEnv) await writeFile(salemPasswordFile, `username: salem\npassword: ${password}\n\nChange it in the app, then this file is deleted.\n`, { encoding: 'utf8', mode: 0o600 });
+    passwordHash = await bcrypt.hash(password, 12);
   }
-  if (user.data?.salemBootstrap && user.data?.role === 'admin') return;
-  const wasBootstrapped = !!user.data?.salemBootstrap;
-  user.data = { ...user.data, name: 'سالم أحمد', role: 'admin', salemBootstrap: true, suspendedAt: null, suspendReason: '' };
-  if (!wasBootstrapped) user.passwordHash = await bcrypt.hash(password, 12);
-  user.tokenVersion = (user.tokenVersion || 0) + 1;
-  user.updatedAt = iso();
+  if (!user) {
+    user = userRow({ id: uid(), name: 'سالم أحمد', username, passwordHash, role: 'admin', mustChangePassword: false, salemBootstrap: true });
+    state.users[user.id] = user;
+  } else {
+    user.data = { ...user.data, name: 'سالم أحمد', role: 'admin', salemBootstrap: true, suspendedAt: null, suspendReason: '' };
+    user.passwordHash = passwordHash;
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
+    user.updatedAt = iso();
+  }
   queue({ type: 'userUpsert', user });
   await persist();
 }
@@ -332,7 +340,17 @@ await ensureData();
 const app = express();
 const allowedOrigins = (process.env.CORS_ORIGIN || '').split(',').map(x => x.trim()).filter(Boolean);
 app.use(helmet()); app.use(cors({ origin: (origin, callback) => {
-  if (!origin || origin === 'null' || origin.startsWith('http://127.0.0.1:') || origin.startsWith('http://localhost:')) return callback(null, true);
+  const nativeLocalOrigin = typeof origin === 'string' && (
+    origin === 'http://127.0.0.1' ||
+    origin.startsWith('http://127.0.0.1:') ||
+    origin === 'http://localhost' ||
+    origin.startsWith('http://localhost:') ||
+    origin === 'https://localhost' ||
+    origin.startsWith('https://localhost:') ||
+    origin === 'capacitor://localhost' ||
+    origin === 'ionic://localhost'
+  );
+  if (!origin || origin === 'null' || nativeLocalOrigin) return callback(null, true);
   if (allowedOrigins.includes('*')) return callback(null, '*');
   return callback(null, allowedOrigins.includes(origin) ? origin : false);
 } })); app.use(express.json({ limit: '2mb' }));
@@ -344,7 +362,6 @@ const takeoffUpload = multer({
 app.get('/health', async (_, res) => { await sync(); res.json({ ok: true, database: online ? 'mysql' : 'offline-cache', online, queued: state.queue.length, lastSync: state.lastSync }); });
 app.get('/api/sync-status', authenticate, async (_, res) => { await sync(); res.json({ online, queued: state.queue.length, lastSync: state.lastSync, backupFile: cacheFile }); });
 app.post('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }), async (req, res) => { await sync(); const user = Object.values(state.users).find(x => x.username === String(req.body.username || '').toLowerCase()); if (!user || !await bcrypt.compare(req.body.password || '', user.passwordHash)) return res.status(401).json({ message: 'اسم المستخدم أو كلمة المرور غير صحيحة' }); if (user.data?.suspendedAt) return res.status(403).json({ message: '⛔ تم تعليق هذا الحساب بواسطة المالك.' }); if (user.data?.isTrial && user.data?.trialExpiresAt && Date.now() > Date.parse(user.data.trialExpiresAt)) { return res.status(403).json({ message: '⛔ انتهت الفترة التجريبية لهذا الحساب. يرجى التواصل مع مالك المنظومة للتمديد.' }); } recordLogin(user, req); res.json({ accessToken: signAccess(user), refreshToken: signRefresh(user), user: publicUser(user), sync: { online, queued: state.queue.length } }); });
-app.post('/api/auth/register', async (req, res) => { await sync(); const name = String(req.body.name || '').trim(); const username = String(req.body.username || '').trim().toLowerCase(); const password = String(req.body.password || ''); if (!name || !/^[a-z0-9_]{3,}$/i.test(username) || password.length < 12) return res.status(422).json({ message: 'بيانات الحساب غير صالحة وكلمة المرور يجب أن تكون 12 حرفاً على الأقل' }); if (Object.values(state.users).some(x => x.username === username)) return res.status(409).json({ message: 'اسم المستخدم مستخدم مسبقًا' }); const role = Object.keys(state.users).length ? 'viewer' : 'owner'; const user = userRow({ id: uid(), name, username, passwordHash: await bcrypt.hash(password, 12), role }); state.users[user.id] = user; const result = await commit({ type: 'userUpsert', user }); response(res, { user: publicUser(user) }, result, 201); });
 app.post('/api/auth/refresh', (req, res) => { try { const payload = jwt.verify(req.body.refreshToken, process.env.JWT_SECRET); const user = state.users[payload.sub]; if (payload.type !== 'refresh' || !user || user.tokenVersion !== payload.tv) throw Error(); if (user.data?.suspendedAt) return res.status(403).json({ message: '⛔ تم تعليق هذا الحساب بواسطة المالك.' }); if (user.data?.isTrial && user.data?.trialExpiresAt && Date.now() > Date.parse(user.data.trialExpiresAt)) { return res.status(403).json({ message: '⛔ انتهت الفترة التجريبية لهذا الحساب.' }); } res.json({ accessToken: signAccess(user), refreshToken: signRefresh(user) }); } catch (error) { if (error?.status === 403) return res.status(403).json({ message: error.message }); res.status(401).json({ message: 'انتهت الجلسة' }); } });
 app.use('/api', authenticate);
 app.post('/api/presence/heartbeat', (req, res) => { markPresence(req); res.json({ ok: true, at: iso() }); });
@@ -353,7 +370,7 @@ app.post('/api/ai/ask', allow('viewTakeoffs'), rateLimit({ windowMs: 15 * 60 * 1
 app.post('/api/auth/logout', async (req, res) => { removePresence(req); req.user.tokenVersion++; req.user.updatedAt = iso(); const result = await commit({ type: 'userUpsert', user: req.user }); res.status(result.synced ? 204 : 202).end(); });
 app.get('/api/me', (req, res) => res.json(publicUser(req.user)));
 app.put('/api/me', async (req, res) => { if (req.body.name && !isProtectedSalem(req.user)) req.user.data.name = String(req.body.name).trim(); if (req.body.prefs) req.user.data.prefs = { ...req.user.data.prefs, ...req.body.prefs }; req.user.updatedAt = iso(); const result = await commit({ type: 'userUpsert', user: req.user }); response(res, publicUser(req.user), result); });
-app.put('/api/me/password', async (req, res) => { if (isProtectedSalem(req.user)) return res.status(403).json({ message: 'حساب سالم محمي ولا يمكن تغيير كلمة مروره' }); const password = String(req.body.password || ''); if (password.length < 4) return res.status(422).json({ message: 'كلمة المرور يجب أن تكون 4 أحرف على الأقل' }); req.user.passwordHash = await bcrypt.hash(password, 12); req.user.updatedAt = iso(); const result = await commit({ type: 'userUpsert', user: req.user }); response(res, { message: 'تم تغيير كلمة المرور' }, result); });
+app.put('/api/me/password', rateLimit({ windowMs: 15 * 60 * 1000, max: 10, keyGenerator: req => req.user.id }), async (req, res) => { const password = String(req.body.password || ''); if (!await bcrypt.compare(String(req.body.currentPassword || ''), req.user.passwordHash)) return res.status(422).json({ message: 'كلمة المرور الحالية غير صحيحة' }); const minimum = isProtectedSalem(req.user) ? 12 : 4; if (password.length < minimum) return res.status(422).json({ message: `كلمة المرور يجب أن تكون ${minimum} أحرف على الأقل` }); req.user.passwordHash = await bcrypt.hash(password, 12); req.user.updatedAt = iso(); if (req.user.username === 'salem') await unlink(salemPasswordFile).catch(() => {}); const result = await commit({ type: 'userUpsert', user: req.user }); response(res, { message: 'تم تغيير كلمة المرور' }, result); });
 
 function ownsTakeoff(req, takeoff) { return takeoff && (takeoff.createdBy === req.user.id || ['owner', 'admin'].includes(req.user.data?.role)); }
 function chatForUser(session, userId) { return session?.createdBy === userId; }

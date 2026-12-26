@@ -466,9 +466,6 @@ html.theme-light .login-head{
 .login-title{font-weight:900;font-size:1.5rem;color:var(--accent-gold-hover);margin-bottom:4px}
 .login-subtitle{font-size:.85rem;color:var(--text-muted)}
 .login-body{padding:28px}
-.login-tabs{display:flex;gap:4px;background:var(--bg-primary);padding:4px;border-radius:10px;margin-bottom:20px}
-.login-tab{flex:1;padding:10px;border:0;background:transparent;color:var(--text-muted);cursor:pointer;border-radius:8px;font-weight:800;transition:.2s;font-size:.88rem}
-.login-tab.active{background:var(--bg-card);color:var(--accent-gold-hover)}
 .login-field{margin-bottom:16px}
 .login-field label{display:block;font-size:.78rem;font-weight:800;color:var(--text-muted);margin-bottom:7px}
 .login-field input,.login-field select{
@@ -516,8 +513,6 @@ html.theme-light .login-head{
   border:1px solid rgba(239,68,68,.3);
 }
 .login-error.show{display:block;animation:slideUp .3s ease}
-.login-register{display:none}
-.login-register.show{display:block}
 .login-form-wrapper{display:block}
 .login-form-wrapper.hide{display:none}
 
@@ -1186,21 +1181,8 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
       <div class="login-subtitle">للمقاولات والاستثمار العقاري</div>
     </div>
     <div class="login-body">
-      <div class="login-tabs">
-        <button class="login-tab active" data-login-tab="login" type="button">تسجيل الدخول</button>
-        <button class="login-tab" data-login-tab="register" type="button">إنشاء حساب</button>
-      </div>
       <div class="login-notice" id="loginNotice"></div>
       <div class="login-error" id="loginError"></div>
-      <div class="mobile-server-setup" id="mobileServerSetup" aria-hidden="true">
-        <div class="mobile-server-setup-title">اتصال جهاز الهاتف بكمبيوتر البيانات</div>
-        <p class="mobile-server-setup-copy">اكتب عنوان الكمبيوتر على نفس شبكة Wi‑Fi، ثم اضغط حفظ. مثال: http://192.168.1.10:3210/api</p>
-        <div class="mobile-server-setup-row">
-          <input id="mobileApiUrl" inputmode="url" placeholder="http://192.168.1.10:3210/api" autocomplete="url">
-          <button class="btn btn-primary btn-sm" id="btnSaveMobileApi" type="button">حفظ</button>
-        </div>
-      </div>
-
       <div class="login-form-wrapper" id="loginFormWrap">
         <form id="loginForm">
           <div class="login-field">
@@ -1222,33 +1204,6 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
         </form>
       </div>
 
-      <div class="login-register" id="registerFormWrap">
-        <form id="registerForm">
-          <div class="login-field">
-            <label>الاسم الكامل</label>
-            <input id="regName" required placeholder="مثال: أحمد محمد">
-          </div>
-          <div class="login-field">
-            <label>اسم المستخدم</label>
-            <input id="regUsername" required placeholder="بالإنجليزية فقط" style="direction:ltr;text-align:end">
-          </div>
-          <div class="login-field">
-            <label>كلمة المرور</label>
-            <input id="regPassword" type="password" required minlength="12">
-          </div>
-          <p class="sub-text" style="line-height:1.8">
-            🔒 سيُنشأ حسابك بصلاحية "مشاهد" مبدئياً لحمايتك ولحماية بيانات الشركة.
-            يمكن للمالك ترقية صلاحياتك لاحقاً من "إدارة المستخدمين".
-          </p>
-          <button class="login-btn" type="submit">
-            <svg class="ic" style="display:inline-block;vertical-align:middle;margin-inline-end:6px"><use href="#i-plus"/></svg>
-            إنشاء الحساب
-          </button>
-          <button class="login-btn secondary" type="button" id="backToLogin">
-            العودة إلى تسجيل الدخول
-          </button>
-        </form>
-      </div>
     </div>
   </div>
 </div>
@@ -1716,6 +1671,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
             <div style="margin-top:14px"><button class="btn btn-gold" id="btnSavePrefs"><svg class="ic ic-sm"><use href="#i-check"/></svg> حفظ التفضيلات</button></div>
             <hr style="border:none;border-top:1px solid var(--border-soft);margin:18px 0">
             <div class="form-grid">
+              <div class="field"><label for="prefCurrentPass">كلمة المرور الحالية</label><input id="prefCurrentPass" type="password" autocomplete="current-password"></div>
               <div class="field"><label>كلمة المرور الجديدة</label><input id="prefNewPass" type="password" autocomplete="new-password" placeholder="اتركه فارغاً إن لم ترغب بالتغيير"></div>
               <div class="field"><label>تأكيد كلمة المرور</label><input id="prefNewPass2" type="password" autocomplete="new-password"></div>
             </div>
@@ -1751,6 +1707,30 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
             <button class="btn btn-ghost btn-sm" id="btnReloadVersionHistory" type="button"><svg class="ic ic-sm"><use href="#i-refresh"/></svg> تحديث السجل</button>
           </div>
           <div class="panel-body"><div class="update-history-list" id="updateHistoryList"><div class="update-history-empty">جارٍ تحميل سجل الإصدارات...</div></div></div>
+        </div>
+        <div class="panel" id="serverStatusPanel" style="margin-bottom:18px">
+          <div class="panel-head">
+            <span class="ph-ic"><svg class="ic"><use href="#i-gear"/></svg></span>
+            <div><h3>الخادم وحماية البيانات</h3><div class="sub-text">معلومات الاتصال ومكان حفظ بيانات الشركة على هذا الجهاز</div></div>
+            <span class="panel-spacer"></span>
+            <span class="update-settings-status" id="serverStatusLabel" data-state="idle">جارٍ القراءة...</span>
+          </div>
+          <div class="panel-body">
+            <div class="admin-health-grid">
+              <div class="admin-health-item"><span>وضع التشغيل</span><b id="serverModeValue">—</b></div>
+              <div class="admin-health-item"><span>عنوان API المحلي</span><b id="serverApiValue" dir="ltr">—</b></div>
+              <div class="admin-health-item"><span>مجلد البيانات</span><b id="serverDataValue" dir="ltr">—</b></div>
+              <div class="admin-health-item"><span>مجلد النسخ الاحتياطية</span><b id="serverBackupValue" dir="ltr">—</b></div>
+            </div>
+            <div style="margin-top:14px">
+              <div class="sub-text" style="margin-bottom:7px">عناوين الوصول من أجهزة أخرى على نفس الشبكة</div>
+              <div id="serverLanUrls" class="update-history-empty" style="text-align:start;word-break:break-all">—</div>
+            </div>
+            <div id="serverPublicUrlRow" style="display:none;margin-top:12px">
+              <div class="sub-text">العنوان العام المهيأ</div>
+              <b id="serverPublicUrl" dir="ltr" style="display:block;margin-top:5px;color:var(--accent-gold-hover);word-break:break-all"></b>
+            </div>
+          </div>
         </div>
         <div class="grid-2">
           <div class="panel">
@@ -2571,7 +2551,7 @@ function handleSessionExpired(message = '⚠️ انتهت صلاحية الجل
 }
 
 const Api = {
-  base: globalThis.__ROYAL_DAM_API_BASE__ || localStorage.getItem('royal_dam_mobile_api_base') || 'http://127.0.0.1:3000/api',
+  base: globalThis.__ROYAL_DAM_API_BASE__ || 'http://127.0.0.1:3000/api',
   accessToken: null,
   refreshToken: null,
   offlineMode: false,
@@ -2583,7 +2563,7 @@ const Api = {
     await OfflineStore.load();
     try {
       const c = await window.electronAPI?.config?.();
-      this.base = c?.apiBaseUrl || globalThis.__ROYAL_DAM_API_BASE__ || localStorage.getItem('royal_dam_mobile_api_base') || this.base;
+      this.base = c?.apiBaseUrl || globalThis.__ROYAL_DAM_API_BASE__ || this.base;
       this.isHost = c?.serverMode === 'host';
       state.isHost = this.isHost;
     } catch (_) {}
@@ -2801,6 +2781,13 @@ const Api = {
     }
 
     if (!res) {
+      // A free public tunnel can rotate. If an older saved endpoint is unreachable,
+      // retry the endpoint bundled into the current APK before entering offline mode.
+      const bundledBase = String(globalThis.__ROYAL_DAM_API_BASE__ || '').replace(/\/$/, '');
+      if (!options._bundledRecoveryAttempt && bundledBase && bundledBase !== this.base) {
+        this.base = bundledBase;
+        return this.request(path, { ...options, _bundledRecoveryAttempt: true });
+      }
       // The desktop API uses an ephemeral port; refresh the IPC-provided URL once if startup raced the renderer.
       if (!options._apiRecoveryAttempt && window.electronAPI?.config) {
         try {
@@ -3140,8 +3127,13 @@ async function loadReleaseHistory() {
     const result = await window.electronAPI?.updates?.history?.();
     if (!result) throw Error('ميزة سجل الإصدارات غير متاحة في هذه النسخة');
     updateState = { ...updateState, currentVersion: result.currentVersion || updateState.currentVersion, releaseHistory: result.releases || [], historyError: result.error || '' };
+    const latest = latestHistoryRelease();
+    const hasNewer = latest && updateState.currentVersion && compareVersionStrings(latest.version, updateState.currentVersion) > 0;
+    if (hasNewer && ['idle', 'none'].includes(updateState.state)) {
+      updateState = { ...updateState, state: 'available', version: latest.version, releaseName: latest.name || '', releaseNotes: latest.notes || '' };
+    }
     renderReleaseHistory();
-    renderSettingsUpdateState();
+    renderUpdateState();
   } catch (error) {
     updateState = { ...updateState, historyError: error?.message || 'تعذر تحميل سجل الإصدارات' };
     renderReleaseHistory();
@@ -3197,6 +3189,38 @@ async function loadInstalledVersion() {
       renderSettingsUpdateState();
     }
   } catch (_) {}
+}
+
+async function loadServerInfo() {
+  const mode = $('#serverModeValue');
+  const api = $('#serverApiValue');
+  const data = $('#serverDataValue');
+  const backup = $('#serverBackupValue');
+  const lan = $('#serverLanUrls');
+  const label = $('#serverStatusLabel');
+  if (!mode || !window.electronAPI?.config) return;
+  try {
+    const config = await window.electronAPI.config();
+    const isHost = config?.serverMode === 'host';
+    mode.textContent = isHost ? 'مضيف — البيانات على هذا الكمبيوتر' : 'عميل — يتصل بخادم آخر';
+    api.textContent = config?.apiBaseUrl || 'غير متاح';
+    data.textContent = config?.dataDir || '—';
+    backup.textContent = config?.backupFolder || '—';
+    const urls = Array.isArray(config?.lanApiUrls) ? config.lanApiUrls : [];
+    lan.innerHTML = urls.length ? urls.map(url => `<div>${esc(url)}</div>`).join('') : (isHost ? 'لا يوجد عنوان شبكة متاح حاليًا' : 'يظهر هنا عنوان الخادم عند تشغيل وضع العميل');
+    const publicRow = $('#serverPublicUrlRow');
+    const publicUrl = $('#serverPublicUrl');
+    if (config?.publicApiUrl && publicRow && publicUrl) {
+      publicUrl.textContent = config.publicApiUrl;
+      publicRow.style.display = '';
+    }
+    if (label) {
+      label.dataset.state = isHost ? 'available' : 'idle';
+      label.textContent = isHost ? 'الخادم المحلي يعمل' : 'وضع العميل';
+    }
+  } catch (_) {
+    if (label) { label.dataset.state = 'error'; label.textContent = 'تعذر قراءة الحالة'; }
+  }
 }
 
 async function performUpdateAction(api = window.electronAPI?.updates) {
@@ -3271,7 +3295,12 @@ function bindUpdateEvents() {
   if (!api) return;
   api.onState?.(incoming => {
     const previousState = updateState.state;
-    renderUpdateState(incoming || {});
+    const next = incoming || {};
+    const historyLatest = latestHistoryRelease();
+    const historyHasNewer = next.state === 'none' && historyLatest && updateState.currentVersion && compareVersionStrings(historyLatest.version, updateState.currentVersion) > 0;
+    renderUpdateState(historyHasNewer
+      ? { state: 'available', version: historyLatest.version, releaseName: historyLatest.name || '', releaseNotes: historyLatest.notes || '' }
+      : next);
     if (updateState.state === 'available' || updateState.state === 'downloaded') openUpdateModal();
     else if (updateState.state === 'downloading' && previousState !== 'downloading') openUpdateModal();
     else if (updateState.state === 'error') {
@@ -3287,6 +3316,7 @@ function bindUpdateEvents() {
   $('#btnReloadVersionHistory')?.addEventListener('click', loadReleaseHistory);
   loadInstalledVersion();
   loadReleaseHistory();
+  loadServerInfo();
   renderSettingsUpdateState();
 }
 
@@ -3451,32 +3481,6 @@ function askDoubleConfirm(message, opts) {
 
 /* ===== Login / Register / Remember ===== */
 function isMobileShell() { return !!globalThis.Capacitor && globalThis.Capacitor.getPlatform?.() !== 'web'; }
-function renderMobileServerSetup() {
-  const panel = $('#mobileServerSetup');
-  if (!panel) return;
-  const visible = isMobileShell();
-  panel.setAttribute('aria-hidden', visible ? 'false' : 'true');
-  if (visible) {
-    const input = $('#mobileApiUrl');
-    if (input) input.value = localStorage.getItem('royal_dam_mobile_api_base') || globalThis.__ROYAL_DAM_API_BASE__ || '';
-  }
-}
-function saveMobileServerUrl() {
-  const input = $('#mobileApiUrl');
-  const raw = String(input?.value || '').trim().replace(/\/$/, '');
-  if (!/^https?:\/\/[^\s/]+(?::\d+)?\/api$/i.test(raw)) return toast('اكتب عنوان الخادم بهذا الشكل: http://192.168.1.10:3210/api', 'error');
-  localStorage.setItem('royal_dam_mobile_api_base', raw);
-  Api.base = raw;
-  toast('تم حفظ عنوان كمبيوتر البيانات');
-}
-
-function switchLoginTab(tab) {
-  $$('.login-tab').forEach(t => t.classList.toggle('active', t.dataset.loginTab === tab));
-  $('#loginFormWrap').classList.toggle('hide', tab !== 'login');
-  $('#registerFormWrap').classList.toggle('show', tab === 'register');
-  $('#loginError').classList.remove('show');
-  $('#loginNotice')?.classList.remove('show');
-}
 
 function showLoginScreen(noticeMessage = '') {
   const ls = $('#loginScreen');
@@ -3511,7 +3515,6 @@ function showLoginScreen(noticeMessage = '') {
     if (lu) lu.focus();
   });
 
-  switchLoginTab('login');
   setTimeout(() => { if (lu && !lu.value) lu.focus(); }, 150);
 }
 
@@ -3585,26 +3588,6 @@ async function handleLogin(e) {
   toast(`مرحبًا ${esc(user.name)} 👋`);
   showApp();
   requestUpdateCheck();
-}
-
-async function handleRegister(e) {
-  e.preventDefault();
-  const name = $('#regName').value.trim();
-  const uname = $('#regUsername').value.trim();
-  const pass  = $('#regPassword').value;
-  const errEl = $('#loginError');
-  const noticeEl = $('#loginNotice');
-  if (noticeEl) noticeEl.classList.remove('show');
-
-  if (!name || !uname || !pass) { errEl.textContent = 'جميع الحقول مطلوبة'; errEl.classList.add('show'); return; }
-  if (!/^[a-zA-Z0-9_]{3,}$/.test(uname)) { errEl.textContent = 'اسم المستخدم يجب أن يكون 3+ حروف إنجليزية فقط'; errEl.classList.add('show'); return; }
-  if (pass.length < 4) { errEl.textContent = 'كلمة المرور يجب أن تكون 4 أحرف على الأقل'; errEl.classList.add('show'); return; }
-  try { await Api.post('/auth/register', {name, username: uname, password: pass}); } catch(error) { errEl.textContent=`❌ ${error.message}`; errEl.classList.add('show'); return; }
-  toast('✅ تم إنشاء الحساب بنجاح — سجّل دخولك الآن');
-  $('#loginUsername').value = uname;
-  $('#loginPassword').value = '';
-  switchLoginTab('login');
-  setTimeout(() => $('#loginPassword').focus(), 100);
 }
 
 /* ✅ ✅ ✅ BULLETPROOF LOGOUT FOR ALL USERS ✅ ✅ ✅
@@ -3882,7 +3865,12 @@ function closeSidebar() {
 }
 
 function computeWorkerDue(w) { return (toNumber(w.pay) || 0) * (toNumber(w.units) || 0); }
-function computeMaterialTotal(m) { return toNumber(m.total) || (toNumber(m.qty || 1) * toNumber(m.price || 0)); }
+// Part of a record's paid amount that has no treasury entry of its own, so it is never counted twice.
+function paidOutsideTreasury(paid, id) {
+  const logged = (state.treasury || []).filter(t => t.type === 'out' && (t.sourceId === id || t.workerId === id || t.purchaseId === id)).reduce((s, t) => s + toNumber(t.amount), 0);
+  return Math.max(0, toNumber(paid) - logged);
+}
+function computeMaterialTotal(m) { if (m.catalogOnly) return 0; return toNumber(m.total) || (toNumber(m.qty || 1) * toNumber(m.price || 0)); }
 
 /* ===== Dashboard ===== */
 function renderDashboard() {
@@ -3987,10 +3975,10 @@ function filteredProjects() {
 }
 
 function projectCardHTML(p) {
-  const spentPurchases = state.purchases.filter(pur => pur.projectId === p.id).reduce((s, pur) => s + pur.total, 0);
+  const spentPurchases = state.purchases.filter(pur => pur.projectId === p.id).reduce((s, pur) => s + paidOutsideTreasury(pur.paid, pur.id), 0);
   const spentMaterials = state.materials.filter(m => (m.siteId === p.id || m.projectId === p.id)).reduce((s, m) => s + computeMaterialTotal(m), 0);
   const spentTreasury = state.treasury.filter(t => t.projectId === p.id && t.type === 'out').reduce((s, t) => s + t.amount, 0);
-  const wages = state.workers.filter(w => w.projectId === p.id).reduce((s, w) => s + computeWorkerDue(w), 0);
+  const wages = state.workers.filter(w => w.projectId === p.id).reduce((s, w) => s + paidOutsideTreasury(w.totalPaid, w.id), 0);
   const totalCost = spentPurchases + spentMaterials + spentTreasury + wages;
   const budget = toNumber(p.budget);
   const hasBudget = budget > 0;
@@ -4236,7 +4224,7 @@ async function quickAddMaterialFromPurchase() {
   const price = toNumber($('#qmPrice').value);
   const data = {
     name, supplier, unit: $('#qmUnit').value.trim(),
-    qty: 1, price, total: price,
+    qty: 1, price, total: 0, catalogOnly: true,
     siteId, projectId: siteId, date: nowISO(), notes: '',
     createdAt: nowISO(), updatedAt: nowISO(),
   };
@@ -4482,7 +4470,7 @@ async function handleWorkerPaySubmit() {
     const saved = await Api.put('/workers/' + workerId, data);
     Object.assign(w, saved);
     const trxData = { type: 'out', category: 'رواتب عمال', amount, projectId: w.projectId, date: nowISO(),
-      desc: 'صرف راتب: ' + w.name + (notes ? ' — ' + notes : ''), createdBy: currentUser()?.name, sourceId: workerId, sourceType: 'worker' };
+      desc: 'صرف راتب: ' + w.name + (notes ? ' — ' + notes : ''), createdBy: currentUser()?.name, sourceId: workerId, workerId, sourceType: 'worker' };
     try { const t = await Api.post('/treasury', trxData); state.treasury.push(t); } catch(_) {}
     closeWorkerPayModal();
     renderWorkers(); renderTreasury(); renderFinancialReport(); renderProjects(); renderDashboard();
@@ -4539,7 +4527,7 @@ function getUnifiedTransactions() {
     const pId = m.projectId || m.siteId || '';
     const priceVal = toNumber(m.price);
     const qtyVal = toNumber(m.qty) || 1;
-    const effectiveTot = tot > 0 ? tot : (priceVal * qtyVal);
+    const effectiveTot = tot;
     list.push({
       id: 'mat-' + m.id,
       source: 'material',
@@ -4559,7 +4547,7 @@ function getUnifiedTransactions() {
   (state.workers || []).forEach(w => {
     const paid = toNumber(w.totalPaid);
     const due = typeof computeWorkerDue === 'function' ? computeWorkerDue(w) : (toNumber(w.pay) * toNumber(w.units));
-    const effectiveAmt = paid > 0 ? paid : (due > 0 ? due : toNumber(w.pay));
+    const effectiveAmt = paidOutsideTreasury(paid, w.id);
     const pLabel = w.payType === 'monthly' ? 'شهري' : 'يومي';
     list.push({
       id: 'wrk-' + w.id,
@@ -4580,7 +4568,7 @@ function getUnifiedTransactions() {
 
   // 4. Purchase Invoices paid
   (state.purchases || []).forEach(p => {
-    const paid = toNumber(p.paid || p.total);
+    const paid = paidOutsideTreasury(p.paid, p.id);
     list.push({
       id: 'pur-' + p.id,
       source: 'purchase',
@@ -4786,7 +4774,7 @@ function renderTreasury() {
       pwTotalPaid += toNumber(w.totalPaid);
       pwTotalDue += (typeof computeWorkerDue === 'function' ? computeWorkerDue(w) : (toNumber(w.pay) * toNumber(w.units)));
     });
-    const effectiveWrkTotal = pwTotalPaid > 0 ? pwTotalPaid : pwTotalDue;
+    const effectiveWrkTotal = pwTotalPaid;
 
     const elPWTotal = $('#trxProjWorkersTotal'); if (elPWTotal) elPWTotal.textContent = money(effectiveWrkTotal);
     const elPWCount = $('#trxProjWorkersCount'); if (elPWCount) elPWCount.textContent = `${projWorkers.length} عمال مسجلين (مدفوع: ${money(pwTotalPaid)})`;
@@ -4807,7 +4795,7 @@ function renderTreasury() {
                 <span class="sub-text">${isAll ? `<span style="color:var(--accent-gold);font-weight:700">🏗️ ${esc(pObj?.name || 'مشروع')}</span> • ` : ''}${esc(w.role || 'عامل')} • ${pLabel} (${money(w.pay)} د.ل × ${fmtNum(w.units)})</span>
               </div>
               <div style="text-align:end;white-space:nowrap">
-                <div class="num strong txt-red">${money(paid > 0 ? paid : due)}</div>
+                <div class="num strong txt-red">${money(paid)}</div>
                 <span class="sub-text">مدفوع: ${money(paid)} | مستحق: ${money(due)}</span>
               </div>
             </div>`;
@@ -5538,7 +5526,7 @@ function getProjectFinancialData(projId) {
 
   // 1. Purchases
   purchases.forEach(p => {
-    const paid = toNumber(p.paid || p.total);
+    const paid = paidOutsideTreasury(p.paid, p.id);
     const desc = (p.items || []).map(i => i.material).filter(Boolean).join('، ') || p.notes || 'فاتورة مشتريات';
     const prj = findProject(p.projectId);
     items.push({
@@ -5582,7 +5570,7 @@ function getProjectFinancialData(projId) {
   workers.forEach(w => {
     const due = computeWorkerDue(w);
     const paid = toNumber(w.totalPaid);
-    const amt = paid > 0 ? paid : due;
+    const amt = paidOutsideTreasury(paid, w.id);
     const prj = findProject(w.projectId);
     items.push({
       id: 'wrk-' + w.id,
@@ -6560,10 +6548,10 @@ async function generateVoucher() {
 function exportProjectsReport() {
   if (!state.projects.length) return toast('لا توجد مشاريع', 'error');
   const rows = state.projects.map(p => {
-    const spentPurchases = state.purchases.filter(pur => pur.projectId === p.id).reduce((s, pur) => s + pur.total, 0);
+    const spentPurchases = state.purchases.filter(pur => pur.projectId === p.id).reduce((s, pur) => s + paidOutsideTreasury(pur.paid, pur.id), 0);
     const spentMaterials = state.materials.filter(m => (m.siteId === p.id || m.projectId === p.id)).reduce((s, m) => s + computeMaterialTotal(m), 0);
     const spentTreasury = state.treasury.filter(t => t.projectId === p.id && t.type === 'out').reduce((s, t) => s + t.amount, 0);
-    const wages = state.workers.filter(w => w.projectId === p.id).reduce((s, w) => s + computeWorkerDue(w), 0);
+    const wages = state.workers.filter(w => w.projectId === p.id).reduce((s, w) => s + paidOutsideTreasury(w.totalPaid, w.id), 0);
     const totalCost = spentPurchases + spentMaterials + spentTreasury + wages;
     const budget = toNumber(p.budget);
     const hasBudget = budget > 0;
@@ -6683,7 +6671,7 @@ function renderSettings() {
     const pn = $('#prefName'); if (pn) pn.value = u.name || '';
     const protectedSalem = isProtectedSalem(u);
     if (pn) { pn.readOnly = protectedSalem; pn.title = protectedSalem ? 'حساب سالم محمي ولا يمكن تغيير الاسم' : ''; }
-    ['prefNewPass','prefNewPass2','btnChangePassword'].forEach(id => { const el = $('#' + id); if (el) el.disabled = protectedSalem; });
+    const pp0 = $('#prefCurrentPass'); if (pp0) pp0.value = '';
   }
   const pp1 = $('#prefNewPass'); if (pp1) pp1.value = '';
   const pp2 = $('#prefNewPass2'); if (pp2) pp2.value = '';
@@ -6710,10 +6698,13 @@ async function handleChangeOwnPassword() {
   const p1 = $('#prefNewPass').value;
   const p2 = $('#prefNewPass2').value;
   if (!p1) return toast('أدخل كلمة مرور جديدة', 'error');
-  if (p1.length < 4) return toast('كلمة المرور يجب أن تكون 4 أحرف على الأقل', 'error');
+  const current = $('#prefCurrentPass').value;
+  if (!current) return toast('أدخل كلمة المرور الحالية', 'error');
+  const minimum = isProtectedSalem(u) ? 12 : 4;
+  if (p1.length < minimum) return toast(`كلمة المرور يجب أن تكون ${minimum} أحرف على الأقل`, 'error');
   if (p1 !== p2) return toast('كلمتا المرور غير متطابقتين', 'error');
-  try { await Api.put('/me/password',{password:p1}); } catch(error){return toast(error.message,'error');}
-  $('#prefNewPass').value = ''; $('#prefNewPass2').value = '';
+  try { await Api.put('/me/password',{currentPassword:current,password:p1}); } catch(error){return toast(error.message,'error');}
+  $('#prefCurrentPass').value = ''; $('#prefNewPass').value = ''; $('#prefNewPass2').value = '';
   toast('تم تغيير كلمة المرور بنجاح');
 }
 
@@ -6910,7 +6901,7 @@ const I18N_DICT = {
   'تسجيل دفعة': 'Record Payment', 'مادة': 'Material', 'مادة جديدة': 'New Material', 'سعر الوحدة': 'Unit Price',
   'المتوفر': 'In Stock', 'المستهلك': 'Consumed', 'إجمالي التوريد': 'Total Procured', 'المشروع المرتبط': 'Associated Project',
   'إعداداتي الشخصية': 'My Preferences', 'المظهر': 'Appearance', 'اللغة / Language': 'Language', 'الاسم المعروض': 'Display Name',
-  'حفظ التفضيلات': 'Save Preferences', 'كلمة المرور الجديدة': 'New Password', 'تأكيد كلمة المرور': 'Confirm Password', 'تغيير كلمة المرور': 'Change Password',
+  'حفظ التفضيلات': 'Save Preferences', 'كلمة المرور الحالية': 'Current Password', 'كلمة المرور الجديدة': 'New Password', 'تأكيد كلمة المرور': 'Confirm Password', 'تغيير كلمة المرور': 'Change Password',
   'بيانات الشركة': 'Company Info', 'اسم الشركة': 'Company Name', 'العملة': 'Currency', 'النسخ الاحتياطي': 'Backup',
   'تنزيل كل البيانات': 'Download All Data', 'استعادة نسخة احتياطية': 'Restore Backup', 'جدول الصلاحيات': 'Permissions Table', 'الصلاحيات التفصيلية': 'Detailed Permissions',
   'English (LTR)': 'English (LTR)', 'اللغة العربية (RTL)': 'Arabic (RTL)', 'تبديل اللغة / Toggle Language': 'Toggle Language', '🔒 صلاحيات المالك': '🔒 Owner Privileges',
@@ -7493,7 +7484,6 @@ async function handleGlobalRefresh() {
 function bindEvents() {
   /* Trial form controls listener */
   initTrialFormListeners();
-  $('#btnSaveMobileApi')?.addEventListener('click', saveMobileServerUrl);
 
   /* Global Refresh button & Sync Banner retry */
   $('#btnGlobalRefresh')?.addEventListener('click', handleGlobalRefresh);
@@ -7537,10 +7527,7 @@ function bindEvents() {
   });
 
   /* Login tabs */
-  $$('.login-tab').forEach(t => t.addEventListener('click', () => switchLoginTab(t.dataset.loginTab)));
-  $('#backToLogin')?.addEventListener('click', () => switchLoginTab('login'));
   $('#loginForm')?.addEventListener('submit', handleLogin);
-  $('#registerForm')?.addEventListener('submit', handleRegister);
 
   /* Nav tabs */
   $$('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -8006,7 +7993,6 @@ async function init() {
     topbarImg.src = brandImg.src;
   }
   bindEvents();
-  renderMobileServerSetup();
   bindUpdateEvents();
   updateClock();
   setInterval(updateClock, 1000);

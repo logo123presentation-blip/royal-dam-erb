@@ -6,6 +6,7 @@ const os = require('os');
 const https = require('https');
 const { spawn, exec } = require('child_process');
 const { autoUpdater } = require('electron-updater');
+const { mergeReleaseHistory } = require('./version-history.cjs');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 let store;
 let apiProcess;
@@ -82,17 +83,26 @@ function getJson(url) {
 }
 
 async function getReleaseHistory() {
-  const releases = await getJson('https://api.github.com/repos/logo123presentation-blip/royal-dam-erb/releases?per_page=100');
+  const [releaseResult, tagResult] = await Promise.allSettled([
+    getJson('https://api.github.com/repos/logo123presentation-blip/royal-dam-erb/releases?per_page=100'),
+    getJson('https://api.github.com/repos/logo123presentation-blip/royal-dam-erb/tags?per_page=100')
+  ]);
+  const releasePayload = releaseResult.status === 'fulfilled' && Array.isArray(releaseResult.value) ? releaseResult.value : [];
+  const tagPayload = tagResult.status === 'fulfilled' && Array.isArray(tagResult.value) ? tagResult.value : [];
+  if (!releasePayload.length && !tagPayload.length) {
+    throw releaseResult.status === 'rejected' ? releaseResult.reason : (tagResult.reason || Error('لم يتم العثور على إصدارات'));
+  }
+  const releases = releasePayload.filter(release => !release.draft).map(release => ({
+    version: String(release.tag_name || '').replace(/^v/i, ''),
+    name: String(release.name || '').slice(0, 160),
+    publishedAt: release.published_at || release.created_at || null,
+    prerelease: !!release.prerelease,
+    url: release.html_url || '',
+    notes: cleanReleaseText(release.body || '').slice(0, 1200),
+  })).filter(release => release.version);
   return {
     currentVersion: app.getVersion(),
-    releases: Array.isArray(releases) ? releases.filter(release => !release.draft).map(release => ({
-      version: String(release.tag_name || '').replace(/^v/i, ''),
-      name: String(release.name || '').slice(0, 160),
-      publishedAt: release.published_at || release.created_at || null,
-      prerelease: !!release.prerelease,
-      url: release.html_url || '',
-      notes: cleanReleaseText(release.body || '').slice(0, 1200),
-    })).filter(release => release.version) : [],
+    releases: mergeReleaseHistory(releases, tagPayload),
   };
 }
 
@@ -257,7 +267,8 @@ function registerIpc() {
     dataDir: serverMode() === 'host' ? process.env.LOCAL_DATA_DIR : null,
     lanApiUrls: serverMode() === 'host' ? lanAddresses(Number(process.env.PORT)) : [],
     version: app.getVersion(),
-    backupFolder: serverMode() === 'host' ? path.join(process.env.LOCAL_DATA_DIR, 'backups') : null
+    backupFolder: serverMode() === 'host' ? path.join(process.env.LOCAL_DATA_DIR, 'backups') : null,
+    publicApiUrl: String(process.env.ROYAL_DAM_PUBLIC_API_URL || '').replace(/\/$/, '') || null
   }));
   ipcMain.handle('config:setApi', (_, value) => store.set('apiBaseUrl', value));
   ipcMain.handle('updates:check', () => checkForUpdates());

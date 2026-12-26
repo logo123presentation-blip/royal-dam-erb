@@ -8,6 +8,7 @@
   "scripts": {
     "prepare-renderer": "node scripts/prepare-renderer.js",
     "prepare-api": "node scripts/prepare-api.js",
+    "test:update-history": "node scripts/test-update-history.mjs",
     "clean-dist": "node scripts/clean-dist.mjs",
     "start": "npm run prepare-renderer && npm run prepare-api && electron .",
     "dist": "npm run clean-dist && npm run prepare-renderer && npm run prepare-api && node node_modules/electron-builder/cli.js --config.directories.output=dist --publish never",
@@ -19,6 +20,7 @@
     "asar": true,
     "files": [
       "main.js",
+      "version-history.cjs",
       "preload.js",
       "index.html",
       "renderer/**/*",

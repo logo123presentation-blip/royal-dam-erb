@@ -36,8 +36,8 @@ try {
   assert.equal(ownerLogin.status, 200);
   const ownerToken = ownerLogin.data.accessToken;
 
-  const invalidRegistration = await json('/api/auth/register', { method: 'POST', body: { name: 'Invalid', username: { invalid: true }, password } });
-  assert.equal(invalidRegistration.status, 422);
+  const signUp = await json('/api/auth/register', { method: 'POST', body: { name: 'Stranger', username: 'stranger', password } });
+  assert.equal(signUp.status, 401, 'public sign-up must stay closed');
 
   const invalidRole = await json('/api/users', { method: 'POST', token: ownerToken, body: { name: 'Invalid role', username: 'invalid_role', password: '1234', role: 'administrator' } });
   assert.equal(invalidRole.status, 422);
