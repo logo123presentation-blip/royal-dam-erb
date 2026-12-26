@@ -2335,7 +2335,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
 
 const CONFIG = {
   APP_NAME: 'منظومة شركة السد الملكي ERP',
-  VERSION: '6.0.7',
+  VERSION: '6.0.8',
   SUPPORT_WA: '218926822581',
   SUPPORT_EMAIL: 'shoshanshoshan12@gmail.com',
   KEYS: {
@@ -3500,6 +3500,7 @@ function askDoubleConfirm(message, opts) {
   msgEl.textContent = message || 'هل أنت متأكد من هذا الإجراء؟';
   hintEl.textContent = opts.hint || 'اضغط على "تأكيد الحذف" مرتين لتنفيذ الحذف نهائيًا.';
   btnText.textContent = opts.confirmLabel || 'تأكيد الحذف';
+  $('#confirmModal h3').textContent = opts.title || '⚠️ تأكيد الحذف';
 
   return new Promise(resolve => {
     _doubleConfirmCb = resolve;
@@ -3748,6 +3749,52 @@ function renderAdminUserDetails(user) {
     </div>
   </div>`;
 }
+let adminActivity = [];
+function renderAdminSafety() {
+  const actions = { create: 'إضافة', update: 'تعديل', delete: 'حذف', restore: 'استعادة نسخة' };
+  const entities = { projects: 'مشروع', purchases: 'فاتورة', workers: 'عامل', treasury: 'حركة خزينة', materials: 'مادة', settings: 'الإعدادات', users: 'مستخدم', backup: 'البيانات', 'logout-all-users': 'جلسات المستخدمين', 'logout-all': 'جلسات المستخدمين' };
+  return `<div class="panel">
+      <div class="panel-head"><span class="ph-ic"><svg class="ic"><use href="#i-lock"/></svg></span><h3>النسخ الاحتياطي</h3></div>
+      <div class="panel-body">
+        <p class="sub-text">احفظ نسخة على فلاش أو قرص خارجي. الاستعادة تستبدل المشاريع والمشتريات والعمال والمواد والخزينة والإعدادات، ولا تغيّر الحسابات.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn btn-primary btn-sm" id="btnAdminBackup" type="button">تنزيل نسخة احتياطية</button>
+          <button class="btn btn-danger btn-sm" id="btnAdminRestore" type="button">استعادة من ملف</button>
+          <input type="file" id="adminRestoreFile" accept=".json,.gz" hidden>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span class="ph-ic"><svg class="ic"><use href="#i-info"/></svg></span><h3>سجل النشاط</h3><span class="panel-spacer"></span><span class="admin-refresh-note">آخر 100 عملية</span></div>
+      <div class="table-wrap" style="max-height:360px">
+        <table><thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>العنصر</th></tr></thead><tbody>
+          ${adminActivity.length ? adminActivity.map(a => `<tr><td class="sub-text">${esc(adminDate(a.at))}</td><td dir="ltr">${esc(a.user)}</td><td>${esc(actions[a.action] || a.action)}</td><td class="wrap">${esc(entities[a.entity] || a.entity)} ${esc(a.label || '')}</td></tr>`).join('') : '<tr><td colspan="4"><div class="empty"><h3>لا توجد عمليات بعد</h3></div></td></tr>'}
+        </tbody></table>
+      </div>
+    </div>`;
+}
+async function downloadAdminBackup() {
+  try {
+    const backup = await Api.get('/admin/backup', { maxAttempts: 1, timeoutMs: 60000, skipOfflineCache: true });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
+    a.download = `royal-dam-backup-${dateStamp()}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('تم تنزيل النسخة الاحتياطية');
+  } catch (error) { toast(error.message || 'تعذر إنشاء النسخة', 'error'); }
+}
+async function restoreAdminBackup(file) {
+  if (!file) return;
+  try {
+    // The automatic backups in the data folder are gzipped.
+    const stream = file.name.endsWith('.gz') ? file.stream().pipeThrough(new DecompressionStream('gzip')) : file.stream();
+    const backup = JSON.parse(await new Response(stream).text());
+    if (!await askDoubleConfirm(`استعادة البيانات من "${file.name}"؟ ستُستبدل البيانات الحالية.`, { title: '⚠️ تأكيد الاستعادة', confirmLabel: 'استعادة البيانات', hint: 'اضغط على الزر مرتين لتنفيذ الاستعادة.' })) return;
+    await Api.post('/admin/restore', backup, { maxAttempts: 1, timeoutMs: 120000 });
+    await refreshCloudData();
+    await refreshAdminPanel();
+    toast('تمت استعادة النسخة الاحتياطية');
+  } catch (error) { toast(error.message || 'ملف النسخة غير صالح', 'error'); }
+}
 function renderAdminPanel(data = null) {
   const wrap = $('#adminContent'); if (!wrap) return;
   if (!canAccessOwnerPanel()) {
@@ -3828,7 +3875,11 @@ function renderAdminPanel(data = null) {
         </tbody></table>
       </div>
     </div>
-    ${renderAdminUserDetails(selectedUser)}`;
+    ${renderAdminUserDetails(selectedUser)}
+    ${renderAdminSafety()}`;
+  $('#btnAdminBackup')?.addEventListener('click', downloadAdminBackup);
+  $('#btnAdminRestore')?.addEventListener('click', () => $('#adminRestoreFile').click());
+  $('#adminRestoreFile')?.addEventListener('change', event => restoreAdminBackup(event.target.files[0]));
   $('#btnAdminAddUser')?.addEventListener('click', () => openUserForm());
   $('#btnAdminRefresh')?.addEventListener('click', () => refreshAdminPanel(true));
   $('#btnAdminLogoutAll')?.addEventListener('click', logoutAllAdminUsers);
@@ -3843,7 +3894,7 @@ function renderAdminPanel(data = null) {
 }
 async function refreshAdminPanel(showError = false) {
   if (!hostOwnerReady()) return;
-  try { const data = await Api.get('/admin/overview', { maxAttempts: 1, timeoutMs: 7000, skipOfflineCache: true }); state.users = data.users; renderAdminPanel(data); }
+  try { const data = await Api.get('/admin/overview', { maxAttempts: 1, timeoutMs: 7000, skipOfflineCache: true }); state.users = data.users; adminActivity = await Api.get('/admin/activity', { maxAttempts: 1, timeoutMs: 7000, skipOfflineCache: true }); renderAdminPanel(data); }
   catch (error) { if (showError) toast(error.message || 'تعذر تحديث لوحة المالك', 'error'); }
 }
 function startAdminPanelRefresh() {

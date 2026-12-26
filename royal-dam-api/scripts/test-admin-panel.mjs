@@ -21,7 +21,7 @@ async function waitForHealth() {
 }
 async function json(pathname, { method = 'GET', token, clientId, body } = {}) {
   const response = await fetch(`http://127.0.0.1:${port}${pathname}`, { method, headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(clientId ? { 'X-Client-Id': clientId } : {}) }, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
-  return { status: response.status, data: response.status === 204 ? null : await response.json() };
+  return { status: response.status, data: JSON.parse((await response.text()) || 'null') };
 }
 
 try {
@@ -29,6 +29,21 @@ try {
   await waitForHealth();
   const ownerLogin = await json('/api/auth/login', { method: 'POST', body: { username: 'owner', password } });
   const salemLogin = await json('/api/auth/login', { method: 'POST', body: { username: 'salem', password: 'salem' } });
+  const salem = salemLogin.data.accessToken;
+  const project = await json('/api/projects', { method: 'POST', token: salem, body: { name: 'Keep me' } });
+  const backup = await json('/api/admin/backup', { token: salem });
+  assert.equal(backup.status, 200);
+  await json(`/api/projects/${project.data.id}`, { method: 'DELETE', token: salem });
+  const extra = await json('/api/projects', { method: 'POST', token: salem, body: { name: 'Added later' } });
+  assert.equal((await json('/api/admin/restore', { method: 'POST', token: salem, body: { records: { projects: {} } } })).status, 422, 'a partial file must not wipe data');
+  assert.equal((await json('/api/admin/restore', { method: 'POST', token: salem, body: backup.data })).status, 200);
+  const restored = (await json('/api/projects', { token: salem })).data.map(item => item.id);
+  assert.ok(restored.includes(project.data.id) && !restored.includes(extra.data.id));
+  const activity = (await json('/api/admin/activity', { token: salem })).data;
+  assert.ok(activity.some(item => item.action === 'delete' && item.label === 'Keep me') && activity[0].action === 'restore');
+  assert.equal((await json('/api/admin/backup', { token: ownerLogin.data.accessToken })).status, 403);
+  assert.equal((await json('/api/admin/restore', { method: 'POST', body: backup.data })).status, 401);
+
   const viewerLogin = await json('/api/auth/login', { method: 'POST', body: { username: 'viewer', password } });
   assert.equal(ownerLogin.status, 200);
   assert.equal(salemLogin.status, 200);

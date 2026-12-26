@@ -8,7 +8,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import multer from 'multer';
-import { mkdir, readFile, rename, readdir, unlink, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, readFile, rename, readdir, unlink, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { gzip, gunzip } from 'node:zlib';
@@ -97,7 +97,7 @@ function persist({ backup = true } = {}) {
       await mkdir(backupDir, { recursive: true });
       await writeGzip(path.join(backupDir, `royal-dam-backup-${new Date().toISOString().replace(/[:.]/g, '-')}.json.gz`), { ...state, queue: [] });
       state.lastBackup = iso();
-      const files = (await readdir(backupDir)).filter(x => x.endsWith('.gz')).sort();
+      const files = (await readdir(backupDir)).filter(x => x.startsWith('royal-dam-backup-') && x.endsWith('.gz')).sort();
       await Promise.all(files.slice(0, -14).map(x => unlink(path.join(backupDir, x))));
       await writeGzip(cacheFile, { ...state, queue: [] });
     }
@@ -346,7 +346,27 @@ app.use(helmet()); app.use(cors({ origin: (origin, callback) => {
   if (!origin || origin === 'null' || nativeLocalOrigin) return callback(null, true);
   if (allowedOrigins.includes('*')) return callback(null, '*');
   return callback(null, allowedOrigins.includes(origin) ? origin : false);
-} })); app.use(express.json({ limit: '2mb' }));
+} }));
+// Registered before the 2mb parser: a whole backup is bigger, and only the signed-in owner may send one.
+const BACKUP_ENTITIES = ['projects', 'purchases', 'workers', 'treasury', 'materials', 'settings'];
+const activityFile = path.join(root, 'activity.log');
+const logActivity = entry => appendFile(activityFile, JSON.stringify({ at: iso(), ...entry }) + '\n', 'utf8').catch(error => console.error('activity log failed', error));
+app.post('/api/admin/restore', authenticate, hostOwnerOnly, express.json({ limit: '50mb' }), async (req, res) => {
+  const incoming = req.body?.records;
+  const isMap = value => !!value && typeof value === 'object' && !Array.isArray(value);
+  if (!isMap(incoming) || !BACKUP_ENTITIES.every(entity => isMap(incoming[entity]) && Object.entries(incoming[entity]).every(([id, record]) => isMap(record) && record.id === id))) return res.status(422).json({ message: 'ملف النسخة الاحتياطية غير صالح' });
+  await writeGzip(path.join(backupDir, `pre-restore-${iso().replace(/[:.]/g, '-')}.json.gz`), { ...state, queue: [] });
+  for (const entity of BACKUP_ENTITIES) {
+    for (const id of Object.keys(state.records[entity] || {})) if (!Object.hasOwn(incoming[entity], id)) queue({ type: 'recordDelete', entity, id });
+    state.records[entity] = Object.fromEntries(Object.entries(incoming[entity]).map(([id, record]) => [id, { ...record, updatedAt: iso() }]));
+    for (const record of Object.values(state.records[entity])) queue({ type: 'recordUpsert', entity, record });
+  }
+  await persist();
+  await sync();
+  await logActivity({ user: req.user.username, action: 'restore', entity: 'backup', label: '' });
+  res.json({ message: 'تمت استعادة النسخة الاحتياطية' });
+});
+app.use(express.json({ limit: '2mb' }));
 const MAX_TAKEOFF_FILES = 5;
 const takeoffUpload = multer({
   storage: multer.memoryStorage(),
@@ -357,6 +377,21 @@ app.get('/api/sync-status', authenticate, async (_, res) => { await sync(); res.
 app.post('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }), async (req, res) => { await sync(); const user = Object.values(state.users).find(x => x.username === String(req.body.username || '').toLowerCase()); if (!user || !await bcrypt.compare(req.body.password || '', user.passwordHash)) return res.status(401).json({ message: 'اسم المستخدم أو كلمة المرور غير صحيحة' }); if (user.data?.suspendedAt) return res.status(403).json({ message: '⛔ تم تعليق هذا الحساب بواسطة المالك.' }); if (user.data?.isTrial && user.data?.trialExpiresAt && Date.now() > Date.parse(user.data.trialExpiresAt)) { return res.status(403).json({ message: '⛔ انتهت الفترة التجريبية لهذا الحساب. يرجى التواصل مع مالك المنظومة للتمديد.' }); } recordLogin(user, req); res.json({ accessToken: signAccess(user), refreshToken: signRefresh(user), user: publicUser(user), sync: { online, queued: state.queue.length } }); });
 app.post('/api/auth/refresh', (req, res) => { try { const payload = jwt.verify(req.body.refreshToken, process.env.JWT_SECRET); const user = state.users[payload.sub]; if (payload.type !== 'refresh' || !user || user.tokenVersion !== payload.tv) throw Error(); if (user.data?.suspendedAt) return res.status(403).json({ message: '⛔ تم تعليق هذا الحساب بواسطة المالك.' }); if (user.data?.isTrial && user.data?.trialExpiresAt && Date.now() > Date.parse(user.data.trialExpiresAt)) { return res.status(403).json({ message: '⛔ انتهت الفترة التجريبية لهذا الحساب.' }); } res.json({ accessToken: signAccess(user), refreshToken: signRefresh(user) }); } catch (error) { if (error?.status === 403) return res.status(403).json({ message: error.message }); res.status(401).json({ message: 'انتهت الجلسة' }); } });
 app.use('/api', authenticate);
+app.use('/api', (req, res, next) => {
+  const [, entity, id] = req.path.match(/^\/(?:admin\/)?(projects|purchases|workers|treasury|materials|settings|users|logout-all-users|logout-all)(?:\/([^/]+))?/) || [];
+  if (!entity || req.method === 'GET') return next();
+  // Read the name now: after a delete the record is gone.
+  const before = entity === 'users' ? state.users[id] : state.records[entity]?.[id];
+  const source = { ...before, ...before?.data, ...req.body };
+  const label = String(source.name || source.username || source.supplier || source.category || '').slice(0, 120);
+  res.on('finish', () => { if (res.statusCode < 400) logActivity({ user: req.user.username, action: req.method === 'DELETE' ? 'delete' : id ? 'update' : 'create', entity, id: id || '', label }); });
+  next();
+});
+app.get('/api/admin/activity', hostOwnerOnly, async (_, res) => {
+  const text = await readFile(activityFile, 'utf8').catch(error => { if (error.code === 'ENOENT') return ''; throw error; });
+  res.json(text.split('\n').filter(Boolean).slice(-100).reverse().flatMap(line => { try { return [JSON.parse(line)]; } catch { return []; } }));
+});
+app.get('/api/admin/backup', hostOwnerOnly, (_, res) => res.json({ app: 'Royal Dam ERP', exportedAt: iso(), records: Object.fromEntries(BACKUP_ENTITIES.map(entity => [entity, state.records[entity] || {}])) }));
 app.post('/api/presence/heartbeat', (req, res) => { markPresence(req); res.json({ ok: true, at: iso() }); });
 app.post('/api/presence/leave', (req, res) => { removePresence(req); res.status(204).end(); });
 app.post('/api/ai/ask', allow('viewTakeoffs'), rateLimit({ windowMs: 15 * 60 * 1000, max: 30, keyGenerator: req => req.user.id }), takeoffUpload.fields([{ name: 'files', maxCount: 10 }]), async (req, res) => { try { const message = String(req.body.message || '').trim(); const files = req.files?.files || []; const apiKeys = geminiApiKeys(); if (!message || message.length > 4000) return res.status(422).json({ message: 'اكتب سؤالاً من 1 إلى 4000 حرف' }); if (files.length > MAX_TAKEOFF_FILES) return res.status(422).json({ message: `يمكن معالجة ${MAX_TAKEOFF_FILES} ملفات كحد أقصى في الطلب الواحد` }); if (files.reduce((sum, file) => sum + file.size, 0) > 100 * 1024 * 1024) return res.status(413).json({ message: 'إجمالي الملفات يتجاوز 100 ميجابايت' }); let history = []; try { const parsed = JSON.parse(String(req.body.history || '[]')); history = Array.isArray(parsed) ? parsed : []; } catch {} res.json({ answer: await askGemini(message, { apiKey: apiKeys[0], apiKeys, model: process.env.GEMINI_MODEL, files, history }) }); } catch (error) { res.status(error.message === 'GEMINI_API_KEY is not configured' ? 503 : error.status === 429 ? 429 : 422).json({ message: error.message }); } });
