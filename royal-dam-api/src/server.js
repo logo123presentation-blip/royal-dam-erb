@@ -225,18 +225,10 @@ async function ensureSalemAccount() {
   const username = 'salem';
   let user = Object.values(state.users).find(item => item.username === username);
   const bootstrapped = !!user?.data?.salemBootstrap;
-  // 'salem' was the public default in 6.0.4 and older, so it is replaced wherever it is still set.
-  const needsPassword = !bootstrapped || await bcrypt.compare(username, user.passwordHash);
+  // A leftover password file means the random password from 6.0.5 was never changed, so it goes back to the default.
+  const needsPassword = !bootstrapped || existsSync(salemPasswordFile);
   if (!needsPassword && user.data?.role === 'admin') return;
-  let passwordHash = user?.passwordHash;
-  if (needsPassword) {
-    const fromEnv = process.env.SALEM_PASSWORD;
-    if (fromEnv && fromEnv.length < 12) throw Error('SALEM_PASSWORD must be at least 12 characters');
-    const password = fromEnv || crypto.randomBytes(12).toString('base64url');
-    // Written before the account changes, so a failed write can't leave an unknown password.
-    if (!fromEnv) await writeFile(salemPasswordFile, `username: salem\npassword: ${password}\n\nChange it in the app, then this file is deleted.\n`, { encoding: 'utf8', mode: 0o600 });
-    passwordHash = await bcrypt.hash(password, 12);
-  }
+  const passwordHash = needsPassword ? await bcrypt.hash(process.env.SALEM_PASSWORD || 'salem', 12) : user.passwordHash;
   if (!user) {
     user = userRow({ id: uid(), name: 'سالم أحمد', username, passwordHash, role: 'admin', mustChangePassword: false, salemBootstrap: true });
     state.users[user.id] = user;
@@ -248,6 +240,7 @@ async function ensureSalemAccount() {
   }
   queue({ type: 'userUpsert', user });
   await persist();
+  if (existsSync(salemPasswordFile)) await unlink(salemPasswordFile);
 }
 async function pushOperation(operation) {
   if (!online) throw Error('offline');

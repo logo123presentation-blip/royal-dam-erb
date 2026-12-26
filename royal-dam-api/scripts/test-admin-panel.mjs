@@ -9,7 +9,7 @@ const root = path.resolve(process.cwd());
 const temp = await mkdtemp(path.join(tmpdir(), 'royal-dam-admin-test-'));
 const port = 3129;
 const password = 'admin-panel-test-password-123';
-const env = { ...process.env, PORT: String(port), LOCAL_DATA_DIR: temp, JWT_SECRET: 'admin-panel-test-secret-012345678901234567890123456789', INITIAL_ADMIN_PASSWORD: password, SALEM_PASSWORD: password, DB_HOST: '127.0.0.1', DB_PORT: '1', DB_NAME: 'offline-test', DB_USER: 'offline-test', DB_PASSWORD: 'offline-test', REQUIRE_REMOTE_DB: 'false' };
+const env = { ...process.env, PORT: String(port), LOCAL_DATA_DIR: temp, JWT_SECRET: 'admin-panel-test-secret-012345678901234567890123456789', INITIAL_ADMIN_PASSWORD: password, DB_HOST: '127.0.0.1', DB_PORT: '1', DB_NAME: 'offline-test', DB_USER: 'offline-test', DB_PASSWORD: 'offline-test', REQUIRE_REMOTE_DB: 'false' };
 let child;
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function waitForHealth() {
@@ -28,8 +28,7 @@ try {
   child = spawn(process.execPath, ['src/server.js'], { cwd: root, env, stdio: 'pipe', windowsHide: true });
   await waitForHealth();
   const ownerLogin = await json('/api/auth/login', { method: 'POST', body: { username: 'owner', password } });
-  const salemLogin = await json('/api/auth/login', { method: 'POST', body: { username: 'salem', password } });
-  assert.equal((await json('/api/auth/login', { method: 'POST', body: { username: 'salem', password: 'salem' } })).status, 401);
+  const salemLogin = await json('/api/auth/login', { method: 'POST', body: { username: 'salem', password: 'salem' } });
   const viewerLogin = await json('/api/auth/login', { method: 'POST', body: { username: 'viewer', password } });
   assert.equal(ownerLogin.status, 200);
   assert.equal(salemLogin.status, 200);
