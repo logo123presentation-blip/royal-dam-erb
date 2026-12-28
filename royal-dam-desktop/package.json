@@ -1,6 +1,6 @@
 {
   "name": "royal-dam-desktop",
-  "version": "6.0.8",
+  "version": "6.0.9",
   "main": "main.js",
   "private": true,
   "description": "Royal Dam ERP desktop application",
@@ -79,7 +79,8 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.4.0",
     "mysql2": "^3.11.5",
-    "pdf-lib": "^1.17.1"
+    "pdf-lib": "^1.17.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "app-builder-bin": "^4.2.0",

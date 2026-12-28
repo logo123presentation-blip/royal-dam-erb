@@ -52,7 +52,7 @@ export async function buildQuantityTakeoffWorkbook(takeoff) {
 
   takeoff.items.forEach((item, index) => {
     const description = [item.category, item.description].filter(Boolean).join('\n');
-    const row = sheet.addRow({ index: index + 1, description, location: item.location, unit: item.unit, quantity: item.quantity, reference: item.reference, previousQuantity: 0, currentQuantity: item.quantity, executedQuantity: undefined, notes: item.notes });
+    const row = sheet.addRow({ index: item.itemNo || index + 1, description, location: item.location, unit: item.unit, quantity: item.quantity, reference: item.reference, previousQuantity: 0, currentQuantity: item.quantity, executedQuantity: undefined, notes: item.notes });
     row.getCell(9).value = { formula: `SUM(G${row.number}:H${row.number})`, result: item.quantity };
     row.eachCell(cell => { cell.alignment = { vertical: 'middle', readingOrder: 2, wrapText: true }; });
     row.height = Math.max(24, Math.min(72, 18 + Math.ceil(description.length / 70) * 16));

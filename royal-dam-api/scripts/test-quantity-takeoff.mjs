@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import ExcelJS from 'exceljs';
 import { PDFDocument } from 'pdf-lib';
+import * as XLSX from 'xlsx';
 import { askGemini, calculateTotals, extractWithGemini, normalizeItems, normalizeUploadedFilename, parseGeminiItems } from '../src/services/quantityTakeoff.js';
 import { buildQuantityTakeoffWorkbook } from '../src/services/quantityTakeoffExcel.js';
 
@@ -10,7 +11,11 @@ assert.equal(normalizeItems([{ i: '1', description: 'قسم أعمال' }])[0].q
 assert.deepEqual(normalizeItems([{ i: 'F1', description: 'قاعدة', location: 'الأساسات', unit: 'عدد', quantity: 3, p: 'صفحة 6' }])[0].reference, 'صفحة 6');
 assert.deepEqual(calculateTotals(items), { itemCount: 1, total: 300 });
 assert.equal(normalizeItems([{ description: 'وصف بند '.repeat(100), quantity: 1 }]).length, 1);
-assert.throws(() => normalizeItems([{ description: 'وصف بند '.repeat(600), quantity: 1 }]), /too long/);
+assert.equal(normalizeItems([{ description: 'وصف بند '.repeat(600), quantity: 1 }])[0].description.length, 4000);
+// One odd row must not throw away the whole file.
+const odd = normalizeItems([{ d: 'أ', q: '1,250.5' }, { d: 'ب', q: '١٢٫٥' }, { d: 'خصم فتحات', q: -3 }, { d: 'ج', q: 'حسب الموقع' }, { d: '', q: 4 }, null]);
+assert.deepEqual(odd.map(item => item.quantity), [1250.5, 12.5, -3, 0]);
+assert.match(odd[3].notes, /حسب الموقع/);
 assert.equal(parseGeminiItems('{"items":[{"description":"حديد","unit":"طن","quantity":3,"unit_price":100}]}')[0].total, 300);
 assert.deepEqual(parseGeminiItems('```json {"items":[{"d":"حديد","q":1}]} ```')[0].description, 'حديد');
 const arabicFilename = 'مخطط الحصر.xlsx';
@@ -20,120 +25,58 @@ assert.equal(normalizeUploadedFilename('takeoff.xlsx'), 'takeoff.xlsx');
 const pdfDocument = await PDFDocument.create();
 pdfDocument.addPage(); pdfDocument.addPage();
 const pdfBuffer = Buffer.from(await pdfDocument.save());
-let uploadedDeleted = false;
-let fileStateChecks = 0;
-let uploadParameters;
+const reply = (rows, extra = {}) => ({ text: JSON.stringify({ items: rows }), ...extra });
+const failure = (status, message) => Object.assign(new Error(message), { status });
+const fake = generateContent => () => ({ models: { generateContent } });
+const pdfOf = async count => { const document = await PDFDocument.create(); for (let index = 0; index < count; index++) document.addPage(); return Buffer.from(await document.save()); };
+const pdfFile = (buffer = pdfBuffer) => ({ originalname: 'test.pdf', mimetype: 'application/pdf', buffer });
+
 let generationParameters;
-const pdfClient = {
-  files: {
-    upload: async parameters => {
-      uploadParameters = parameters;
-      assert.ok(parameters.file instanceof Blob);
-      assert.equal(Buffer.from(await parameters.file.arrayBuffer()).toString(), pdfBuffer.toString());
-      assert.equal(parameters.config.mimeType, 'application/pdf');
-      return { name: 'files/test-pdf', uri: 'https://files.example/test', mimeType: 'application/pdf', state: 'PROCESSING' };
-    },
-    get: async parameters => { fileStateChecks++; assert.deepEqual(parameters, { name: 'files/test-pdf' }); return { name: 'files/test-pdf', uri: 'https://files.example/test', mimeType: 'application/pdf', state: 'ACTIVE' }; },
-    delete: async parameters => { assert.deepEqual(parameters, { name: 'files/test-pdf' }); uploadedDeleted = true; },
-  },
-  models: { generateContent: async parameters => {
-    generationParameters = parameters;
-    return { text: '{"items":[{"d":"خرسانة","u":"م3","q":4,"unit_price":20,"p":"صفحة 2"}]}' };
-  } },
-};
-const extracted = await extractWithGemini({ originalname: 'short.pdf', mimetype: 'application/pdf', buffer: pdfBuffer }, {
-  apiKey: 'test-key', clientFactory: () => pdfClient,
-});
-assert.equal(uploadParameters.config.displayName, 'short.pdf');
-assert.equal(uploadParameters.config.httpOptions.timeout, 180_000);
-assert.equal(generationParameters.model, 'gemini-3.1-pro-preview');
+const extracted = await extractWithGemini(pdfFile(), { apiKey: 'test-key', clientFactory: fake(async parameters => { generationParameters = parameters; return reply([{ d: 'خرسانة', u: 'م3', q: 4, unit_price: 20, p: 'صفحة 2' }]); }) });
+assert.equal(generationParameters.model, 'gemini-3.5-flash');
 assert.equal(generationParameters.config.responseMimeType, 'application/json');
-assert.equal(generationParameters.config.httpOptions.timeout, 180_000);
 assert.match(generationParameters.contents[0].parts[0].text, /قم بعمل حصر شامل ودقيق/);
-assert.deepEqual(generationParameters.contents[0].parts[1], { fileData: { mimeType: 'application/pdf', fileUri: 'https://files.example/test' } });
+assert.equal(generationParameters.contents[0].parts[1].inlineData.data, pdfBuffer.toString('base64'));
 assert.equal(extracted.items[0].total, 80);
-assert.equal(uploadedDeleted, true);
-assert.equal(fileStateChecks, 1);
+assert.deepEqual(extracted.unread, []);
 
-const splitPdfDocument = await PDFDocument.create();
-for (let index = 0; index < 5; index++) splitPdfDocument.addPage();
-const splitPdfBuffer = Buffer.from(await splitPdfDocument.save());
-let splitUploads = 0;
-const splitResult = await extractWithGemini({ originalname: 'split.pdf', mimetype: 'application/pdf', buffer: splitPdfBuffer }, {
-  apiKey: 'test-key', clientFactory: () => ({
-    files: {
-      upload: async () => ({ name: `files/split-${++splitUploads}`, uri: `uri-${splitUploads}`, mimeType: 'application/pdf' }),
-      delete: async () => {},
-    },
-    models: { generateContent: async () => ({ text: `{"items":[{"d":"صف batch ${splitUploads}","q":1}]}` }) },
-  }),
-});
-assert.equal(splitUploads, 2);
-assert.equal(splitResult.items.length, 2);
-assert.equal(splitResult.items[0].reference, 'الصفحات 1-4');
-assert.equal(splitResult.items[1].reference, 'الصفحات 5-5');
-const rotatedKeys = [];
-const rotatedResult = await extractWithGemini({ originalname: 'rotated.pdf', mimetype: 'application/pdf', buffer: pdfBuffer }, {
-  apiKey: 'key-1', apiKeys: ['key-2'], clientFactory: key => ({
-    files: { upload: async () => ({ name: `files/${key}`, uri: `uri-${key}`, mimeType: 'application/pdf' }), delete: async () => {} },
-    models: { generateContent: async parameters => {
-      rotatedKeys.push(`${key}:${parameters.model}`);
-      if (key === 'key-1') { const error = new Error('RESOURCE_EXHAUSTED'); error.status = 429; throw error; }
-      return { text: '{"items":[{"d":"second key item","q":1}]}' };
-    } },
-  }),
-});
-assert.deepEqual(rotatedKeys, ['key-1:gemini-3.1-pro-preview', 'key-1:gemini-3.8-flash', 'key-2:gemini-3.1-pro-preview']);
-assert.equal(rotatedResult.items[0].description, 'second key item');
-const thirdKeyAttempts = [];
-const thirdKeyResult = await extractWithGemini({ originalname: 'third-key.pdf', mimetype: 'application/pdf', buffer: pdfBuffer }, {
-  apiKey: 'key-1', apiKeys: ['key-2', 'key-3'], clientFactory: key => ({
-    files: { upload: async () => ({ name: `files/${key}`, uri: `uri-${key}`, mimeType: 'application/pdf' }), delete: async () => {} },
-    models: { generateContent: async parameters => {
-      thirdKeyAttempts.push(`${key}:${parameters.model}`);
-      if (key !== 'key-3') { const error = new Error('RESOURCE_EXHAUSTED'); error.status = 429; throw error; }
-      return { text: '{"items":[{"d":"third key item","q":1}]}' };
-    } },
-  }),
-});
-assert.deepEqual(thirdKeyAttempts, ['key-1:gemini-3.1-pro-preview', 'key-1:gemini-3.8-flash', 'key-2:gemini-3.1-pro-preview', 'key-2:gemini-3.8-flash', 'key-3:gemini-3.1-pro-preview']);
-assert.equal(thirdKeyResult.items[0].description, 'third key item');
+// Long PDFs are read in parts, in page order.
+const split = await extractWithGemini(pdfFile(await pdfOf(5)), { apiKey: 'k', clientFactory: fake(async parameters => reply([{ d: parameters.contents[0].parts[0].text.match(/pages (\d+-\d+)/)[1], q: 1 }])) });
+assert.deepEqual(split.items.map(item => [item.description, item.reference]), [['1-4', 'الصفحات 1-4'], ['5-5', 'الصفحات 5-5']]);
 
-let failedUploadDeleted = false;
-await assert.rejects(extractWithGemini({ originalname: 'bad-json.pdf', mimetype: 'application/pdf', buffer: pdfBuffer }, {
-  apiKey: 'test-key', clientFactory: () => ({
-    files: { upload: async () => ({ name: 'files/bad', uri: 'uri' }), delete: async () => { failedUploadDeleted = true; } },
-    models: { generateContent: async () => ({ text: 'not json' }) },
-  }),
-}), /valid JSON/);
-assert.equal(failedUploadDeleted, true);
-await assert.rejects(extractWithGemini({ originalname: 'unavailable.pdf', mimetype: 'application/pdf', buffer: pdfBuffer }, {
-  apiKey: 'test-key', clientFactory: () => ({
-    files: { upload: async () => { const error = new Error('not found'); error.status = 404; throw error; }, delete: async () => {} },
-    models: { generateContent: async () => ({ text: '{}' }) },
-  }),
-}), /invalid items array/);
-const modelAttempts = [];
-const retiredModelResult = await extractWithGemini({ originalname: 'legacy-model.pdf', mimetype: 'application/pdf', buffer: pdfBuffer }, {
-  apiKey: 'test-key', model: 'gemini-2.5-flash', clientFactory: () => ({
-    files: { upload: async () => ({ name: 'files/legacy', uri: 'uri' }), delete: async () => {} },
-    models: { generateContent: async parameters => {
-      modelAttempts.push(parameters.model);
-      if (parameters.model === 'gemini-2.5-flash') throw new Error('This model is no longer available to new users');
-      return { text: '{"items":[{"d":"fallback","q":1}]}' };
-    } },
-  }),
-});
-assert.deepEqual(modelAttempts, ['gemini-2.5-flash', 'gemini-flash-latest']);
-assert.equal(retiredModelResult.items.length, 1);
+// An answer that hits the length limit is asked again in halves, not failed.
+const halves = await extractWithGemini(pdfFile(await pdfOf(4)), { apiKey: 'k', clientFactory: fake(async parameters => {
+  const range = parameters.contents[0].parts[0].text.match(/pages (\d+-\d+)/)[1];
+  return range === '1-4' ? reply([], { candidates: [{ finishReason: 'MAX_TOKENS' }] }) : reply([{ d: range, q: 1 }]);
+}) });
+assert.deepEqual(halves.items.map(item => item.description), ['1-2', '3-4']);
+
+// A part that fails stays visible in the result.
+const partial = await extractWithGemini(pdfFile(await pdfOf(5)), { apiKey: 'k', clientFactory: fake(async parameters => {
+  if (/pages 5-5/.test(parameters.contents[0].parts[0].text)) throw failure(400, 'bad page');
+  return reply([{ d: 'بند', q: 2 }]);
+}) });
+assert.deepEqual(partial.unread, ['الصفحات 5-5']);
+assert.match(partial.items[1].description, /لم تتم قراءة/);
+
+// Quota, retired model, timeout and broken JSON all move on to the next model or key.
+for (const [label, error] of [['quota', failure(429, 'RESOURCE_EXHAUSTED PerDay')], ['retired', failure(404, 'no longer available')], ['timeout', new Error('This operation was aborted')], ['json', null]]) {
+  const attempts = [];
+  const result = await extractWithGemini(pdfFile(), { apiKey: 'key-1', apiKeys: ['key-2'], clientFactory: key => fake(async parameters => {
+    attempts.push(`${key}:${parameters.model}`);
+    if (parameters.model !== 'gemini-3.6-flash') { if (error) throw error; return { text: 'not json' }; }
+    return reply([{ d: 'ok', q: 1 }]);
+  })() });
+  assert.deepEqual(attempts, ['key-1:gemini-3.5-flash', 'key-2:gemini-3.5-flash', 'key-1:gemini-3.6-flash'], label);
+  assert.equal(result.items.length, 1);
+}
+let busyCalls = 0;
+await extractWithGemini(pdfFile(), { apiKey: 'k', clientFactory: fake(async parameters => { assert.equal(parameters.model, 'gemini-3.5-flash'); if (!busyCalls++) throw failure(503, 'high demand'); return reply([{ d: 'ok', q: 1 }]); }) });
+assert.equal(busyCalls, 2);
 const quotaAttempts = [];
-await assert.rejects(extractWithGemini({ originalname: 'quota.pdf', mimetype: 'application/pdf', buffer: pdfBuffer }, {
-  apiKey: 'test-key', clientFactory: () => ({
-    files: { upload: async () => ({ name: 'files/quota', uri: 'uri' }), delete: async () => {} },
-    models: { generateContent: async parameters => { quotaAttempts.push(parameters.model); const error = new Error('{"error":{"code":429,"status":"RESOURCE_EXHAUSTED"}}'); throw error; } },
-  }),
-}), error => { assert.match(error.message, /تم بلوغ الحد اليومي/); assert.equal(error.status, 429); return true; });
-assert.deepEqual(quotaAttempts, ['gemini-3.1-pro-preview', 'gemini-3.8-flash']);
+await assert.rejects(extractWithGemini(pdfFile(), { apiKey: 'k', clientFactory: fake(async parameters => { quotaAttempts.push(parameters.model); throw new Error('{"error":{"code":429,"status":"RESOURCE_EXHAUSTED"}}'); }) }), error => { assert.match(error.message, /تم بلوغ الحد اليومي/); assert.equal(error.status, 429); return true; });
+assert.equal(new Set(quotaAttempts).size, quotaAttempts.length);
+await assert.rejects(extractWithGemini(pdfFile(), { apiKey: 'k', clientFactory: fake(async () => ({ text: 'not json' })) }), /valid JSON/);
 await assert.rejects(extractWithGemini({ originalname: 'empty.pdf', buffer: Buffer.alloc(0) }, { apiKey: 'test-key' }), /فارغ/);
 await assert.rejects(extractWithGemini({ originalname: 'corrupt.pdf', mimetype: 'application/pdf', buffer: Buffer.from('not a pdf') }, { apiKey: 'test-key' }), /PDF/);
 await assert.rejects(extractWithGemini({ originalname: 'short.pdf', mimetype: 'application/pdf', buffer: pdfBuffer }, { apiKey: '' }), /GEMINI_API_KEY/);
@@ -144,6 +87,18 @@ sourceSheet.addRow(['البند', 'الوحدة', 'الكمية', 'سعر الو
 sourceSheet.addRow(['خرسانة مسلحة', 'م3', 12, 850]);
 const sourceBuffer = Buffer.from(await sourceBook.xlsx.writeBuffer());
 let workbookContents;
+// Big sheets are read in parts, old .xls files work, and a lazy short answer is asked again.
+const bigBook = XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(bigBook, XLSX.utils.aoa_to_sheet([['البند', 'الكمية'], ...Array.from({ length: 249 }, (_, index) => [`بند ${index + 1}`, index + 1])]), 'كميات');
+for (const [name, bookType] of [['big.xlsx', 'xlsx'], ['old.xls', 'biff8']]) {
+  let calls = 0;
+  const result = await extractWithGemini({ originalname: name, buffer: XLSX.write(bigBook, { type: 'buffer', bookType }) }, { apiKey: 'k', clientFactory: fake(async parameters => {
+    const rows = parameters.contents[0].parts[1].text.split('Rows to extract:\n').at(-1).split('\n').map(line => line.split('\t')).filter(cells => /^بند/.test(cells[1]));
+    return reply((calls++ ? rows : rows.slice(0, 5)).map(cells => ({ d: cells[1], q: Number(cells[2]) })));
+  }) });
+  assert.equal(calls, 5);
+  assert.deepEqual(result.items.map(item => item.quantity), Array.from({ length: 249 }, (_, index) => index + 1));
+}
 const workbookTakeoff = await extractWithGemini({
   originalname: 'مقايسة.xlsx', mimetype: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: sourceBuffer,
 }, {
@@ -190,9 +145,8 @@ const extractionAnswer = await askGemini('extract the quantities', {
   apiKey: 'test-key',
   files: [{ originalname: 'drawing.pdf', mimetype: 'application/pdf', buffer: pdfBuffer }],
   clientFactory: () => ({
-    files: { upload: async () => ({ name: 'files/extract', uri: 'uri', mimeType: 'application/pdf' }), delete: async () => {} },
     models: { generateContent: async parameters => {
-      assert.equal(parameters.model, 'gemini-3.1-pro-preview');
+      assert.equal(parameters.model, 'gemini-3.5-flash');
       return { text: '{"items":[{"i":"C1","d":"Column | C1","u":"عدد","q":3,"n":"صفحة 5"}]}' };
     } },
   }),

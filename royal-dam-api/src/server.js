@@ -13,7 +13,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { gzip, gunzip } from 'node:zlib';
 import { promisify } from 'node:util';
-import { askGemini, calculateTotals, extractWithGemini, isSupportedTakeoffFile, normalizeUploadedFilename, purgeExpiredChatRecords } from './services/quantityTakeoff.js';
+import { askGemini, calculateTotals, extractWithGemini, isSupportedTakeoffFile, normalizeUploadedFilename, purgeExpiredChatRecords, unreadItem } from './services/quantityTakeoff.js';
 
 const zip = promisify(gzip), unzip = promisify(gunzip);
 const geminiApiKeys = () => [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2, process.env.GEMINI_API_KEY_3].filter(Boolean);
@@ -425,14 +425,20 @@ app.post('/api/quantity-takeoffs', allow('editTakeoffs'), takeoffRateLimit, take
   addRecord('chatMessages', userMessage);
   try {
     const extractedItems = [];
+    const unread = [];
+    let firstError;
     for (const file of files) {
       const apiKeys = geminiApiKeys();
-      const extracted = await extractWithGemini(file, { apiKey: apiKeys[0], apiKeys, model: process.env.GEMINI_TAKEOFF_MODEL || undefined });
       const sourceName = normalizeUploadedFilename(file.originalname);
+      const extracted = await extractWithGemini(file, { apiKey: apiKeys[0], apiKeys, model: process.env.GEMINI_TAKEOFF_MODEL || undefined })
+        .catch(error => { firstError ||= error; return { items: [unreadItem(sourceName, error.message)], unread: ['الملف كامل'], failed: true }; });
+      if (extracted.failed && files.length === 1) throw firstError;
+      unread.push(...extracted.unread.map(part => `${sourceName} — ${part}`));
       extractedItems.push(...extracted.items.map(item => ({ ...item, notes: item.notes ? `${sourceName} — ${item.notes}` : sourceName })));
     }
+    if (firstError && extractedItems.every(item => item.description.startsWith('⚠'))) throw firstError;
     const totals = calculateTotals(extractedItems);
-    const takeoff = { id: uid(), createdBy: req.user.id, projectId: session.projectId, title: session.title, sourceFile: { name: filenames.length === 1 ? filenames[0] : `${filenames.length} ملفات`, type: 'application/octet-stream', size: files.reduce((sum, file) => sum + file.size, 0) }, sourceFiles: filenames.map((name, index) => ({ name, type: files[index].mimetype, size: files[index].size })), items: extractedItems, ...totals, createdAt: iso(), updatedAt: iso() };
+    const takeoff = { id: uid(), createdBy: req.user.id, projectId: session.projectId, title: session.title, sourceFile: { name: filenames.length === 1 ? filenames[0] : `${filenames.length} ملفات`, type: 'application/octet-stream', size: files.reduce((sum, file) => sum + file.size, 0) }, sourceFiles: filenames.map((name, index) => ({ name, type: files[index].mimetype, size: files[index].size })), items: extractedItems, unread, ...totals, createdAt: iso(), updatedAt: iso() };
     session.status = 'completed'; session.takeoffId = takeoff.id; session.updatedAt = iso();
     addRecord('quantityTakeoffs', takeoff);
     const assistantMessage = { id: uid(), sessionId: session.id, createdBy: req.user.id, role: 'assistant', content: JSON.stringify({ itemCount: totals.itemCount, total: totals.total }), createdAt: iso(), updatedAt: iso() };

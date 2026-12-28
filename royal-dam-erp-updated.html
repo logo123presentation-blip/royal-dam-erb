@@ -2335,7 +2335,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
 
 const CONFIG = {
   APP_NAME: 'منظومة شركة السد الملكي ERP',
-  VERSION: '6.0.8',
+  VERSION: '6.0.9',
   SUPPORT_WA: '218926822581',
   SUPPORT_EMAIL: 'shoshanshoshan12@gmail.com',
   KEYS: {
@@ -5373,7 +5373,7 @@ function removeAllAiFiles() {
 async function askAppAi() {
   const input = $('#aiPrompt'); const answer = $('#aiAnswerPanel'); const output = $('#aiAnswer'); const empty = $('#aiResultEmpty'); const fileBox = $('#aiOutputFile');
   if (aiRequestInFlight) return;
-  const message = input?.value.trim(); if (!message) return toast('اكتب طلبك أولاً', 'warning');
+  const message = input?.value.trim() || (aiAttachedFiles.length ? 'حصر الكميات' : ''); if (!message) return toast('اكتب طلبك أولاً', 'warning');
   aiRequestInFlight = true;
   const button = $('#aiAskBtn');
   const working = $('#aiWorkingStatus'); const workingText = $('#aiWorkingText');
@@ -5382,10 +5382,10 @@ async function askAppAi() {
   if (button) { button.disabled = true; button.classList.add('disabled'); button.setAttribute('aria-busy', 'true'); button.title = 'جارٍ العمل…'; button.innerHTML = '<span class="ai-button-spinner" aria-hidden="true">◌</span>'; }
   if (answer) answer.hidden = true;
   try {
-    if (aiAttachedFiles.length && aiAttachedFiles.every(file => /\.(pdf|xls|xlsx|dxf|dwg|png|jpe?g)$/i.test(file.name || '')) && /حصر|كميات|excel|إكسل|إكسيل|takeoff|quantity/i.test(message)) {
+    if (aiAttachedFiles.length && aiAttachedFiles.every(file => /\.(pdf|xls|xlsx|dxf|dwg|png|jpe?g)$/i.test(file.name || '')) && /حصر|كميات|جدول|بنود|استخرج|مقايسة|excel|[إا]كسي?ل|takeoff|quantit|extract|BOQ/i.test(message)) {
       const saved = await uploadQuantityTakeoff(aiAttachedFiles, true, true);
       if (!saved) throw new Error('تعذر إنشاء ملف Excel لحصر الكميات من المرفقات');
-      output.textContent = `تم إنشاء ملف حصر الكميات من ${saved.sourceFile?.name || 'المرفق'} (${saved.itemCount || saved.items?.length || 0} بند).`;
+      output.textContent = `تم إنشاء ملف حصر الكميات من ${saved.sourceFile?.name || 'المرفق'} (${saved.itemCount || saved.items?.length || 0} بند).${saved.unread?.length ? `\n⚠ لم تتم قراءة: ${saved.unread.join('، ')}. أعد رفع هذا الجزء وحده.` : ''}`;
       answer.hidden = false; if (empty) empty.hidden = true;
       const outputLink = $('#aiOutputFileLink'); const outputName = $('#aiOutputFileName');
       if (outputLink) { outputLink.href = '#'; outputLink.onclick = event => { event.preventDefault(); downloadQuantityTakeoff(saved.id); }; }
