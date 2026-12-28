@@ -598,24 +598,30 @@ html.theme-light .login-head{
 .search-box{position:relative;flex:1;min-width:180px;max-width:340px}
 .search-box .ic{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);width:17px;height:17px;pointer-events:none}
 .search-box input{width:100%;padding-inline-start:38px;background:var(--bg-card);border:1px solid var(--border)}
-.takeoff-toolbar{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-bottom:14px}
-.takeoff-ai-box{display:flex;align-items:stretch;gap:8px;min-width:0;width:100%}
-.takeoff-ai-box input{flex:1;min-width:0;width:100%;padding:10px 14px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-md)}
-.takeoff-ai-box .btn{flex:0 0 46px;display:flex;align-items:center;justify-content:center;padding:8px}
-.ai-attached-files{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;padding:8px 0}
-.ai-files-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:4px 2px 0;color:var(--text-primary);font-size:.8rem;font-weight:800}
-.ai-files-clear{border:1px solid rgba(239,68,68,.45);border-radius:8px;background:rgba(239,68,68,.1);color:#fca5a5;padding:5px 9px;font-size:.72rem;font-weight:800;cursor:pointer}
-.ai-files-clear:hover{background:#ef4444;color:#fff}
-.ai-file-chip{position:relative;display:flex;align-items:center;gap:9px;min-width:220px;max-width:320px;flex:1 1 220px;padding:12px 42px 12px 12px;border:1px solid var(--accent-border);border-radius:var(--r-md);background:linear-gradient(135deg,rgba(30,58,95,.9),var(--bg-card));box-shadow:0 4px 12px rgba(0,0,0,.12);direction:ltr}
-.ai-file-chip .file-icon{font-size:1.25rem;flex:0 0 auto}.ai-file-chip .file-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem;font-weight:800;color:var(--text-white)}
-.ai-file-remove{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:28px;height:28px;border:1px solid rgba(239,68,68,.5);border-radius:8px;background:rgba(239,68,68,.16);color:#fca5a5;font-size:.78rem;font-weight:900;line-height:1;cursor:pointer}.ai-file-remove:hover{background:#ef4444;color:#fff}
-.ai-working-status{display:flex;align-items:center;gap:8px;color:var(--accent-gold-hover);font-weight:800;padding:4px 8px}
-.ai-working-spinner{display:inline-block;font-size:1.1rem;line-height:1;animation:spin .8s linear infinite}
-.ai-button-spinner{display:inline-block;font-size:1.25rem;line-height:1;animation:spin .8s linear infinite}
-.takeoff-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px dashed transparent;border-radius:var(--r-md);padding:4px;transition:border-color .2s,background .2s}
-.takeoff-actions.drop-active{border-color:var(--accent-blue);background:rgba(37,99,235,.12)}
-.takeoff-answer{padding:14px 18px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:start;line-height:1.8;unicode-bidi:plaintext}
-.ai-result-file{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-secondary)}
+#view-takeoffs [hidden]{display:none!important}
+.takeoff-composer{display:flex;flex-direction:column;gap:14px}
+.takeoff-drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:30px 18px;border:2px dashed var(--accent-border);border-radius:var(--r-lg);background:var(--accent-soft);text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.takeoff-drop:hover,.takeoff-drop.drop-active,.takeoff-drop:focus-within{border-color:var(--accent-hover);background:var(--bg-card-hover)}
+.takeoff-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.takeoff-drop-icon{display:grid;place-items:center;width:48px;height:48px;margin-bottom:4px;border-radius:50%;background:var(--accent);color:#fff}
+.takeoff-drop b{font-size:1.02rem;color:var(--text-white)}
+.takeoff-ai-box{display:flex;gap:10px}
+.takeoff-ai-box input{flex:1;min-width:0;padding:12px 16px;border-radius:var(--r-md)}
+.takeoff-ai-box .btn{flex:0 0 auto;min-width:104px;border-radius:var(--r-md)}
+.ai-attached-files{display:flex;gap:10px;flex-wrap:wrap}
+.ai-files-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;color:var(--text-white);font-size:.84rem;font-weight:800}
+.ai-files-clear{padding:4px 8px;border:0;background:none;color:var(--danger);font-size:.78rem;font-weight:800;cursor:pointer}
+.ai-files-clear:hover{text-decoration:underline}
+.ai-file-chip{display:flex;align-items:center;gap:10px;flex:1 1 240px;min-width:0;max-width:360px;padding:9px 12px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-secondary);direction:ltr}
+.ai-file-chip .file-icon{flex:0 0 auto;padding:5px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent-hover);font-size:.68rem;font-weight:900;text-transform:uppercase}
+.ai-file-chip .file-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.84rem;font-weight:700;color:var(--text-white)}
+.ai-working-status{display:flex;align-items:center;gap:12px;padding:13px 16px;border:1px solid var(--accent-border);border-radius:var(--r-md);background:var(--accent-soft);color:var(--text-white);font-weight:800}
+.ai-working-status .sub-text{display:block;font-weight:500}
+.ai-working-spinner{display:inline-block;animation:spin .8s linear infinite}
+.ai-ring{display:inline-block;flex:0 0 auto;width:20px;height:20px;border:3px solid var(--accent-border);border-top-color:currentColor;border-radius:50%;animation:spin .8s linear infinite}
+.takeoff-answer{white-space:pre-wrap;overflow-wrap:anywhere;text-align:start;line-height:1.8;unicode-bidi:plaintext}
+.ai-result-file{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-secondary);font-weight:700}
+.ai-result-file a{text-decoration:none}
 .count-pill{font-size:.76rem;font-weight:800;color:var(--accent-gold-hover);background:var(--accent-gold-soft);padding:5px 13px;border-radius:999px;border:1px solid var(--border);white-space:nowrap}
 
 /* ===== Tables ===== */
@@ -1541,33 +1547,39 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
       </section>
 
       <section class="view" id="view-takeoffs">
-        <div class="takeoff-toolbar">
-          <div class="takeoff-ai-box">
-            <label class="btn btn-ghost btn-sm" id="aiAttachBtn" title="إرفاق ملفات للمحادثة"><span aria-hidden="true">＋</span>
-              <input type="file" id="aiAttachFiles" accept=".pdf,.xlsx,.xls,.docx,.txt,.csv,.dxf,.png,.jpg,.jpeg" multiple hidden>
+        <div class="panel">
+          <div class="panel-body takeoff-composer">
+            <label class="takeoff-drop" id="takeoffDropZone">
+              <input type="file" id="aiAttachFiles" accept=".pdf,.xlsx,.xls,.docx,.txt,.csv,.dxf,.png,.jpg,.jpeg" multiple aria-label="اختيار الملفات">
+              <span class="takeoff-drop-icon" aria-hidden="true"><svg class="ic"><use href="#i-plus"/></svg></span>
+              <b>اسحب ملفات Excel أو PDF هنا، أو اضغط للاختيار</b>
+              <span class="sub-text">يدعم أيضًا الصور و DXF — حتى 5 ملفات، 20 ميجابايت لكل ملف</span>
             </label>
-            <input id="aiPrompt" dir="auto" placeholder="اكتب طلبك للذكاء الاصطناعي — مثال: احصر هذا المخطط أو اشرح المقايسة" autocomplete="off">
-            <button class="btn btn-primary btn-sm" id="aiAskBtn" type="button" title="إرسال الرسالة" aria-label="إرسال الرسالة">➤</button>
+            <div id="aiAttachedFilesList" class="ai-attached-files" aria-live="polite" hidden></div>
+            <div class="takeoff-ai-box">
+              <input id="aiPrompt" dir="auto" placeholder="طلبك (اختياري مع الملفات)" aria-label="طلبك للذكاء الاصطناعي" autocomplete="off">
+              <button class="btn btn-gold" id="aiAskBtn" type="button" title="إرسال الرسالة">إرسال</button>
+            </div>
+            <div id="aiWorkingStatus" class="ai-working-status" role="status" aria-live="polite" hidden><span class="ai-ring" aria-hidden="true"></span><span><span id="aiWorkingText">جارٍ العمل…</span><span class="sub-text">الملفات الكبيرة قد تستغرق عدة دقائق. لا تغلق البرنامج.</span></span></div>
+            <div id="takeoffUploadStatus" class="sub-text" role="status" aria-live="polite" hidden></div>
           </div>
-          <div id="aiAttachedFilesList" class="ai-attached-files" aria-live="polite" hidden></div>
-          <div id="aiAttachStatus" class="sub-text" role="status" aria-live="polite" hidden></div>
-          <div id="aiWorkingStatus" class="ai-working-status" role="status" aria-live="polite" hidden><span class="ai-working-spinner" aria-hidden="true">◌</span><span id="aiWorkingText">جارٍ العمل…</span></div>
-          <div class="takeoff-actions" id="takeoffDropZone" title="اسحب الملفات إلى هنا">
-            <span class="count-pill" id="takeoffsCount"></span>
-            <span class="sub-text">اسحب الملفات هنا لإرفاقها بالمحادثة</span>
-          </div>
-          <div id="takeoffUploadStatus" class="sub-text" role="status" aria-live="polite" hidden></div>
         </div>
-        <div class="panel" id="aiResultPanel" style="margin-bottom:14px">
+        <div class="panel" id="aiResultPanel" aria-live="polite" hidden>
           <div class="panel-head"><h3>نتيجة الذكاء الاصطناعي</h3></div>
           <div class="panel-body">
-            <div id="aiResultEmpty" class="sub-text">ستظهر إجابة الذكاء الاصطناعي والملف الناتج هنا.</div>
-            <div id="aiAnswerPanel" hidden><div id="aiAnswer" class="takeoff-answer" dir="auto"></div></div>
+            <div id="aiAnswer" class="takeoff-answer" dir="auto"></div>
             <div id="aiOutputFile" class="ai-result-file" hidden>
               <span id="aiOutputFileName">ملف ناتج من الذكاء الاصطناعي</span>
-              <a id="aiOutputFileLink" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">تنزيل الملف</a>
+              <a id="aiOutputFileLink" class="btn btn-gold btn-sm" target="_blank" rel="noopener"><svg class="ic ic-sm"><use href="#i-download"/></svg> تنزيل الملف</a>
             </div>
           </div>
+        </div>
+        <div class="panel" id="takeoffsPanel" hidden>
+          <div class="panel-head"><h3>ملفات الحصر السابقة</h3><span class="panel-spacer"></span><span class="count-pill" id="takeoffsCount"></span></div>
+          <div class="panel-body"><div class="table-wrap"><table>
+            <thead><tr><th>الملف</th><th>عدد البنود</th><th>الإجمالي</th><th>تاريخ المعالجة</th><th>إجراء</th></tr></thead>
+            <tbody id="takeoffsBody"></tbody>
+          </table></div></div>
         </div>
       </section>
 
@@ -2335,7 +2347,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
 
 const CONFIG = {
   APP_NAME: 'منظومة شركة السد الملكي ERP',
-  VERSION: '6.0.9',
+  VERSION: '6.0.10',
   SUPPORT_WA: '218926822581',
   SUPPORT_EMAIL: 'shoshanshoshan12@gmail.com',
   KEYS: {
@@ -5288,16 +5300,17 @@ function filteredQuantityTakeoffs() {
 
 function renderQuantityTakeoffs() {
   const list = filteredQuantityTakeoffs();
-  const count = $('#takeoffsCount'); if (count) count.textContent = `${list.length} ملف`;
+  const count = $('#takeoffsCount'); if (count) count.textContent = list.length;
+  const panel = $('#takeoffsPanel'); if (panel) panel.hidden = !list.length;
   const body = $('#takeoffsBody'); if (!body) return;
-  body.innerHTML = list.length ? list.map(t => `
+  body.innerHTML = list.map(t => `
     <tr>
       <td class="wrap"><b>${esc(t.title || t.sourceFile?.name || '—')}</b></td>
       <td class="num">${fmtNum(t.itemCount || t.items?.length || 0)}</td>
       <td class="num strong txt-red">${money(t.total || 0)}</td>
       <td class="num">${fmtDateTime(t.createdAt)}</td>
       <td class="actions"><button class="btn btn-ghost btn-sm" data-action="download-takeoff" data-id="${esc(t.id)}"><svg class="ic ic-sm"><use href="#i-download"/></svg> تنزيل Excel</button>${hasPermission('editTakeoffs') ? `<button class="icon-btn danger" data-action="delete-takeoff" data-id="${esc(t.id)}" aria-label="حذف ملف الحصر" title="حذف ملف الحصر"><svg class="ic ic-sm"><use href="#i-trash"/></svg></button>` : ''}</td>
-    </tr>`).join('') : `<tr><td colspan="5" class="empty-cell"><div style="padding:18px">ارفق ملفًا من زر ＋ لإرساله إلى المحادثة مع الذكاء الاصطناعي.</div></td></tr>`;
+    </tr>`).join('');
 }
 
 function setTakeoffUploadStatus(message) {
@@ -5352,11 +5365,9 @@ function attachAiFiles(files) {
 
 function renderAiAttachedFiles() {
   const list = $('#aiAttachedFilesList');
-  const status = $('#aiAttachStatus');
   if (!list) return;
-  list.innerHTML = aiAttachedFiles.length ? `<div class="ai-files-head"><span>الملفات المضافة (${aiAttachedFiles.length}/5)</span><button type="button" class="ai-files-clear" data-ai-clear-files>حذف كل الملفات</button></div>${aiAttachedFiles.map((file, index) => `<div class="ai-file-chip"><span class="file-icon" aria-hidden="true">📄</span><span class="file-name" title="${esc(file.name)}">${esc(file.name)}</span><button type="button" class="ai-file-remove" data-ai-file-remove="${index}" aria-label="حذف ${esc(file.name)}" title="حذف هذا الملف">حذف</button></div>`).join('')}` : '';
+  list.innerHTML = aiAttachedFiles.length ? `<div class="ai-files-head"><span>الملفات المضافة (${aiAttachedFiles.length}/5)</span><button type="button" class="ai-files-clear" data-ai-clear-files>حذف كل الملفات</button></div>${aiAttachedFiles.map((file, index) => `<div class="ai-file-chip"><span class="file-icon" aria-hidden="true">${esc(file.name.split('.').pop())}</span><span class="file-name" dir="auto" title="${esc(file.name)}">${esc(file.name)}</span><button type="button" class="icon-btn danger" data-ai-file-remove="${index}" aria-label="حذف ${esc(file.name)}" title="حذف هذا الملف"><svg class="ic ic-sm"><use href="#i-close"/></svg></button></div>`).join('')}` : '';
   list.hidden = !aiAttachedFiles.length;
-  if (status) { status.textContent = aiAttachedFiles.length ? `مرفق للمحادثة: ${aiAttachedFiles.length} ملفات — اكتب سؤالك ثم اضغط إرسال` : ''; status.hidden = !aiAttachedFiles.length; }
 }
 
 function removeAiFile(index) {
@@ -5371,7 +5382,7 @@ function removeAllAiFiles() {
 }
 
 async function askAppAi() {
-  const input = $('#aiPrompt'); const answer = $('#aiAnswerPanel'); const output = $('#aiAnswer'); const empty = $('#aiResultEmpty'); const fileBox = $('#aiOutputFile');
+  const input = $('#aiPrompt'); const panel = $('#aiResultPanel'); const output = $('#aiAnswer'); const fileBox = $('#aiOutputFile');
   if (aiRequestInFlight) return;
   const message = input?.value.trim() || (aiAttachedFiles.length ? 'حصر الكميات' : ''); if (!message) return toast('اكتب طلبك أولاً', 'warning');
   aiRequestInFlight = true;
@@ -5379,17 +5390,17 @@ async function askAppAi() {
   const working = $('#aiWorkingStatus'); const workingText = $('#aiWorkingText');
   if (working) working.hidden = false;
   if (workingText) workingText.textContent = aiAttachedFiles.length ? 'جارٍ قراءة الملفات واستخراج البيانات…' : 'جارٍ تجهيز إجابة الذكاء الاصطناعي…';
-  if (button) { button.disabled = true; button.classList.add('disabled'); button.setAttribute('aria-busy', 'true'); button.title = 'جارٍ العمل…'; button.innerHTML = '<span class="ai-button-spinner" aria-hidden="true">◌</span>'; }
-  if (answer) answer.hidden = true;
+  if (button) { button.disabled = true; button.classList.add('disabled'); button.setAttribute('aria-busy', 'true'); button.title = 'جارٍ العمل…'; button.innerHTML = '<span class="ai-ring" aria-hidden="true"></span>'; }
+  panel.hidden = true; if (fileBox) fileBox.hidden = true;
   try {
     if (aiAttachedFiles.length && aiAttachedFiles.every(file => /\.(pdf|xls|xlsx|dxf|dwg|png|jpe?g)$/i.test(file.name || '')) && /حصر|كميات|جدول|بنود|استخرج|مقايسة|excel|[إا]كسي?ل|takeoff|quantit|extract|BOQ/i.test(message)) {
       const saved = await uploadQuantityTakeoff(aiAttachedFiles, true, true);
       if (!saved) throw new Error('تعذر إنشاء ملف Excel لحصر الكميات من المرفقات');
       output.textContent = `تم إنشاء ملف حصر الكميات من ${saved.sourceFile?.name || 'المرفق'} (${saved.itemCount || saved.items?.length || 0} بند).${saved.unread?.length ? `\n⚠ لم تتم قراءة: ${saved.unread.join('، ')}. أعد رفع هذا الجزء وحده.` : ''}`;
-      answer.hidden = false; if (empty) empty.hidden = true;
+      panel.hidden = false;
       const outputLink = $('#aiOutputFileLink'); const outputName = $('#aiOutputFileName');
       if (outputLink) { outputLink.href = '#'; outputLink.onclick = event => { event.preventDefault(); downloadQuantityTakeoff(saved.id); }; }
-      if (outputName) outputName.textContent = 'تنزيل ملف حصر الكميات Excel';
+      if (outputName) outputName.textContent = 'ملف حصر الكميات Excel';
       if (fileBox) fileBox.hidden = false;
       await downloadQuantityTakeoff(saved.id);
       aiChatHistory.push({ role: 'user', content: message }, { role: 'model', content: output.textContent });
@@ -5400,7 +5411,7 @@ async function askAppAi() {
     const form = new FormData(); form.append('message', message); form.append('history', JSON.stringify(aiChatHistory.slice(-12)));
     aiAttachedFiles.forEach(file => form.append('files', file, file.name));
     const data = await Api.upload('/ai/ask', form, { timeoutMs: 300000, maxAttempts: 1 });
-    output.textContent = data.answer || 'لا توجد إجابة'; answer.hidden = false; if (empty) empty.hidden = true;
+    output.textContent = data.answer || 'لا توجد إجابة'; panel.hidden = false;
     aiChatHistory.push({ role: 'user', content: message }, { role: 'model', content: data.answer || 'لا توجد إجابة' });
     aiChatHistory = aiChatHistory.slice(-12);
     const outputFile = data.outputFile || data.file;
@@ -5410,11 +5421,13 @@ async function askAppAi() {
     else if (fileBox) fileBox.hidden = true;
     input.value = ''; aiAttachedFiles = []; renderAiAttachedFiles();
   } catch (error) {
+    // Kept on screen because a long takeoff can fail after the user has looked away.
+    output.textContent = `⚠ ${error.message || 'تعذر الحصول على رد من الذكاء الاصطناعي'}`; panel.hidden = false;
     toast(error.message || 'تعذر الحصول على رد من الذكاء الاصطناعي', 'error');
   } finally {
     aiRequestInFlight = false;
     if (working) working.hidden = true;
-    if (button) { button.disabled = false; button.classList.remove('disabled'); button.removeAttribute('aria-busy'); button.title = 'إرسال الرسالة'; button.innerHTML = '➤'; }
+    if (button) { button.disabled = false; button.classList.remove('disabled'); button.removeAttribute('aria-busy'); button.title = 'إرسال الرسالة'; button.textContent = CURRENT_LANG === 'en' ? 'Send' : 'إرسال'; }
   }
 }
 
@@ -6809,7 +6822,10 @@ let CURRENT_LANG = 'ar';
 const I18N_DICT = {
   'حصر الكميات': 'Quantity Takeoff', 'حصر الكميات بالذكاء الاصطناعي': 'AI Quantity Takeoff',
   'رفع ملف للحصر بالذكاء الاصطناعي': 'Upload file for AI takeoff', 'إرسال الرسالة': 'Send message',
-  'اكتب طلبك للذكاء الاصطناعي — مثال: احصر هذا المخطط أو اشرح المقايسة': 'Ask the AI — for example, take off this drawing or explain the BOQ',
+  'طلبك (اختياري مع الملفات)': 'Your request (optional with files)', 'طلبك للذكاء الاصطناعي': 'Your request to the AI', 'اختيار الملفات': 'Choose files', 'ملف حصر الكميات Excel': 'Quantity takeoff Excel file',
+  'اسحب ملفات Excel أو PDF هنا، أو اضغط للاختيار': 'Drop Excel or PDF files here, or click to choose', 'إرسال': 'Send',
+  'يدعم أيضًا الصور و DXF — حتى 5 ملفات، 20 ميجابايت لكل ملف': 'Images and DXF also work — up to 5 files, 20 MB each',
+  'الملفات الكبيرة قد تستغرق عدة دقائق. لا تغلق البرنامج.': 'Large files can take several minutes. Keep the app open.', 'ملفات الحصر السابقة': 'Previous takeoffs', 'نتيجة الذكاء الاصطناعي': 'AI result',
   'عدد البنود': 'Items', 'تاريخ المعالجة': 'Processed', 'إجراء': 'Action', 'الملف': 'File', 'تنزيل Excel': 'Download Excel',
   'رفع ملف PDF أو Excel أو صورة مخطط، وسيتم استخراج البنود والكميات وإرجاعها كملف Excel.': 'Upload a PDF, Excel sheet, or drawing image to extract quantities and download them as an Excel file.',
   'رفع ملف للحصر الآن': 'Upload a file to start', 'الإصدار 1.0': 'Version 1.0',

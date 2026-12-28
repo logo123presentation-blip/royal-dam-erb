@@ -9,10 +9,14 @@ const PAGES_PER_CHUNK = 4;
 const ROWS_PER_CHUNK = 100;
 const MAX_CHUNKS = 60;
 const PARALLEL_CHUNKS = 4;
-const DEFAULT_MODEL = 'gemini-3.5-flash';
+const DEFAULT_MODEL = 'gemini-helium';
+// The free plan allows few requests a day per model, so chat must not use up the drawing reader's share.
+const CHAT_MODEL = 'gemini-3.5-flash';
 // Copying rows out of a spreadsheet needs no reasoning, and the lite model is much faster at it.
 const SPREADSHEET_MODEL = 'gemini-3.5-flash-lite';
-const MODELS = [DEFAULT_MODEL, 'gemini-3.6-flash', SPREADSHEET_MODEL, 'gemini-flash-latest'];
+// Each model has its own free daily quota. The lite model is last because it miscounts drawings.
+const MODELS = [DEFAULT_MODEL, CHAT_MODEL, 'gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-3.8-flash', 'gemini-flash-latest', SPREADSHEET_MODEL];
+const LITE_WARNING = '⚠ قرأه نموذج احتياطي أقل دقة، راجع الكمية';
 const TAKEOFF_RESPONSE_SCHEMA = {
   type: 'object',
   properties: {
@@ -67,13 +71,16 @@ async function generateWithFallback(run, request, read) {
     for (const target of run.targets) {
       if (run.dead.has(target)) continue;
       try {
-        const send = () => target.client.models.generateContent({ model: target.model, ...request });
+        // Low thinking counted test drawings just as well and answered about twice as fast.
+        const config = target.model === DEFAULT_MODEL ? { ...request.config, thinkingConfig: { thinkingLevel: 'LOW' } } : request.config;
+        const send = () => target.client.models.generateContent({ model: target.model, ...request, config });
         // "Busy" answers usually clear in seconds, and the next model may be much slower.
-        return read(await send().catch(async error => {
+        const response = await send().catch(async error => {
           if (!isTemporaryFailure(error)) throw error;
           await new Promise(resolve => setTimeout(resolve, 2000));
           return send();
-        }));
+        });
+        return read(response, target.model);
       } catch (error) {
         const giveUp = isTimeout(error) || isModelUnavailable(error) || isKeyFailure(error) || (isQuotaFailure(error) && !isMinuteLimit(error));
         if (!giveUp && !isMinuteLimit(error) && !isTemporaryFailure(error) && error.code !== 'BAD_OUTPUT') throw readableError(error);
@@ -314,12 +321,13 @@ async function extractChunk(run, chunk) {
     return await generateWithFallback(run, {
       contents: [{ role: 'user', parts: [{ text: `${chunk.context ? `${chunk.context}\n` : ''}${TAKEOFF_PROMPT}` }, chunk.part] }],
       config: { responseMimeType: 'application/json', responseJsonSchema: TAKEOFF_RESPONSE_SCHEMA, temperature: 0, maxOutputTokens: 65536, httpOptions: { timeout: 180_000 } },
-    }, response => {
+    }, (response, model) => {
       if (response.candidates?.[0]?.finishReason === 'MAX_TOKENS') throw codedError('وصل تحليل الملف إلى حد طول الرد. قسّم الملف إلى صفحات أقل ثم أعد المحاولة.', 'TOO_LONG');
       let items;
       try { items = parseGeminiItems(responseText(response)); } catch (error) { throw codedError(error.message, 'BAD_OUTPUT'); }
       if (chunk.split && items.length < chunk.expected) throw codedError('رد غير مكتمل', 'TOO_LONG');
-      return items.map(item => ({ ...item, reference: item.reference || chunk.label }));
+      const warning = model === SPREADSHEET_MODEL && chunk.part.inlineData ? LITE_WARNING : '';
+      return items.map(item => ({ ...item, reference: item.reference || chunk.label, notes: [warning, item.notes].filter(Boolean).join(' - ') }));
     });
   } catch (error) {
     if (error.code !== 'TOO_LONG' || !chunk.split) throw error;
@@ -370,7 +378,7 @@ function aiAttachmentPart(file) {
 }
 
 export async function askGeminiChat(message, { files = [], history = [], ...options } = {}) {
-  const run = geminiRun(options);
+  const run = geminiRun({ ...options, model: options.model || CHAT_MODEL });
   const userMessage = String(message).trim().slice(0, 4000);
   const systemInstruction = `You are an AI assistant inside a construction ERP. Focus on quantity surveying, bills of quantities, measurements, pricing, Excel, and construction management. LANGUAGE IS REQUIRED: identify the language of the user's latest message and write the entire answer in that same language. For an English message, answer in English; for an Arabic message, answer in Arabic; for any other language, answer in that language. Never default to Arabic because of the app, previous context, or stored data. Preserve technical names and code as written. This is a continuing conversation: use the previous user and assistant messages as context, answer the latest request directly, and do not restart or contradict the conversation. Finish the answer completely; do not stop at a heading, partial list, or unfinished sentence. When files are attached, inspect every page, table, schedule, legend, dimension, level, grid, section, detail, and repeated element before saying data is missing. For drawings, use stated dimensions, counts, areas, lengths, and scales; distinguish "not found in the source" from "not checked" and never replace a file-based extraction request with a generic explanation. Do not invent measured quantities or prices; explain what information is missing only after the full file review.`;
   const priorMessages = Array.isArray(history) ? history.slice(-12).filter(item => item && ['user', 'model'].includes(item.role) && String(item.content || '').trim()).map(item => ({ role: item.role, parts: [{ text: String(item.content).slice(0, 6000) }] })) : [];

@@ -33,7 +33,8 @@ const pdfFile = (buffer = pdfBuffer) => ({ originalname: 'test.pdf', mimetype: '
 
 let generationParameters;
 const extracted = await extractWithGemini(pdfFile(), { apiKey: 'test-key', clientFactory: fake(async parameters => { generationParameters = parameters; return reply([{ d: 'خرسانة', u: 'م3', q: 4, unit_price: 20, p: 'صفحة 2' }]); }) });
-assert.equal(generationParameters.model, 'gemini-3.5-flash');
+assert.equal(generationParameters.model, 'gemini-helium');
+assert.equal(generationParameters.config.thinkingConfig.thinkingLevel, 'LOW');
 assert.equal(generationParameters.config.responseMimeType, 'application/json');
 assert.match(generationParameters.contents[0].parts[0].text, /قم بعمل حصر شامل ودقيق/);
 assert.equal(generationParameters.contents[0].parts[1].inlineData.data, pdfBuffer.toString('base64'));
@@ -64,14 +65,18 @@ for (const [label, error] of [['quota', failure(429, 'RESOURCE_EXHAUSTED PerDay'
   const attempts = [];
   const result = await extractWithGemini(pdfFile(), { apiKey: 'key-1', apiKeys: ['key-2'], clientFactory: key => fake(async parameters => {
     attempts.push(`${key}:${parameters.model}`);
-    if (parameters.model !== 'gemini-3.6-flash') { if (error) throw error; return { text: 'not json' }; }
+    if (parameters.model !== 'gemini-3.5-flash') { if (error) throw error; return { text: 'not json' }; }
     return reply([{ d: 'ok', q: 1 }]);
   })() });
-  assert.deepEqual(attempts, ['key-1:gemini-3.5-flash', 'key-2:gemini-3.5-flash', 'key-1:gemini-3.6-flash'], label);
+  assert.deepEqual(attempts, ['key-1:gemini-helium', 'key-2:gemini-helium', 'key-1:gemini-3.5-flash'], label);
   assert.equal(result.items.length, 1);
 }
+// When only the lite model is left, its drawing counts are flagged for checking.
+const lite = await extractWithGemini(pdfFile(), { apiKey: 'k', clientFactory: fake(async parameters => { if (parameters.model !== 'gemini-3.5-flash-lite') throw failure(429, 'RESOURCE_EXHAUSTED PerDay'); return reply([{ d: 'C1', q: 3, n: 'محور أ' }]); }) });
+assert.match(lite.items[0].notes, /راجع الكمية - محور أ/);
+assert.equal(extracted.items[0].notes, '');
 let busyCalls = 0;
-await extractWithGemini(pdfFile(), { apiKey: 'k', clientFactory: fake(async parameters => { assert.equal(parameters.model, 'gemini-3.5-flash'); if (!busyCalls++) throw failure(503, 'high demand'); return reply([{ d: 'ok', q: 1 }]); }) });
+await extractWithGemini(pdfFile(), { apiKey: 'k', clientFactory: fake(async parameters => { assert.equal(parameters.model, 'gemini-helium'); if (!busyCalls++) throw failure(503, 'high demand'); return reply([{ d: 'ok', q: 1 }]); }) });
 assert.equal(busyCalls, 2);
 const quotaAttempts = [];
 await assert.rejects(extractWithGemini(pdfFile(), { apiKey: 'k', clientFactory: fake(async parameters => { quotaAttempts.push(parameters.model); throw new Error('{"error":{"code":429,"status":"RESOURCE_EXHAUSTED"}}'); }) }), error => { assert.match(error.message, /تم بلوغ الحد اليومي/); assert.equal(error.status, 429); return true; });
@@ -139,6 +144,7 @@ await askGemini('Continue the calculation.', {
   history: [{ role: 'user', content: 'The slab is 5 by 4 by 0.2.' }, { role: 'model', content: 'The volume is 4 m3.' }],
   clientFactory: () => ({ models: { generateContent: async parameters => { historyParameters = parameters; return { text: 'Add reinforcement next.' }; } } }),
 });
+assert.equal(historyParameters.model, 'gemini-3.5-flash');
 assert.equal(historyParameters.contents.length, 3);
 assert.equal(historyParameters.contents[1].role, 'model');
 const extractionAnswer = await askGemini('extract the quantities', {
@@ -146,7 +152,7 @@ const extractionAnswer = await askGemini('extract the quantities', {
   files: [{ originalname: 'drawing.pdf', mimetype: 'application/pdf', buffer: pdfBuffer }],
   clientFactory: () => ({
     models: { generateContent: async parameters => {
-      assert.equal(parameters.model, 'gemini-3.5-flash');
+      assert.equal(parameters.model, 'gemini-helium');
       return { text: '{"items":[{"i":"C1","d":"Column | C1","u":"عدد","q":3,"n":"صفحة 5"}]}' };
     } },
   }),
