@@ -25,5 +25,5 @@ const server = fs.readFileSync(source,'utf8').replaceAll('./services/quantityTak
 fs.writeFileSync(target,server);
 fs.rmSync(servicesTarget,{recursive:true,force:true});
 fs.mkdirSync(servicesTarget,{recursive:true});
-for (const file of ['quantityTakeoff.js','quantityTakeoffExcel.js']) fs.copyFileSync(path.join(servicesSource,file),path.join(servicesTarget,file.replace(/\.js$/,'.mjs')));
+for (const file of fs.readdirSync(servicesSource)) fs.writeFileSync(path.join(servicesTarget,file.replace(/\.js$/,'.mjs')),fs.readFileSync(path.join(servicesSource,file),'utf8').replace(/'\.\/(\w+)\.js'/g,"'./$1.mjs'"));
 console.log('Local API copied:',target);

@@ -566,7 +566,8 @@ html.theme-light .login-head{
 .k-ic.k-warn{background:var(--warning-bg);color:var(--warning)}
 .k-body{display:flex;flex-direction:column;line-height:1.35;flex:1;min-width:0}
 .k-label{font-size:.74rem;font-weight:700;color:var(--text-muted);letter-spacing:.02em}
-.k-value{font-size:1.85rem;font-weight:900;color:var(--text-white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Money must never be cut: "...5,730" reads as a different amount. */
+.k-value{font-size:clamp(1.15rem,1.7vw,1.85rem);font-weight:900;color:var(--text-white);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .k-sub{font-size:.7rem;color:var(--text-muted)}
 
 .dash-strip{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}
@@ -582,8 +583,52 @@ html.theme-light .login-head{
 @media (max-width: 1100px) { .grid-3 { grid-template-columns: 1fr; } }
 .trx-break-item{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:var(--bg-secondary);border-radius:8px;margin-bottom:6px;border:1px solid var(--border-soft);font-size:0.83rem}
 .trx-break-item span{color:var(--text-white);display:flex;align-items:center;gap:6px}
+.qs-val.txt-green{color:var(--success)}.qs-val.txt-red{color:var(--danger)}
+.one-column .form-grid{grid-template-columns:1fr}.one-column .span-2{grid-column:auto}
+.report-bar{display:flex;gap:10px;flex-wrap:wrap;padding:16px 20px 0}
+.report-bar select{flex:1 1 260px;width:auto;min-width:0;max-width:100%}
+.report-table .badge{white-space:normal;text-align:center}
+.report-table td.wrap{min-width:120px}
+@media (max-width:480px){.paper-totals{width:auto;margin-inline:24px}#workerPayModal .wp-stat{padding:10px 4px}#workerPayModal .wp-stat .val{font-size:.95rem}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dash-top{margin-bottom:18px;align-items:stretch}
+.dash-top>.panel{margin:0}
+.alert-list{list-style:none;display:flex;flex-direction:column;gap:8px;max-height:236px;overflow:auto}
+.alert-row{display:flex;gap:12px;align-items:flex-start;width:100%;padding:10px 12px;border:1px solid var(--border-soft);border-radius:var(--r-md);background:var(--bg-secondary);color:var(--text-white);font:inherit;text-align:start;cursor:pointer;transition:border-color .2s}
+.alert-row:hover,.alert-row:focus-visible{border-color:var(--accent)}
+.alert-row b,.alert-row .sub-text{display:block}
+.alert-row .ic{flex:0 0 auto;margin-top:3px}
+.is-bad .ic{color:var(--danger)}.is-warn .ic{color:var(--warning)}
+.chart-legend{display:flex;gap:18px;margin-bottom:12px;font-size:.8rem;font-weight:700;color:var(--text-muted)}
+.chart-legend span{display:flex;align-items:center;gap:7px}
+.chart-legend i{width:11px;height:11px;border-radius:3px}
+.bar-in{background:var(--accent-gold)}.bar-out{background:#D97706}
+html:not(.theme-light) .bar-in{background:#3B82F6}
+.month-chart{display:flex;gap:10px;height:190px}
+.month-axis{display:flex;flex-direction:column;justify-content:space-between;padding-bottom:26px;font-size:.72rem;color:var(--text-muted);text-align:end;font-variant-numeric:tabular-nums}
+.month-plot{position:relative;flex:1;display:flex;background:linear-gradient(var(--border-soft),var(--border-soft)) 0 0/100% 1px no-repeat,linear-gradient(var(--border-soft),var(--border-soft)) 0 calc(50% - 13px)/100% 1px no-repeat,linear-gradient(var(--border),var(--border)) 0 calc(100% - 26px)/100% 1px no-repeat}
+.month-col{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;outline:0}
+.month-col:hover,.month-col:focus-visible{background:var(--accent-soft)}
+.month-bars{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.month-bars i{width:min(20px,30%);border-radius:4px 4px 0 0;min-height:0}
+.month-col>span{height:26px;line-height:26px;font-size:.76rem;color:var(--text-muted)}
+.month-tip{position:absolute;bottom:100%;z-index:5;display:none;flex-direction:column;gap:2px;padding:8px 12px;margin-bottom:-70px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-card);box-shadow:var(--shadow-md);font-size:.78rem;white-space:nowrap;pointer-events:none;color:var(--text-white)}
+.month-col:hover .month-tip,.month-col:focus-visible .month-tip{display:flex}
+.month-col:first-child .month-tip{inset-inline-start:0}.month-col:last-child .month-tip{inset-inline-end:0}
 .cost-bar-wrap{background:rgba(255,255,255,0.07);border-radius:6px;height:7px;width:100%;overflow:hidden;margin-top:6px}
 .cost-bar-fill{height:100%;border-radius:6px;transition:width .3s ease}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat-card{display:flex;flex-direction:column;gap:4px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-secondary)}
+.stat-label{font-size:.8rem;font-weight:700;color:var(--text-muted)}
+.stat-val{font-size:1.15rem;font-weight:900;font-variant-numeric:tabular-nums}
+#projectsList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px}
+#projectsList>.panel{margin:0;display:flex;flex-direction:column}
+#projectsList>.panel>.panel-body{flex:1;display:flex;flex-direction:column}
+#projectsList>.empty{grid-column:1/-1}
+.project-money{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.project-money b{display:block;margin-top:3px;font-size:1rem;font-variant-numeric:tabular-nums}
+.project-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:14px}
+.project-actions .btn{flex:1}
 .cost-item{background:var(--bg-secondary);border:1px solid var(--border-soft);border-radius:8px;padding:9px 12px;margin-bottom:8px}
 .cost-item-top{display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;font-weight:700}
 .cost-item-top span{color:var(--text-white);display:flex;align-items:center;gap:6px}
@@ -598,7 +643,7 @@ html.theme-light .login-head{
 .search-box{position:relative;flex:1;min-width:180px;max-width:340px}
 .search-box .ic{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);width:17px;height:17px;pointer-events:none}
 .search-box input{width:100%;padding-inline-start:38px;background:var(--bg-card);border:1px solid var(--border)}
-#view-takeoffs [hidden]{display:none!important}
+[hidden]{display:none!important}
 .takeoff-composer{display:flex;flex-direction:column;gap:14px}
 .takeoff-drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:30px 18px;border:2px dashed var(--accent-border);border-radius:var(--r-lg);background:var(--accent-soft);text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
 .takeoff-drop:hover,.takeoff-drop.drop-active,.takeoff-drop:focus-within{border-color:var(--accent-hover);background:var(--bg-card-hover)}
@@ -619,15 +664,44 @@ html.theme-light .login-head{
 .ai-working-status .sub-text{display:block;font-weight:500}
 .ai-working-spinner{display:inline-block;animation:spin .8s linear infinite}
 .ai-ring{display:inline-block;flex:0 0 auto;width:20px;height:20px;border:3px solid var(--accent-border);border-top-color:currentColor;border-radius:50%;animation:spin .8s linear infinite}
+.takeoff-setup>summary{cursor:pointer;list-style:none;border-bottom:0}
+.takeoff-setup>summary::-webkit-details-marker{display:none}
+.takeoff-setup[open]>summary{border-bottom:1px solid var(--border-soft)}
+.price-rows{display:flex;flex-direction:column;gap:8px}
+.price-row{display:grid;grid-template-columns:minmax(0,1fr) 100px 120px 40px;gap:8px;align-items:center}
+.takeoff-analysis{margin-top:16px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-secondary)}
+.takeoff-analysis>summary{cursor:pointer;padding:12px 14px;font-weight:700}
+.takeoff-analysis ul{list-style:none;margin:0;padding:0 14px 12px;display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto}
+.takeoff-analysis li{display:flex;gap:10px;align-items:flex-start}
+.takeoff-analysis li>div{min-width:0;overflow-wrap:anywhere;white-space:pre-line}
+.takeoff-filter{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 10px}
+.takeoff-filter input{flex:1;width:auto;min-width:160px}
+.takeoff-filter select{width:auto;max-width:100%}
 .takeoff-answer{white-space:pre-wrap;overflow-wrap:anywhere;text-align:start;line-height:1.8;unicode-bidi:plaintext}
 .ai-result-file{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-secondary);font-weight:700}
 .ai-result-file a{text-decoration:none}
 .count-pill{font-size:.76rem;font-weight:800;color:var(--accent-gold-hover);background:var(--accent-gold-soft);padding:5px 13px;border-radius:999px;border:1px solid var(--border);white-space:nowrap}
 
 /* ===== Tables ===== */
+/* On a phone each row becomes a card, with the column name beside every value. */
+@media (max-width:640px){
+  .table-wrap:has(>table>tbody.phone-cards){max-height:none!important;border:0;background:none;overflow:visible}
+  table:has(>tbody.phone-cards)>thead{display:none}
+  table:has(>tbody.phone-cards),.phone-cards,.phone-cards>tr,.phone-cards>tr>td{display:block;width:100%}
+  .phone-cards>tr{margin-bottom:12px;padding:6px 14px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-card)}
+  .phone-cards>tr>td{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;max-width:none;padding:8px 0;border-top:1px solid var(--border-soft);white-space:normal;text-align:end}
+  .phone-cards>tr>td:first-child{border-top:0;font-size:1rem}
+  .phone-cards>tr>td[data-label]::before{content:attr(data-label);flex:0 0 auto;color:var(--text-muted);font-size:.78rem;font-weight:700;text-align:start}
+  .phone-cards>tr>td.empty-cell{justify-content:center}
+  .phone-cards .actions .icon-btn{width:40px;height:40px}
+  .phone-cards>tr>td.actions{justify-content:flex-start;gap:8px}
+  .phone-cards>tr>td.actions::before{margin-inline-end:auto}
+  .price-row{grid-template-columns:1fr 1fr 40px}
+  .price-row>:first-child{grid-column:1/-1}
+}
 .table-wrap{
   overflow:auto;-webkit-overflow-scrolling:touch;
-  max-height:540px;border:1px solid var(--border);border-radius:var(--r-md);
+  max-height:max(420px,calc(100vh - 190px));border:1px solid var(--border);border-radius:var(--r-md);
   background:var(--bg-card);
 }
 .table-wrap table{min-width:100%}
@@ -692,8 +766,8 @@ html.theme-light input:focus,html.theme-light textarea:focus{background:#FFFFFF;
 }
 .btn:active:not(:disabled){transform:scale(.97)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;pointer-events:none}
-.btn-primary{background:var(--bg-secondary);color:var(--accent-gold-hover);border:1px solid var(--border)}
-.btn-primary:hover:not(:disabled){background:var(--bg-card-hover);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.btn-primary{background:var(--accent-soft);color:var(--accent-hover);border:1px solid var(--accent-border)}
+.btn-primary:hover:not(:disabled){background:var(--accent);color:#fff;transform:translateY(-1px);box-shadow:var(--shadow-sm)}
 .btn-gold{background:linear-gradient(135deg,var(--accent),var(--accent-hover));color:#fff}
 .btn-gold:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 18px var(--accent-soft)}
 .btn-ghost{background:var(--bg-card);border:1px solid var(--border);color:var(--text-white)}
@@ -715,8 +789,10 @@ html.theme-light input:focus,html.theme-light textarea:focus{background:#FFFFFF;
 .icon-btn:disabled{opacity:.4;cursor:not-allowed}
 
 .seg{display:flex;gap:5px;background:var(--bg-secondary);padding:5px;border-radius:10px;margin-bottom:16px;flex-wrap:wrap}
-.seg label{flex:1;text-align:center;cursor:pointer;min-width:80px}
-.seg input{display:none}
+.seg label{position:relative;flex:1;text-align:center;cursor:pointer;min-width:80px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:focus-within span{outline:2px solid var(--accent-hover)}
+.form-grid>*{min-width:0}
 .seg span{display:block;padding:9px;border-radius:8px;font-weight:800;color:var(--text-muted);transition:.18s;font-size:.88rem}
 .seg label:has(input:checked) span{background:var(--bg-card);box-shadow:var(--shadow-sm);color:var(--accent-gold-hover)}
 
@@ -741,7 +817,7 @@ html.theme-light input:focus,html.theme-light textarea:focus{background:#FFFFFF;
 #workerPayModal .wp-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
 #workerPayModal .wp-stat{background:var(--bg-secondary);border:1px solid var(--border-soft);border-radius:var(--r-md);padding:10px 12px;text-align:center;}
 #workerPayModal .wp-stat .label{font-size:.78rem;color:var(--text-muted);margin-bottom:4px;}
-#workerPayModal .wp-stat .val{font-size:1rem;font-weight:700;font-family:monospace;}
+#workerPayModal .wp-stat .val{white-space:nowrap;font-size:1rem;font-weight:700;}
 #workerPayModal .wp-stat.due .val{color:#f59e0b;}
 #workerPayModal .wp-stat.remaining .val{color:#22c55e;}
 #workerPayModal .wp-foot{display:flex;gap:10px;flex-wrap:wrap;padding:14px 22px;border-top:1px solid var(--border-soft);background:var(--bg-secondary);border-radius:0 0 var(--r-lg) var(--r-lg);}
@@ -821,10 +897,10 @@ html.theme-light input:focus,html.theme-light textarea:focus{background:#FFFFFF;
 .calc-side .panel:last-child{margin-bottom:0}
 .qs-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px dashed var(--border-soft);font-size:.86rem;gap:10px}
 .qs-row:last-child{border:0}
-.qs-val{font-weight:900;font-size:1.1rem;color:var(--accent-gold-hover);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qs-val{font-weight:900;font-size:1.1rem;color:var(--accent-gold-hover);overflow-wrap:anywhere;text-align:end}
 
 /* ===== Paper (Voucher) ===== */
-.paper{background:var(--text-white);color:var(--bg-primary);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.paper{background:#fff;color:#0F172A;border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .paper-head{
   background:linear-gradient(135deg,var(--bg-secondary),var(--bg-primary));color:var(--text-white);
   padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
@@ -834,7 +910,7 @@ html.theme-light input:focus,html.theme-light textarea:focus{background:#FFFFFF;
 .paper-brand svg{width:46px;height:46px}
 .paper-company{font-weight:900;font-size:1.3rem;color:var(--accent-gold-hover)}
 .paper-sub{font-size:.75rem;color:var(--text-muted)}
-.paper-num{font-weight:900;background:var(--accent-gold);color:var(--bg-primary);padding:6px 15px;border-radius:8px;font-size:1rem}
+.paper-num{font-weight:900;background:var(--accent-gold);color:#fff;padding:6px 15px;border-radius:8px;font-size:1rem}
 .paper-date{font-size:.72rem;text-align:center;margin-top:5px;color:var(--text-muted)}
 .paper-info{display:flex;gap:24px;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid #E5E7EB;font-size:.88rem;background:#FBF8EF}
 .paper-info span{color:#5F7076}
@@ -842,6 +918,12 @@ html.theme-light input:focus,html.theme-light textarea:focus{background:#FFFFFF;
 .pt-row{display:flex;justify-content:space-between;padding:5px 0;font-size:.9rem}
 .pt-final{border-top:2px solid var(--accent-gold);margin-top:6px;padding-top:9px}
 .pt-final b{font-size:1.3rem;color:#8B6914}
+.statement-wrap{overflow-x:auto}
+.statement-title{margin:14px 0 6px;font-size:.92rem;color:#0F172A}
+.statement{width:100%;border-collapse:collapse;font-size:.82rem;color:#0F172A}
+.statement th,.statement td{position:static;padding:6px 8px;border:1px solid #CBD5E1;background:none;color:inherit;text-align:start;white-space:normal;letter-spacing:0;font-size:inherit}
+.statement th{background:#E2E8F0;font-weight:800}
+.statement tr:hover td{background:none}
 .paper-note{margin:14px 24px 0;font-size:.82rem;color:#5F7076;background:#FBF8EF;padding:10px 14px;border-radius:8px}
 .paper-foot{margin-top:16px;padding:14px 24px;border-top:1px dashed #E5E7EB;text-align:center;font-size:.8rem;color:#5F7076;background:#FBF8EF}
 .print-report-sheet{max-width:780px;width:100%;margin:0 auto;padding:12px;background:#FFF;color:#0F172A;direction:rtl;font-family:'Tajawal',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;box-sizing:border-box}
@@ -1109,8 +1191,11 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
 }
 @media (max-width:480px){
   .grid-kpi{grid-template-columns:1fr 1fr}
-  .k-value{font-size:1.2rem}
+  .kpi .k-ic{display:none}
+  .k-value{font-size:1.15rem}
   .k-label{font-size:.7rem}
+  #projectsList h3{white-space:normal!important}
+  #btnMailSupportCredits{white-space:normal;overflow-wrap:anywhere}
   .dash-greet{padding:16px}
   .greet-title{font-size:1.15rem}
   .topbar{padding:8px 10px;gap:6px}
@@ -1119,7 +1204,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
   .quick-actions{display:flex;gap:4px;align-items:center}
   .page-title{font-size:.95rem}
   .page-title::after{display:none}
-  .table-wrap{max-height:400px}
+  .table-wrap{max-height:70vh}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
@@ -1140,6 +1225,8 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
   <symbol id="i-site" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M9 8h6"/><path d="M6 21V5a2 2 0 012-2h8a2 2 0 012 2v16"/><path d="M10 12v4M14 12v4"/></symbol>
   <symbol id="i-purchase" viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-3"/><path d="M9 4a2 2 0 012-2h2a2 2 0 012 2v0a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/><path d="M9 12h6M9 16h6"/></symbol>
   <symbol id="i-worker" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
   <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8.2v7.6L12 21l-9-5.2V8.2L12 3l9 5.2z"/><path d="M3.4 8.4 12 13.3l8.6-4.9"/><path d="M12 13.3V21"/></symbol>
   <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.8h.01M12 15.8h.01M15.5 15.8h.01"/></symbol>
@@ -1244,7 +1331,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
       <button class="nav-btn" data-tab="users" data-perm="manageUsers"><svg class="ic"><use href="#i-users"/></svg><span>المستخدمون</span></button>
       <button class="nav-btn" data-tab="credits"><svg class="ic"><use href="#i-info"/></svg><span>الدعم الفني والمنظومة</span></button>
     </nav>
-    <div class="sidebar-foot">الإصدار 1.0<br><b>النسخة الملكية</b></div>
+    <div class="sidebar-foot"><span>الإصدار</span> <span data-app-version></span><br><b>النسخة الملكية</b></div>
   </aside>
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
@@ -1303,7 +1390,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
           <div class="search-box"><svg class="ic"><use href="#i-search"/></svg><input id="projectSearch" placeholder="بحث..."></div>
           <span class="count-pill" id="projectsCount"></span>
           <div style="flex:1"></div>
-          <button class="btn btn-primary" id="btnAddProject" data-perm="editProjects"><svg class="ic ic-sm"><use href="#i-plus"/></svg> مشروع جديد</button>
+          <button class="btn btn-gold" id="btnAddProject" data-perm="editProjects"><svg class="ic ic-sm"><use href="#i-plus"/></svg> مشروع جديد</button>
         </div>
         <div id="projectsList"></div>
       </section>
@@ -1312,19 +1399,19 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
         <div class="toolbar">
           <div class="search-box"><svg class="ic"><use href="#i-search"/></svg><input id="purchaseSearch" placeholder="بحث..."></div>
           <select id="purchaseFilter" style="width:auto">
-            <option value="all">الكل</option><option value="paid">مدفوعة</option>
+            <option value="all">الكل</option><option value="unpaid">غير مسددة</option><option value="paid">مدفوعة</option>
             <option value="partial">جزئي</option><option value="credit">آجلة</option>
           </select>
           <span class="count-pill" id="purchasesCount"></span>
           <div style="flex:1"></div>
           <button class="btn btn-ghost" id="btnExportPurchases"><svg class="ic ic-sm"><use href="#i-download"/></svg> Excel</button>
-          <button class="btn btn-primary" id="btnAddPurchase" data-perm="editPurchases"><svg class="ic ic-sm"><use href="#i-plus"/></svg> فاتورة</button>
+          <button class="btn btn-gold" id="btnAddPurchase" data-perm="editPurchases"><svg class="ic ic-sm"><use href="#i-plus"/></svg> فاتورة</button>
         </div>
         <div class="panel">
           <div class="table-wrap">
             <table>
               <thead><tr><th>الرقم</th><th>التاريخ</th><th>المورد</th><th>المشروع</th><th>الإجمالي</th><th>المدفوع</th><th>الحالة</th><th>إجراءات</th></tr></thead>
-              <tbody id="purchasesBody"></tbody>
+              <tbody id="purchasesBody" class="phone-cards"></tbody>
             </table>
           </div>
         </div>
@@ -1337,13 +1424,13 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
           <span class="count-pill" id="workersCount"></span>
           <div style="flex:1"></div>
           <button class="btn btn-ghost" id="btnExportWorkers"><svg class="ic ic-sm"><use href="#i-download"/></svg> Excel</button>
-          <button class="btn btn-primary" id="btnAddWorker" data-perm="editWorkers"><svg class="ic ic-sm"><use href="#i-plus"/></svg> عامل</button>
+          <button class="btn btn-gold" id="btnAddWorker" data-perm="editWorkers"><svg class="ic ic-sm"><use href="#i-plus"/></svg> عامل</button>
         </div>
         <div class="panel">
           <div class="table-wrap">
             <table>
               <thead><tr><th>الاسم</th><th>المهنة</th><th>المشروع</th><th>نوع الأجر</th><th>الأجر</th><th>الأيام/الشهور</th><th>المدفوع</th><th>إجراءات</th></tr></thead>
-              <tbody id="workersBody"></tbody>
+              <tbody id="workersBody" class="phone-cards"></tbody>
             </table>
           </div>
         </div>
@@ -1379,21 +1466,96 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
             <input type="date" id="trxDateTo" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border)">
           </div>
           <div style="flex:1"></div>
-          <span class="count-pill" id="trxFilteredProjectLabel" style="background:var(--accent-soft);color:var(--accent-hover);border:1px solid var(--accent-border)">كل المشاريع</span>
-          <span class="count-pill" id="trxFilteredPeriodLabel">كامل المدة</span>
           <span class="count-pill" id="trxFilteredCount">0 حركة</span>
         </div>
 
+        <div class="grid-3">
+          <!-- بطاقة 1: ملخص رصيد وحركة الخزينة للفترة -->
+          <div class="panel">
+            <div class="panel-head"><span class="ph-ic"><svg class="ic"><use href="#i-cash"/></svg></span><h3>رصيد وحركة الفترة</h3></div>
+            <div class="panel-body">
+              <div class="qs-row"><span>الواردات في الفترة</span><b class="qs-val txt-green" id="treasuryIn">—</b></div>
+              <div class="qs-row"><span>المصروفات في الفترة</span><b class="qs-val txt-red" id="treasuryOut">—</b></div>
+              <div class="qs-row"><span>مسحوبات المالك في الفترة</span><b class="qs-val txt-gold" id="treasuryOwner">—</b></div>
+              <div class="qs-row" style="border-top:1px dashed var(--border);padding-top:10px;margin-top:4px"><span class="strong">صافي حركة الفترة</span><b class="qs-val" id="treasuryPeriodNet">—</b></div>
+              <div class="qs-row" style="border-top:2px solid var(--accent-gold);padding-top:12px;margin-top:6px"><span class="strong txt-gold">🏦 الرصيد الكلي للخزينة</span><b class="qs-val" id="treasuryBalance">—</b></div>
+            </div>
+          </div>
+
+          <!-- بطاقة 2: تفصيل أين ذهبت الأموال ومصادر الدخل في هذه الفترة -->
+          <div class="panel">
+            <div class="panel-head"><span class="ph-ic"><svg class="ic"><use href="#i-info"/></svg></span><h3>أين ذهبت الأموال ومصادرها؟</h3></div>
+            <div class="panel-body" style="line-height:1.4">
+              <div style="font-size:0.75rem;font-weight:800;color:var(--danger);margin-bottom:6px">📤 تفصيل المصروفات والمسحوبات:</div>
+              <div class="trx-break-item"><span>🏗️ صرف على المشاريع:</span><b class="txt-red" id="trxSpentProjects">0 د.ل</b></div>
+              <div class="trx-break-item"><span>👷 أجور ومستحقات العمال:</span><b class="txt-red" id="trxSpentWorkers">0 د.ل</b></div>
+              <div class="trx-break-item"><span>🧱 شراء وتوريدات المواد:</span><b class="txt-red" id="trxSpentMaterials">0 د.ل</b></div>
+              <div class="trx-break-item"><span>🧾 فواتير ومصروفات عامة:</span><b class="txt-red" id="trxSpentPurchases">0 د.ل</b></div>
+              <div class="trx-break-item"><span>👑 مسحوبات المالك الشخصية:</span><b class="txt-gold" id="trxSpentOwner">0 د.ل</b></div>
+
+              <div style="font-size:0.75rem;font-weight:800;color:var(--success);margin-top:10px;margin-bottom:6px">📥 تفصيل مصادر الإيرادات:</div>
+              <div class="trx-break-item"><span>💼 دفعات ومستخلصات المشاريع:</span><b class="txt-green" id="trxInflowProjects">0 د.ل</b></div>
+              <div class="trx-break-item"><span>📥 إيداعات عامة ورأس مال:</span><b class="txt-green" id="trxInflowCapital">0 د.ل</b></div>
+            </div>
+          </div>
+
+          <!-- بطاقة 3: تسجيل حركة مالية جديدة -->
+          <div class="panel one-column" id="treasuryFormPanel">
+            <div class="panel-head"><span class="ph-ic"><svg class="ic"><use href="#i-plus"/></svg></span><h3>حركة مالية جديدة</h3></div>
+            <div class="panel-body">
+              <div class="seg" id="trxTypeSeg">
+                <label><input type="radio" name="trxType" value="in" checked><span>وارد</span></label>
+                <label><input type="radio" name="trxType" value="out"><span>مصروف</span></label>
+                <label id="ownerTrxLabel" style="display:none"><input type="radio" name="trxType" value="owner"><span>سحب شخصي</span></label>
+              </div>
+              <div class="form-grid">
+                <div class="field"><label>التصنيف</label><select id="trxCategory">
+                  <option>مستخلص عميل</option><option>دفعة مشروع</option><option>مشتريات مواد</option>
+                  <option>أجور عمال</option><option>مصاريف موقع</option>
+                  <option>وقود ونقل</option><option>صيانة وإصلاح</option><option>أخرى</option>
+                </select></div>
+                <div class="field"><label>المشروع المرتبط</label><select id="trxProject"><option value="">— عام / بدون مشروع —</option></select></div>
+                <div class="field"><label>المبلغ (د.ل)</label><input id="trxAmount" type="number" min="0" step="any" value="0"></div>
+                <div class="field span-2"><label>الوصف / البيان</label><input id="trxDesc" placeholder="تفاصيل الحركة المالية"></div>
+              </div>
+              <div style="margin-top:14px"><button class="btn btn-gold" id="btnAddTransaction" data-perm="editTreasury"><svg class="ic ic-sm"><use href="#i-check"/></svg> تسجيل الحركة</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:18px">
+          <div class="panel-head">
+            <span class="ph-ic"><svg class="ic"><use href="#i-cash"/></svg></span><h3>سجل الحركات المالية المفصل</h3>
+            <span class="panel-spacer"></span>
+            <div class="search-box" style="max-width:240px"><svg class="ic"><use href="#i-search"/></svg><input id="trxSearch" placeholder="بحث في الحركات..."></div>
+            <button class="btn btn-ghost" id="btnExportTreasury"><svg class="ic ic-sm"><use href="#i-download"/></svg> Excel</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 16px;background:var(--bg-secondary);border-bottom:1px solid var(--border)">
+            <span style="font-size:.82rem;font-weight:700;color:var(--text-muted)">تصنيف السجل:</span>
+            <button class="btn btn-sm btn-gold" data-trx-cat="all">الكل</button>
+            <button class="btn btn-sm btn-ghost" data-trx-cat="worker">👷 أجور عمال</button>
+            <button class="btn btn-sm btn-ghost" data-trx-cat="material">🧱 توريدات مواد</button>
+            <button class="btn btn-sm btn-ghost" data-trx-cat="purchase">🧾 مشتريات عامة</button>
+            <button class="btn btn-sm btn-ghost" data-trx-cat="treasury">💵 سندات نقدية</button>
+            <button class="btn btn-sm btn-ghost" data-trx-cat="in">📥 مقبوضات وواردات</button>
+          </div>
+          <div class="table-wrap" style="max-height:min(560px,70vh)">
+            <table>
+              <thead><tr><th>التاريخ</th><th>النوع</th><th>التصنيف</th><th>المشروع / الجهة</th><th>البيان / الوصف</th><th>بواسطة</th><th>المبلغ</th><th>إجراءات</th></tr></thead>
+              <tbody id="treasuryBody" class="phone-cards"></tbody>
+            </table>
+          </div>
+        </div>
         <!-- لوحة تفاصيل المشروع المختار: العمال والمواد ومصروفات الخزينة -->
-        <div id="trxProjectBreakdownPanel" class="panel" style="display:none;margin-bottom:18px;border:1px solid var(--accent-gold);background:linear-gradient(135deg,rgba(212,175,55,.06),var(--bg-card))">
+        <div id="trxProjectBreakdownPanel" class="panel" style="display:none;margin-top:18px">
           <div class="panel-head" style="gap:10px;flex-wrap:wrap">
             <span class="ph-ic"><svg class="ic"><use href="#i-chart"/></svg></span>
             <h3 id="trxProjPanelTitle">🏗️ مركز مشروع الخزينة: </h3>
             <span class="panel-spacer"></span>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <button class="btn btn-sm btn-gold" id="btnVaultAddWorkerToProj"><svg class="ic ic-sm"><use href="#i-plus"/></svg> ➕ إضافة عامل للمشروع</button>
-              <button class="btn btn-sm btn-primary" id="btnVaultAddMaterialToProj" style="background:#0284c7;border-color:#0284c7;color:#fff"><svg class="ic ic-sm"><use href="#i-plus"/></svg> ➕ توريد مادة للمشروع</button>
-              <button class="btn btn-sm btn-ghost" id="btnVaultAddTrxToProj"><svg class="ic ic-sm"><use href="#i-cash"/></svg> ➕ حركة نقدية</button>
+              <button class="btn btn-sm btn-gold" id="btnVaultAddWorkerToProj" data-perm="editWorkers"><svg class="ic ic-sm"><use href="#i-plus"/></svg> إضافة عامل للمشروع</button>
+              <button class="btn btn-sm btn-primary" id="btnVaultAddMaterialToProj" data-perm="editMaterials"><svg class="ic ic-sm"><use href="#i-plus"/></svg> توريد مادة للمشروع</button>
+              <button class="btn btn-sm btn-ghost" id="btnVaultAddTrxToProj" data-perm="editTreasury"><svg class="ic ic-sm"><use href="#i-cash"/></svg> حركة نقدية</button>
             </div>
           </div>
           <div class="panel-body">
@@ -1447,84 +1609,6 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
             </div>
           </div>
         </div>
-
-        <div class="grid-3">
-          <!-- بطاقة 1: ملخص رصيد وحركة الخزينة للفترة -->
-          <div class="panel">
-            <div class="panel-head"><span class="ph-ic"><svg class="ic"><use href="#i-cash"/></svg></span><h3>رصيد وحركة الفترة</h3></div>
-            <div class="panel-body">
-              <div class="qs-row"><span>الواردات في الفترة</span><b class="qs-val txt-green" id="treasuryIn">—</b></div>
-              <div class="qs-row"><span>المصروفات في الفترة</span><b class="qs-val txt-red" id="treasuryOut">—</b></div>
-              <div class="qs-row"><span>مسحوبات المالك في الفترة</span><b class="qs-val txt-gold" id="treasuryOwner">—</b></div>
-              <div class="qs-row" style="border-top:1px dashed var(--border);padding-top:10px;margin-top:4px"><span class="strong">صافي حركة الفترة</span><b class="qs-val" id="treasuryPeriodNet">—</b></div>
-              <div class="qs-row" style="border-top:2px solid var(--accent-gold);padding-top:12px;margin-top:6px"><span class="strong txt-gold">🏦 الرصيد الكلي للخزينة</span><b class="qs-val" id="treasuryBalance">—</b></div>
-            </div>
-          </div>
-
-          <!-- بطاقة 2: تفصيل أين ذهبت الأموال ومصادر الدخل في هذه الفترة -->
-          <div class="panel">
-            <div class="panel-head"><span class="ph-ic"><svg class="ic"><use href="#i-info"/></svg></span><h3>أين ذهبت الأموال ومصادرها؟</h3></div>
-            <div class="panel-body" style="line-height:1.4">
-              <div style="font-size:0.75rem;font-weight:800;color:var(--danger);margin-bottom:6px">📤 تفصيل المصروفات والمسحوبات:</div>
-              <div class="trx-break-item"><span>🏗️ صرف على المشاريع:</span><b class="txt-red" id="trxSpentProjects">0 د.ل</b></div>
-              <div class="trx-break-item"><span>👷 أجور ومستحقات العمال:</span><b class="txt-red" id="trxSpentWorkers">0 د.ل</b></div>
-              <div class="trx-break-item"><span>🧱 شراء وتوريدات المواد:</span><b class="txt-red" id="trxSpentMaterials">0 د.ل</b></div>
-              <div class="trx-break-item"><span>🧾 فواتير ومصروفات عامة:</span><b class="txt-red" id="trxSpentPurchases">0 د.ل</b></div>
-              <div class="trx-break-item"><span>👑 مسحوبات المالك الشخصية:</span><b class="txt-gold" id="trxSpentOwner">0 د.ل</b></div>
-
-              <div style="font-size:0.75rem;font-weight:800;color:var(--success);margin-top:10px;margin-bottom:6px">📥 تفصيل مصادر الإيرادات:</div>
-              <div class="trx-break-item"><span>💼 دفعات ومستخلصات المشاريع:</span><b class="txt-green" id="trxInflowProjects">0 د.ل</b></div>
-              <div class="trx-break-item"><span>📥 إيداعات عامة ورأس مال:</span><b class="txt-green" id="trxInflowCapital">0 د.ل</b></div>
-            </div>
-          </div>
-
-          <!-- بطاقة 3: تسجيل حركة مالية جديدة -->
-          <div class="panel" id="treasuryFormPanel">
-            <div class="panel-head"><span class="ph-ic"><svg class="ic"><use href="#i-plus"/></svg></span><h3>حركة مالية جديدة</h3></div>
-            <div class="panel-body">
-              <div class="seg" id="trxTypeSeg">
-                <label><input type="radio" name="trxType" value="in" checked><span>⬇ وارد</span></label>
-                <label><input type="radio" name="trxType" value="out"><span>⬁ مصروف</span></label>
-                <label id="ownerTrxLabel" style="display:none"><input type="radio" name="trxType" value="owner"><span>👑 سحب شخصي</span></label>
-              </div>
-              <div class="form-grid">
-                <div class="field"><label>التصنيف</label><select id="trxCategory">
-                  <option>مستخلص عميل</option><option>دفعة مشروع</option><option>مشتريات مواد</option>
-                  <option>أجور عمال</option><option>مصاريف موقع</option>
-                  <option>وقود ونقل</option><option>صيانة وإصلاح</option><option>أخرى</option>
-                </select></div>
-                <div class="field"><label>المشروع المرتبط</label><select id="trxProject"><option value="">— عام / بدون مشروع —</option></select></div>
-                <div class="field"><label>المبلغ (د.ل)</label><input id="trxAmount" type="number" min="0" step="any" value="0"></div>
-                <div class="field span-2"><label>الوصف / البيان</label><input id="trxDesc" placeholder="تفاصيل الحركة المالية"></div>
-              </div>
-              <div style="margin-top:14px"><button class="btn btn-gold" id="btnAddTransaction" data-perm="editTreasury"><svg class="ic ic-sm"><use href="#i-check"/></svg> تسجيل الحركة</button></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel" style="margin-top:18px">
-          <div class="panel-head">
-            <span class="ph-ic"><svg class="ic"><use href="#i-cash"/></svg></span><h3>سجل الحركات المالية المفصل</h3>
-            <span class="panel-spacer"></span>
-            <div class="search-box" style="max-width:240px"><svg class="ic"><use href="#i-search"/></svg><input id="trxSearch" placeholder="بحث في الحركات..."></div>
-            <button class="btn btn-ghost" id="btnExportTreasury"><svg class="ic ic-sm"><use href="#i-download"/></svg> Excel</button>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 16px;background:var(--bg-secondary);border-bottom:1px solid var(--border)">
-            <span style="font-size:.82rem;font-weight:700;color:var(--text-muted)">تصنيف السجل:</span>
-            <button class="btn btn-sm btn-gold" data-trx-cat="all">الكل</button>
-            <button class="btn btn-sm btn-ghost" data-trx-cat="worker">👷 أجور عمال</button>
-            <button class="btn btn-sm btn-ghost" data-trx-cat="material">🧱 توريدات مواد</button>
-            <button class="btn btn-sm btn-ghost" data-trx-cat="purchase">🧾 مشتريات عامة</button>
-            <button class="btn btn-sm btn-ghost" data-trx-cat="treasury">💵 سندات نقدية</button>
-            <button class="btn btn-sm btn-ghost" data-trx-cat="in">📥 مقبوضات وواردات</button>
-          </div>
-          <div class="table-wrap" style="max-height:450px">
-            <table>
-              <thead><tr><th>التاريخ</th><th>النوع</th><th>التصنيف</th><th>المشروع / الجهة</th><th>البيان / الوصف</th><th>بواسطة</th><th>المبلغ</th><th>إجراءات</th></tr></thead>
-              <tbody id="treasuryBody"></tbody>
-            </table>
-          </div>
-        </div>
       </section>
 
       <section class="view" id="view-materials">
@@ -1534,13 +1618,13 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
           <span class="count-pill" id="materialsCount"></span>
           <div style="flex:1"></div>
           <button class="btn btn-ghost" id="btnExportMaterials"><svg class="ic ic-sm"><use href="#i-download"/></svg> Excel</button>
-          <button class="btn btn-primary" id="btnAddMaterial" data-perm="editMaterials"><svg class="ic ic-sm"><use href="#i-plus"/></svg> توريد جديد</button>
+          <button class="btn btn-gold" id="btnAddMaterial" data-perm="editMaterials"><svg class="ic ic-sm"><use href="#i-plus"/></svg> توريد جديد</button>
         </div>
         <div class="panel">
           <div class="table-wrap">
             <table>
               <thead><tr><th>التاريخ</th><th>المادة</th><th>المورد</th><th>المشروع</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th>ملاحظات</th><th>إجراءات</th></tr></thead>
-              <tbody id="materialsBody"></tbody>
+              <tbody id="materialsBody" class="phone-cards"></tbody>
             </table>
           </div>
         </div>
@@ -1550,10 +1634,10 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
         <div class="panel">
           <div class="panel-body takeoff-composer">
             <label class="takeoff-drop" id="takeoffDropZone">
-              <input type="file" id="aiAttachFiles" accept=".pdf,.xlsx,.xls,.docx,.txt,.csv,.dxf,.png,.jpg,.jpeg" multiple aria-label="اختيار الملفات">
+              <input type="file" id="aiAttachFiles" accept=".pdf,.xlsx,.xls,.docx,.txt,.csv,.dxf,.dwg,.png,.jpg,.jpeg" multiple aria-label="اختيار الملفات">
               <span class="takeoff-drop-icon" aria-hidden="true"><svg class="ic"><use href="#i-plus"/></svg></span>
               <b>اسحب ملفات Excel أو PDF هنا، أو اضغط للاختيار</b>
-              <span class="sub-text">يدعم أيضًا الصور و DXF — حتى 5 ملفات، 20 ميجابايت لكل ملف</span>
+              <span class="sub-text">يدعم أيضًا AutoCAD (DWG و DXF) والصور — حتى 5 ملفات، 100 ميجابايت لكل ملف</span>
             </label>
             <div id="aiAttachedFilesList" class="ai-attached-files" aria-live="polite" hidden></div>
             <div class="takeoff-ai-box">
@@ -1564,6 +1648,24 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
             <div id="takeoffUploadStatus" class="sub-text" role="status" aria-live="polite" hidden></div>
           </div>
         </div>
+        <details class="panel takeoff-setup" id="takeoffSetup" data-perm="editSettings">
+          <summary class="panel-head"><span class="ph-ic"><svg class="ic"><use href="#i-gear"/></svg></span><h3>إعدادات الحصر: الأسعار والقواعد</h3><span class="panel-spacer"></span><span class="count-pill" id="takeoffSetupState"></span></summary>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field"><label for="takeoffWallHeight">ارتفاع الحوائط (متر)</label><input id="takeoffWallHeight" type="number" min="0" max="19" step="0.05" placeholder="مثال: 3.20"><span class="sub-text">يُستخدم مع ملفات AutoCAD لحساب المباني واللياسة والدهان</span></div>
+              <div class="field"><label for="takeoffDoorHeight">ارتفاع الأبواب (متر)</label><input id="takeoffDoorHeight" type="number" min="0" max="19" step="0.05" placeholder="مثال: 2.20"></div>
+              <div class="field"><label for="takeoffWindowHeight">ارتفاع الشبابيك (متر)</label><input id="takeoffWindowHeight" type="number" min="0" max="19" step="0.05" placeholder="مثال: 1.20"><span class="sub-text">لحساب المباني فوق الفتحات وخصم الشبابيك من اللياسة</span></div>
+              <div class="field"><label for="takeoffRules">قواعد ثابتة للذكاء الاصطناعي</label><textarea id="takeoffRules" rows="3" maxlength="700" placeholder="مثال: سمك خرسانة النظافة 10 سم. أضف هالك 5% للبلاط."></textarea><span class="sub-text">تُضاف إلى كل حصر، كأنك كتبتها في كل مرة</span></div>
+            </div>
+            <h4 style="margin:18px 0 4px">قائمة الأسعار</h4>
+            <p class="sub-text" style="margin-bottom:10px">يوضع السعر على كل بند يحتوي اسمه على كل كلمات الاسم هنا وبنفس الوحدة.</p>
+            <div class="price-rows" id="takeoffPrices"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+              <button class="btn btn-ghost" type="button" id="btnAddTakeoffPrice"><svg class="ic ic-sm"><use href="#i-plus"/></svg> سعر جديد</button>
+              <button class="btn btn-gold" type="button" id="btnSaveTakeoffSetup"><svg class="ic ic-sm"><use href="#i-check"/></svg> حفظ الإعدادات</button>
+            </div>
+          </div>
+        </details>
         <div class="panel" id="aiResultPanel" aria-live="polite" hidden>
           <div class="panel-head"><h3>نتيجة الذكاء الاصطناعي</h3></div>
           <div class="panel-body">
@@ -1572,13 +1674,14 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
               <span id="aiOutputFileName">ملف ناتج من الذكاء الاصطناعي</span>
               <a id="aiOutputFileLink" class="btn btn-gold btn-sm" target="_blank" rel="noopener"><svg class="ic ic-sm"><use href="#i-download"/></svg> تنزيل الملف</a>
             </div>
+            <div id="takeoffView" hidden></div>
           </div>
         </div>
         <div class="panel" id="takeoffsPanel" hidden>
           <div class="panel-head"><h3>ملفات الحصر السابقة</h3><span class="panel-spacer"></span><span class="count-pill" id="takeoffsCount"></span></div>
           <div class="panel-body"><div class="table-wrap"><table>
             <thead><tr><th>الملف</th><th>عدد البنود</th><th>الإجمالي</th><th>تاريخ المعالجة</th><th>إجراء</th></tr></thead>
-            <tbody id="takeoffsBody"></tbody>
+            <tbody id="takeoffsBody" class="phone-cards"></tbody>
           </table></div></div>
         </div>
       </section>
@@ -1586,18 +1689,14 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
       <section class="view" id="view-reports">
         <!-- 📊 قسم التقرير المالي الشامل للمشروع (نوع الصرف + الجزء الإنشائي) -->
         <div class="panel" style="margin-bottom:20px">
-          <div class="panel-head" style="flex-wrap:wrap;gap:12px">
-            <h3>📊 التقرير المالي للمشروع (تفصيل التكاليف حسب البنود والأجزاء الإنشائية)</h3>
-            <span class="panel-spacer"></span>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <label class="sub-text" style="font-weight:700;color:var(--text-white)">المشروع:</label>
-              <select id="rptFinancialProjectSelect" style="min-width:180px;max-width:280px;padding:6px 10px"></select>
-              <button class="btn btn-gold btn-sm" id="btnOpenAddComponentCost"><svg class="ic ic-sm"><use href="#i-plus"/></svg> ➕ إضافة تكلفة لبند (جدران/سقف/أرضية)</button>
-              <button class="btn btn-ghost btn-sm" id="btnExportFinancialExcel"><svg class="ic ic-sm"><use href="#i-download"/></svg> Excel</button>
-              <button class="btn btn-gold btn-sm" id="btnPrintFinancialReport"><svg class="ic ic-sm"><use href="#i-print"/></svg> 🖨️ طباعة التقرير</button>
-              <button class="btn btn-ghost btn-sm" id="btnExportFinancialPDF"><svg class="ic ic-sm"><use href="#i-download"/></svg> 📄 PDF</button>
-              <button class="btn btn-ghost btn-sm" id="btnPreviewFinancialReport"><svg class="ic ic-sm"><use href="#i-chart"/></svg> 👁️ معاينة التقرير</button>
-            </div>
+          <div class="panel-head"><span class="ph-ic"><svg class="ic"><use href="#i-chart"/></svg></span><h3>التقرير المالي</h3></div>
+          <div class="report-bar">
+            <select id="rptFinancialProjectSelect" aria-label="المشروع"></select>
+            <button class="btn btn-gold" id="btnOpenAddComponentCost" data-perm="editTreasury"><svg class="ic ic-sm"><use href="#i-plus"/></svg> إضافة تكلفة</button>
+            <button class="btn btn-ghost" id="btnPreviewFinancialReport"><svg class="ic ic-sm"><use href="#i-chart"/></svg> معاينة</button>
+            <button class="btn btn-ghost" id="btnPrintFinancialReport"><svg class="ic ic-sm"><use href="#i-print"/></svg> طباعة</button>
+            <button class="btn btn-ghost" id="btnExportFinancialPDF"><svg class="ic ic-sm"><use href="#i-download"/></svg> PDF</button>
+            <button class="btn btn-ghost" id="btnExportFinancialExcel"><svg class="ic ic-sm"><use href="#i-download"/></svg> Excel</button>
           </div>
           <div class="panel-body" id="rptFinancialContent" style="padding-top:14px">
             <!-- سيتم توليده ديناميكيًا عبر دالة renderFinancialReport -->
@@ -1605,7 +1704,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
         </div>
 
         <div class="grid-2">
-          <div class="panel">
+          <div class="panel" data-perm="editTreasury">
             <div class="panel-head"><h3>سندات الصرف والقبض</h3></div>
             <div class="panel-body">
               <div class="form-grid">
@@ -1758,7 +1857,6 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
                 <div class="field"><label>العملة الرسمية</label><input id="setCurrency" readonly value="د" style="background:var(--bg-card);font-weight:800;color:var(--accent-gold-hover);cursor:not-allowed"></div>
                 <div class="field"><label>الموقع</label><input id="setLocation" readonly value="بنغازي" style="background:var(--bg-card);font-weight:800;color:var(--accent-gold-hover);cursor:not-allowed"></div>
               </div>
-              <div style="margin-top:16px"><button class="btn btn-gold" id="btnSaveSettings" data-perm="editSettings"><svg class="ic ic-sm"><use href="#i-check"/></svg> حفظ</button></div>
             </div>
           </div>
           <div>
@@ -1768,7 +1866,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
                 <p class="sub-text" style="margin-bottom:13px">تنزيل كل البيانات</p>
                 <div style="display:flex;gap:10px;flex-wrap:wrap">
                   <button class="btn btn-primary" id="btnBackup"><svg class="ic ic-sm"><use href="#i-download"/></svg> تنزيل</button>
-                  <label class="btn btn-ghost file-label"><svg class="ic ic-sm"><use href="#i-in"/></svg> استيراد<input type="file" id="importFile" accept=".json"></label>
+                  <label class="btn btn-ghost file-label" id="importLabel"><svg class="ic ic-sm"><use href="#i-in"/></svg> استعادة<input type="file" id="importFile" accept=".json,.gz"></label>
                 </div>
               </div>
             </div>
@@ -1815,7 +1913,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
                 يغطي كل احتياجات الشركة من مشاريع وفواتير وعمال وتوريدات وخزينة وتقارير.
               </p>
               <p class="sub-text" style="line-height:1.9">
-                الإصدار <b class="txt-gold">1.0</b> · النسخة الملكية<br>
+                الإصدار <b class="txt-gold" data-app-version></b> · النسخة الملكية<br>
                 تصميم وتطوير: <b class="txt-gold">Salem Ahmed</b>
               </p>
             </div>
@@ -1899,8 +1997,8 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
           <div class="field span-2">
             <label>نوع الحركة المالية مع الخزينة *</label>
             <div class="seg" id="ccTrxTypeSeg">
-              <label><input type="radio" name="ccTrxType" value="out" checked><span>⬁ صرف / سحب نقدية من الخزينة</span></label>
-              <label><input type="radio" name="ccTrxType" value="in"><span>⬇ قبض / إيداع نقدية في الخزينة</span></label>
+              <label><input type="radio" name="ccTrxType" value="out" checked><span>صرف / سحب نقدية من الخزينة</span></label>
+              <label><input type="radio" name="ccTrxType" value="in"><span>قبض / إيداع نقدية في الخزينة</span></label>
             </div>
           </div>
           <div class="field span-2">
@@ -1922,7 +2020,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
               <option value="فواتير مشتريات">🧾 فواتير مشتريات</option>
               <option value="نقل ووقود">🚚 نقل ووقود وآليات</option>
               <option value="صيانة ومعدات">🛠️ صيانة ومعدات</option>
-              <option value="مصاريف موقع عامة">⬁ مصاريف موقع عامة</option>
+              <option value="مصاريف موقع عامة">مصاريف موقع عامة</option>
               <option value="مصاريف عامة وإدارية">🏢 مصاريف عامة وإدارية</option>
               <option value="إيداعات ومقبوضات عامة">📥 إيداعات ومقبوضات عامة</option>
             </select>
@@ -2108,7 +2206,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
       </div>
     </div>
     <div class="wp-foot">
-      <button class="btn btn-primary" id="btnWorkerPaySubmit" style="background:#22c55e;border-color:#22c55e;">
+      <button class="btn btn-primary" id="btnWorkerPaySubmit" style="background:#15803D;border-color:#15803D;color:#fff">
         <svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
         صرف
       </button>
@@ -2263,10 +2361,10 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
       <div id="financialReportModalPaper"></div>
     </div>
     <div class="modal-foot" style="gap:8px;flex-wrap:wrap">
-      <button class="btn btn-primary" id="btnSilentPrintFinancialReport" style="background:#10B981;border-color:#10B981;color:#fff"><svg class="ic ic-sm"><use href="#i-print"/></svg> ⚡ طباعة فورية (صامتة)</button>
-      <button class="btn btn-primary" id="btnPrintModalFinancialReport"><svg class="ic ic-sm"><use href="#i-print"/></svg> 🖨️ طباعة عبر النظام</button>
-      <button class="btn btn-primary" id="btnOpenModalPDF" style="background:#4F46E5;border-color:#4F46E5;color:#fff"><svg class="ic ic-sm"><use href="#i-chart"/></svg> 🔍 فتح كـ PDF ومعاينة</button>
-      <button class="btn btn-primary" id="btnExportModalPDF" style="background:#0284c7;border-color:#0284c7;color:#fff"><svg class="ic ic-sm"><use href="#i-download"/></svg> 💾 حفظ كملف PDF</button>
+      <button class="btn btn-gold" id="btnSilentPrintFinancialReport"><svg class="ic ic-sm"><use href="#i-print"/></svg> ⚡ طباعة فورية (صامتة)</button>
+      <button class="btn btn-primary" id="btnPrintModalFinancialReport"><svg class="ic ic-sm"><use href="#i-print"/></svg> طباعة عبر النظام</button>
+      <button class="btn btn-primary" id="btnOpenModalPDF"><svg class="ic ic-sm"><use href="#i-chart"/></svg> فتح كـ PDF ومعاينة</button>
+      <button class="btn btn-primary" id="btnExportModalPDF"><svg class="ic ic-sm"><use href="#i-download"/></svg> حفظ كملف PDF</button>
       <button class="btn btn-ghost" id="btnExportModalExcel"><svg class="ic ic-sm"><use href="#i-download"/></svg> Excel</button>
       <button class="btn btn-ghost" data-close style="margin-inline-start:auto">إغلاق</button>
     </div>
@@ -2347,7 +2445,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
 
 const CONFIG = {
   APP_NAME: 'منظومة شركة السد الملكي ERP',
-  VERSION: '6.0.10',
+  VERSION: '6.0.11',
   SUPPORT_WA: '218926822581',
   SUPPORT_EMAIL: 'shoshanshoshan12@gmail.com',
   KEYS: {
@@ -2398,7 +2496,7 @@ const ROLE_PERMISSIONS = {
     perms: new Set([
       'viewDashboard','viewProjects','viewPurchases','viewWorkers','viewTreasury',
       'viewMaterials','viewTakeoffs','viewReports','viewCalculator','viewSettings','viewUsers','viewCredits',
-      'editProjects','editPurchases','editWorkers','editTreasury','editMaterials','editTakeoffs','editSettings',
+      'editPurchases','editWorkers','editTreasury','editMaterials','editTakeoffs','editSettings',
       'manageUsers'
     ])
   },
@@ -2493,8 +2591,21 @@ const OfflineStore = {
   },
   async set(path, value) {
     await this.load();
+    delete this.texts[path];
     this.cache[path] = this.clone(value);
     await this.save();
+  },
+  // Server answers: skipped when nothing changed, and several answers are written together.
+  texts: {},
+  saveTimer: null,
+  async remember(path, value) {
+    await this.load();
+    const text = JSON.stringify(value);
+    if (this.texts[path] === text) return;
+    this.texts[path] = text;
+    this.cache[path] = JSON.parse(text);
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => this.save(), 1500);
   },
   async setUser(user) {
     await this.load();
@@ -2520,6 +2631,7 @@ const OfflineStore = {
 
 let isSessionTransitioning = false;
 let refreshPromise = null;
+let flushPromise = null;
 
 function parseJwt(token) {
   if (!token || typeof token !== 'string') return null;
@@ -2679,6 +2791,12 @@ const Api = {
   },
 
   async flushOfflineQueue() {
+    // Two refreshes at once must not send the same changes twice.
+    flushPromise ||= this.sendOfflineQueue().finally(() => { flushPromise = null; });
+    return flushPromise;
+  },
+
+  async sendOfflineQueue() {
     await OfflineStore.load();
     if (!this.accessToken || !OfflineStore.queue.length) return { flushed: 0, remaining: OfflineStore.queue.length };
     let flushed = 0;
@@ -2688,8 +2806,12 @@ const Api = {
         await this.request(item.path, { method: item.method, body: item.body, _offlineReplay: true, timeoutMs: 10000, maxAttempts: 1 });
         await OfflineStore.removeQueue(item.id);
         flushed++;
-      } catch (_) {
-        break;
+      } catch (error) {
+        // No connection: try again later. A change the server refuses would block all the ones after it.
+        if (!(error.status >= 400 && error.status < 500) || [401, 408, 429].includes(error.status)) break;
+        await OfflineStore.removeQueue(item.id);
+        let name = ''; try { const body = JSON.parse(item.body || '{}'); name = body.name || body.supplier || body.category || ''; } catch (_) {}
+        toast(`لم يُقبل تغيير حُفظ دون اتصال${name ? ` (${name})` : ''}: ${error.message}`, 'warning');
       }
     }
     return { flushed, remaining: OfflineStore.queue.length };
@@ -2754,13 +2876,27 @@ const Api = {
         const record = { ...list[index], ...data, id, updatedAt: nowISO() };
         list[index] = record;
         await OfflineStore.set(cachePath, list);
-        await OfflineStore.addQueue({ path, method, body: JSON.stringify(record) });
+        // Only the edited fields are sent later, so changes made by others meanwhile are kept.
+        await OfflineStore.addQueue({ path, method, body: JSON.stringify(data) });
         return { ...record, syncStatus: 'pending' };
       }
       list.splice(index, 1);
       await OfflineStore.set(cachePath, list);
       await OfflineStore.addQueue({ path, method, body: '' });
       return null;
+    }
+    const payMatch = path.match(/^\/workers\/([^/]+)\/pay$/);
+    if (payMatch && method === 'POST') {
+      const workers = await OfflineStore.get('/workers') || [], treasury = await OfflineStore.get('/treasury') || [];
+      const worker = workers.find(item => item.id === payMatch[1]);
+      if (!worker) return undefined;
+      worker.totalPaid = toNumber(worker.totalPaid) + data.amount;
+      const payment = { id: data.paymentId, type: 'out', category: 'رواتب عمال', amount: data.amount, projectId: worker.projectId || '', date: data.date, description: `صرف راتب: ${worker.name}${data.notes ? ' — ' + data.notes : ''}`, by: currentUser()?.name, sourceId: worker.id, workerId: worker.id, sourceType: 'worker', createdAt: data.date, updatedAt: data.date };
+      treasury.push(payment);
+      await OfflineStore.set('/workers', workers);
+      await OfflineStore.set('/treasury', treasury);
+      await OfflineStore.addQueue({ path, method, body: JSON.stringify(data) });
+      return { worker, payment, syncStatus: 'pending' };
     }
     if (path === '/settings' && method === 'PUT') {
       const settings = { ...(await OfflineStore.get(path) || {}), ...data, id: 'global', updatedAt: nowISO() };
@@ -2774,6 +2910,11 @@ const Api = {
   async request(path, options = {}) {
     const isAuthRoute = path.startsWith('/auth/');
     const method = String(options.method || 'GET').toUpperCase();
+    // The id is chosen here, so a request repeated on a slow network never creates the record twice.
+    if (method === 'POST' && /^\/(projects|purchases|workers|treasury|materials)$/.test(path) && typeof options.body === 'string') {
+      const data = JSON.parse(options.body);
+      if (!data.id) options = { ...options, body: JSON.stringify({ ...data, id: crypto.randomUUID() }) };
+    }
 
     // Proactive token refresh if access token is near expiry
     if (!isAuthRoute && this.accessToken && isTokenExpired(this.accessToken, 30)) {
@@ -2874,11 +3015,11 @@ const Api = {
           return this.request(path, options);
         } catch (_) {
           handleSessionExpired('⚠️ انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً للمتابعة.');
-          throw new Error('انتهت الجلسة');
+          throw Object.assign(new Error('انتهت الجلسة'), { status: 401 });
         }
       } else {
         handleSessionExpired('⚠️ يرجى تسجيل الدخول للوصول إلى المنظومة.');
-        throw new Error('انتهت الجلسة');
+        throw Object.assign(new Error('انتهت الجلسة'), { status: 401 });
       }
     }
 
@@ -2888,7 +3029,7 @@ const Api = {
       if (body.message && (body.message.includes('تجريبية') || body.message.includes('تعليق'))) {
         handleSessionExpired(body.message);
       }
-      throw new Error(body.message || 'ليس لديك الصلاحية المطلوبة');
+      throw Object.assign(new Error(body.message || 'ليس لديك الصلاحية المطلوبة'), { status: 403 });
     }
 
     if (res.status === 204) {
@@ -2908,11 +3049,11 @@ const Api = {
 
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(body.message || 'حدث خطأ في الخادم');
+      throw Object.assign(new Error(body.message || 'حدث خطأ في الخادم'), { status: res.status });
     }
 
     this.offlineMode = false;
-    if (method === 'GET' && !options.skipOfflineCache) await OfflineStore.set(path, body);
+    if (method === 'GET' && !options.skipOfflineCache) await OfflineStore.remember(path, body);
     setConnection(body.syncStatus === 'pending' ? 'pending' : true);
     return body;
   },
@@ -2998,7 +3139,6 @@ const saveMaterials = () => Storage.write(CONFIG.KEYS.materials, state.materials
 const saveSettings  = () => Storage.write(CONFIG.KEYS.settings,  state.settings);
 const saveUsers     = () => Storage.write(CONFIG.KEYS.users,     state.users);
 const saveSession   = () => Storage.write(CONFIG.KEYS.session,   state.session);
-const saveAll = () => { saveProjects(); savePurchases(); saveWorkers(); saveTreasury(); saveMaterials(); saveSettings(); saveUsers(); };
 
 /* ===== Helpers ===== */
 const $  = (s, r = document) => r.querySelector(s);
@@ -3007,14 +3147,19 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const nowISO = () => new Date().toISOString();
 const toNumber = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
 const esc = v => String(v ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-const money  = n => toNumber(n).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ' + (CURRENT_LANG === 'en' ? 'LYD' : state.settings.currency);
-const fmtNum = n => toNumber(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+const dateFormats = {};
+const dateFormat = (kind, options) => dateFormats[kind + CURRENT_LANG] ||= new Intl.DateTimeFormat(CURRENT_LANG === 'en' ? 'en-US' : 'ar-EG-u-nu-latn', options);
+const money  = n => NUMBER.format(toNumber(n)) + ' ' + (CURRENT_LANG === 'en' ? 'LYD' : state.settings.currency);
+const fmtNum = n => NUMBER.format(toNumber(n));
 const fmtDateTime = iso => {
-  try { return new Date(iso).toLocaleString(CURRENT_LANG === 'en' ? 'en-US' : 'ar-EG-u-nu-latn', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }); }
+  try { return dateFormat('time', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }).format(new Date(iso)); }
   catch { return '—'; }
 };
+const fmtDate = iso => { const date = new Date(iso || ''); return Number.isNaN(date.getTime()) ? '—' : dateFormat('date', { year:'numeric', month:'2-digit', day:'2-digit' }).format(date); };
 const todayStr = () => new Date().toLocaleDateString(CURRENT_LANG === 'en' ? 'en-US' : 'ar-EG-u-nu-latn', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
-const dateStamp = () => new Date().toISOString().slice(0, 10);
+// Local date: toISOString() is UTC, which is still yesterday just after midnight in Libya.
+const dateStamp = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 const findProject = id => state.projects.find(p => String(p.id || '').trim() === String(id || '').trim());
 const findMaterial = id => state.materials.find(m => String(m.id || '').trim() === String(id || '').trim());
@@ -3069,6 +3214,10 @@ function applyPermissions() {
     adminTab.style.display = showAdmin ? '' : 'none';
   }
 
+  /* الاستعادة تستبدل كل البيانات، والخادم يقبلها من حساب سالم فقط */
+  const importLabel = $('#importLabel');
+  if (importLabel) importLabel.style.display = canAccessOwnerPanel() ? '' : 'none';
+
   /* منطقة المالك الحصرية */
   const oz = $('#ownerZone');
   if (oz) oz.style.display = hasPermission('ownerWithdraw') ? '' : 'none';
@@ -3082,20 +3231,24 @@ function applyPermissions() {
   if (trxPanel) trxPanel.style.display = hasPermission('editTreasury') ? '' : 'none';
 }
 
+const countedOnce = new Set();
 function animateCount(el, target, fmt) {
   if (!el) return;
-  const duration = 750, start = performance.now();
+  // Counts up once. The dashboard redraws every few seconds, and wrong numbers must not flash each time.
+  if (countedOnce.has(el.id) || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = fmt(target); return; }
+  countedOnce.add(el.id);
+  const duration = 600, start = performance.now();
   (function tick(t) {
     const p = Math.min(1, (t - start) / duration);
     const eased = 1 - Math.pow(1 - p, 3);
-    el.textContent = fmt(target * eased);
+    el.textContent = fmt(Math.round(target * eased));
     if (p < 1) requestAnimationFrame(tick);
     else el.textContent = fmt(target);
   })(start);
 }
 
 /* ===== Toast ===== */
-const TOAST_ICONS = { success: 'i-check', error: 'i-warn', info: 'i-dash' };
+const TOAST_ICONS = { success: 'i-check', error: 'i-warn', warning: 'i-warn', info: 'i-info' };
 function toast(message, type = 'success') {
   const el = document.createElement('div');
   el.className = `toast t-${type}`;
@@ -3390,6 +3543,9 @@ function closeModal(id) {
 
 function closeAllModals() {
   $$('.modal.open').forEach(m => m.classList.remove('open'));
+  // The salary and overpayment windows are built separately from the other forms.
+  if (document.getElementById('overpayModal')?.classList.contains('open')) _closeOverpayModal(false);
+  document.getElementById('workerPayModal')?.classList.remove('open');
   document.body.style.overflow = '';
 }
 
@@ -3626,7 +3782,9 @@ async function handleLogin(e) {
     else sessionStorage.removeItem('royal_dam_remembered_login');
   } catch (_) {}
 
-  toast(`مرحبًا ${esc(user.name)} 👋`);
+  document.activeElement?.blur();
+  await refreshCloudData(true);
+  toast(`مرحبًا ${user.name} 👋`);
   showApp();
   requestUpdateCheck();
 }
@@ -3799,10 +3957,11 @@ async function restoreAdminBackup(file) {
   try {
     // The automatic backups in the data folder are gzipped.
     const stream = file.name.endsWith('.gz') ? file.stream().pipeThrough(new DecompressionStream('gzip')) : file.stream();
-    const backup = JSON.parse(await new Response(stream).text());
+    const records = backupRecords(JSON.parse(await new Response(stream).text()));
+    if (!records) throw Error('ملف النسخة الاحتياطية غير صالح');
     if (!await askDoubleConfirm(`استعادة البيانات من "${file.name}"؟ ستُستبدل البيانات الحالية.`, { title: '⚠️ تأكيد الاستعادة', confirmLabel: 'استعادة البيانات', hint: 'اضغط على الزر مرتين لتنفيذ الاستعادة.' })) return;
-    await Api.post('/admin/restore', backup, { maxAttempts: 1, timeoutMs: 120000 });
-    await refreshCloudData();
+    await Api.post('/admin/restore', { records }, { maxAttempts: 1, timeoutMs: 120000 });
+    await refreshCloudData(true);
     await refreshAdminPanel();
     toast('تمت استعادة النسخة الاحتياطية');
   } catch (error) { toast(error.message || 'ملف النسخة غير صالح', 'error'); }
@@ -3960,22 +4119,72 @@ function closeSidebar() {
   $('#sidebarBackdrop').classList.remove('show');
 }
 
+const isWage = t => t.source === 'worker' || !!t.workerId || !!t.rawItem?.workerId || /أجور|رواتب|راتب/.test(t.category || '');
 function computeWorkerDue(w) { return (toNumber(w.pay) || 0) * (toNumber(w.units) || 0); }
 // Part of a record's paid amount that has no treasury entry of its own, so it is never counted twice.
+let loggedPayments = null;
+function loggedFor(id) {
+  if (loggedPayments?.source !== state.treasury || loggedPayments.count !== state.treasury.length) {
+    const totals = new Map();
+    for (const t of state.treasury || []) if (t.type === 'out') for (const key of new Set([t.sourceId, t.workerId, t.purchaseId])) if (key) totals.set(key, (totals.get(key) || 0) + toNumber(t.amount));
+    loggedPayments = { source: state.treasury, count: state.treasury.length, totals };
+    // Kept only while the current screen is being drawn, so an edited amount is never missed.
+    setTimeout(() => { loggedPayments = null; });
+  }
+  return loggedPayments.totals.get(id) || 0;
+}
 function paidOutsideTreasury(paid, id) {
-  const logged = (state.treasury || []).filter(t => t.type === 'out' && (t.sourceId === id || t.workerId === id || t.purchaseId === id)).reduce((s, t) => s + toNumber(t.amount), 0);
+  const logged = loggedFor(id);
   return Math.max(0, toNumber(paid) - logged);
 }
 function computeMaterialTotal(m) { if (m.catalogOnly) return 0; return toNumber(m.total) || (toNumber(m.qty || 1) * toNumber(m.price || 0)); }
 
 /* ===== Dashboard ===== */
+function dashboardAlertsHTML(balance) {
+  const alerts = [];
+  const add = (level, text, detail, tab, filter = '') => alerts.push(`<li><button type="button" class="alert-row is-${level}" data-go="${tab}" data-go-filter="${filter}"><svg class="ic ic-sm" aria-hidden="true"><use href="#${level === 'info' ? 'i-info' : 'i-warn'}"/></svg><span><b>${text}</b><span class="sub-text">${detail}</span></span></button></li>`);
+  if (currentUser()?.weakPassword) add('bad', 'كلمة مرورك سهلة التخمين', 'أي شخص على نفس الشبكة يستطيع الدخول بحسابك. غيّرها الآن.', 'settings');
+  if (balance < 0 && canView('treasury')) add('bad', `رصيد الخزينة بالسالب: ${money(balance)}`, 'المصروفات أكبر من الواردات المسجلة', 'treasury');
+  if (canView('projects')) for (const project of state.projects) {
+    const budget = toNumber(project.budget); if (!budget) continue;
+    const used = projectCost(project.id) / budget * 100;
+    if (used > 80) add(used > 100 ? 'bad' : 'warn', `${esc(project.name)}: ${fmtNum(Math.round(used))}% من الميزانية`, used > 100 ? `تجاوز الميزانية بمبلغ ${money(projectCost(project.id) - budget)}` : `المتبقي ${money(budget - projectCost(project.id))}`, 'projects');
+  }
+  const owed = state.purchases.map(p => toNumber(p.total) - toNumber(p.paid)).filter(rest => rest > 0);
+  if (owed.length && canView('purchases')) add('warn', `للموردين: ${money(owed.reduce((s, x) => s + x, 0))}`, `${owed.length} فاتورة غير مسددة بالكامل`, 'purchases', 'unpaid');
+  const wages = state.workers.map(w => computeWorkerDue(w) - toNumber(w.totalPaid)).filter(rest => rest > 0);
+  if (wages.length && canView('workers')) add('warn', `للعمال: ${money(wages.reduce((s, x) => s + x, 0))}`, `${wages.length} عامل له مستحقات لم تُصرف`, 'workers');
+  return alerts.length ? `<ul class="alert-list">${alerts.join('')}</ul>` : '<p class="sub-text">لا يوجد شيء عاجل. كل الفواتير والأجور مسددة، والمشاريع ضمن ميزانياتها.</p>';
+}
+
+function monthlyChartHTML(unified) {
+  const now = new Date();
+  const months = Array.from({ length: 6 }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1); return { key: `${d.getFullYear()}-${d.getMonth()}`, label: d.toLocaleDateString(CURRENT_LANG === 'en' ? 'en-US' : 'ar-LY-u-nu-latn', { month: 'short' }), in: 0, out: 0 }; });
+  for (const t of unified) {
+    const d = new Date(t.date), month = months.find(m => m.key === `${d.getFullYear()}-${d.getMonth()}`);
+    if (month) month[t.type === 'in' ? 'in' : 'out'] += toNumber(t.amount);
+  }
+  const top = Math.max(...months.flatMap(m => [m.in, m.out]));
+  if (!top) return '<p class="sub-text">لا توجد حركات مالية في آخر 6 أشهر</p>';
+  const step = 10 ** Math.floor(Math.log10(top)), max = [1, 2, 2.5, 5, 10].map(x => x * step).find(x => x >= top);
+  const short = n => n >= 1e6 ? `${fmtNum(n / 1e6)}M` : n >= 1e4 ? `${fmtNum(n / 1e3)}K` : fmtNum(n);
+  const bar = (kind, value) => `<i class="bar-${kind}" style="height:${value / max * 100}%"></i>`;
+  return `
+    <div class="chart-legend"><span><i class="bar-in"></i>وارد</span><span><i class="bar-out"></i>منصرف</span></div>
+    <div class="month-chart" aria-hidden="true">
+      <div class="month-axis"><span>${short(max)}</span><span>${short(max / 2)}</span><span>0</span></div>
+      <div class="month-plot">${months.map(m => `<div class="month-col" tabindex="0"><div class="month-bars">${bar('in', m.in)}${bar('out', m.out)}</div><span>${m.label}</span><div class="month-tip"><b>${m.label}</b><span>وارد: ${money(m.in)}</span><span>منصرف: ${money(m.out)}</span><span>الصافي: ${money(m.in - m.out)}</span></div></div>`).join('')}</div>
+    </div>
+    <table class="sr-only"><caption>الوارد والمنصرف — آخر 6 أشهر</caption><thead><tr><th>الشهر</th><th>وارد</th><th>منصرف</th></tr></thead><tbody>${months.map(m => `<tr><td>${m.label}</td><td>${money(m.in)}</td><td>${money(m.out)}</td></tr>`).join('')}</tbody></table>`;
+}
+
 function renderDashboard() {
   const wrap = $('#dashContent'); if (!wrap) return;
   const unified = getUnifiedTransactions();
   const purchasesSpent = state.purchases.reduce((s, p) => s + toNumber(p.total), 0);
   const materialsSpent = state.materials.reduce((s, m) => s + computeMaterialTotal(m), 0);
   const totalProcurement = purchasesSpent + materialsSpent;
-  const totalWages = state.workers.reduce((s, w) => s + computeWorkerDue(w), 0);
+  const unpaidWages = state.workers.reduce((s, w) => s + Math.max(0, computeWorkerDue(w) - toNumber(w.totalPaid)), 0);
   const activeProjects = state.projects.filter(p => p.status === 'نشط').length;
   const treasuryIn = unified.filter(t => t.type === 'in').reduce((s, t) => s + t.amount, 0);
   const treasuryOut = unified.filter(t => t.type === 'out').reduce((s, t) => s + t.amount, 0);
@@ -4006,7 +4215,7 @@ function renderDashboard() {
       </div>
       <div class="kpi" style="--kc:var(--success)">
         <div class="k-ic k-teal"><svg class="ic"><use href="#i-worker"/></svg></div>
-        <div class="k-body"><span class="k-label">الأجور المستحقة</span><span class="k-value" id="kpiWages">0</span><span class="k-sub">إجمالي مستحقات العمال</span></div>
+        <div class="k-body"><span class="k-label">أجور لم تُصرف</span><span class="k-value" id="kpiWages">0</span><span class="k-sub">المتبقي للعمال</span></div>
       </div>
       <div class="kpi" style="--kc:${balance >= 0 ? 'var(--success)' : 'var(--danger)'}">
         <div class="k-ic ${balance >= 0 ? 'k-teal' : 'k-red'}"><svg class="ic"><use href="#i-cash"/></svg></div>
@@ -4014,14 +4223,15 @@ function renderDashboard() {
       </div>
     </div>
 
-    <div class="dash-strip">
-      <span class="chip chip-p">عمال: <b class="num">${state.workers.length}</b></span>
-      <span class="chip">توريدات: <b class="num">${state.materials.length}</b></span>
-      <span class="chip chip-g">فواتير: <b class="num">${state.purchases.length}</b></span>
-      ${treasuryOwner > 0 ? `<span class="chip chip-gold">👑 مسحوبات: <b class="num">${money(treasuryOwner)}</b></span>` : ''}
-      <a href="mailto:${CONFIG.SUPPORT_EMAIL}" class="chip chip-gold" style="text-decoration:none">
-        ✉️ الدعم الفني: ${CONFIG.SUPPORT_EMAIL}
-      </a>
+    <div class="grid-2 dash-top">
+      <div class="panel">
+        <div class="panel-head"><span class="ph-ic"><svg class="ic"><use href="#i-warn"/></svg></span><h3>يحتاج انتباهك</h3></div>
+        <div class="panel-body">${dashboardAlertsHTML(balance)}</div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="ph-ic"><svg class="ic"><use href="#i-chart"/></svg></span><h3>الوارد والمنصرف — آخر 6 أشهر</h3></div>
+        <div class="panel-body">${monthlyChartHTML(unified)}</div>
+      </div>
     </div>
 
     <div class="grid-2">
@@ -4060,7 +4270,7 @@ function renderDashboard() {
 
   animateCount($('#kpiProjects'), activeProjects, v => fmtNum(v));
   animateCount($('#kpiPurchases'), totalProcurement, money);
-  animateCount($('#kpiWages'), totalWages, money);
+  animateCount($('#kpiWages'), unpaidWages, money);
   animateCount($('#kpiBalance'), balance, money);
 }
 
@@ -4070,12 +4280,15 @@ function filteredProjects() {
   return state.projects.filter(p => !q || p.name.toLowerCase().includes(q) || (p.location || '').toLowerCase().includes(q));
 }
 
+function projectCost(id) {
+  const sum = (list, amount) => list.reduce((s, x) => s + toNumber(amount(x)), 0);
+  return sum(state.purchases.filter(p => p.projectId === id), p => paidOutsideTreasury(p.paid, p.id))
+    + sum(state.materials.filter(m => m.siteId === id || m.projectId === id), computeMaterialTotal)
+    + sum(state.treasury.filter(t => t.projectId === id && t.type === 'out'), t => t.amount)
+    + sum(state.workers.filter(w => w.projectId === id), w => paidOutsideTreasury(w.totalPaid, w.id));
+}
 function projectCardHTML(p) {
-  const spentPurchases = state.purchases.filter(pur => pur.projectId === p.id).reduce((s, pur) => s + paidOutsideTreasury(pur.paid, pur.id), 0);
-  const spentMaterials = state.materials.filter(m => (m.siteId === p.id || m.projectId === p.id)).reduce((s, m) => s + computeMaterialTotal(m), 0);
-  const spentTreasury = state.treasury.filter(t => t.projectId === p.id && t.type === 'out').reduce((s, t) => s + t.amount, 0);
-  const wages = state.workers.filter(w => w.projectId === p.id).reduce((s, w) => s + paidOutsideTreasury(w.totalPaid, w.id), 0);
-  const totalCost = spentPurchases + spentMaterials + spentTreasury + wages;
+  const totalCost = projectCost(p.id);
   const budget = toNumber(p.budget);
   const hasBudget = budget > 0;
   const remaining = hasBudget ? (budget - totalCost) : null;
@@ -4094,26 +4307,18 @@ function projectCardHTML(p) {
         ` : ''}
       </div>
       <div class="panel-body">
-        <div class="form-grid">
-          ${hasBudget ? `
-            <div class="qs-row"><span>الميزانية</span><b class="qs-val">${money(budget)}</b></div>
-            <div class="qs-row"><span>التكاليف الكلية</span><b class="qs-val txt-red">${money(totalCost)}</b></div>
-            <div class="qs-row"><span>المتبقي</span><b class="qs-val ${remaining >= 0 ? 'txt-green' : 'txt-red'}">${remaining >= 0 ? '' : '−'}${money(Math.abs(remaining))}</b></div>
-            <div class="qs-row"><span>نسبة الاستخدام</span><b class="qs-val ${budgetUsed > 100 ? 'txt-red' : 'txt-gold'}">${fmtNum(budgetUsed)}%</b></div>
-          ` : `
-            <div class="qs-row span-2"><span>التكاليف</span><b class="qs-val txt-red">${money(totalCost)}</b></div>
-          `}
+        <div class="project-money">
+          <div><span class="sub-text">الميزانية</span><b>${hasBudget ? money(budget) : '—'}</b></div>
+          <div><span class="sub-text">التكاليف</span><b class="txt-red">${money(totalCost)}</b></div>
+          <div><span class="sub-text">المتبقي</span><b class="${!hasBudget ? '' : remaining >= 0 ? 'txt-green' : 'txt-red'}">${!hasBudget ? '—' : `${remaining >= 0 ? '' : '−'}${money(Math.abs(remaining))}`}</b></div>
         </div>
-        <div style="margin-top:12px;border-top:1px solid var(--border-soft);padding-top:10px;display:flex;gap:6px">
-          <button class="btn btn-ghost btn-sm" data-action="view-project-vault" data-id="${p.id}" title="عرض العمال والمواد في الخزينة" style="justify-content:center;font-size:.82rem;padding:6px 10px;color:var(--accent-gold)">
-            <svg class="ic ic-sm"><use href="#i-cash"/></svg> 🏦 الخزينة
-          </button>
-          <button class="btn btn-ghost btn-sm" data-action="view-project-financial" data-id="${p.id}" style="flex:1;justify-content:center;font-size:.82rem">
-            <svg class="ic ic-sm"><use href="#i-chart"/></svg> 📊 التقرير
-          </button>
-          <button class="btn btn-gold btn-sm" data-action="print-project-financial" data-id="${p.id}" title="طباعة التقرير المالي للمشروع" style="justify-content:center;font-size:.82rem;padding:6px 12px">
-            <svg class="ic ic-sm"><use href="#i-print"/></svg> طباعة
-          </button>
+        ${hasBudget ? `
+          <div class="sub-text" style="display:flex;justify-content:space-between"><span>نسبة الاستخدام</span><b class="${budgetUsed > 100 ? 'txt-red' : ''}">${fmtNum(budgetUsed)}%</b></div>
+          <div class="cost-bar-wrap"><div class="cost-bar-fill" style="width:${Math.min(100, budgetUsed)}%;background:var(--${budgetUsed > 100 ? 'danger' : budgetUsed > 80 ? 'warning' : 'accent'})"></div></div>` : ''}
+        <div class="project-actions">
+          <button class="btn btn-primary btn-sm" data-action="view-project-financial" data-id="${p.id}"><svg class="ic ic-sm"><use href="#i-chart"/></svg> التقرير</button>
+          <button class="btn btn-ghost btn-sm" data-action="view-project-vault" data-id="${p.id}" title="عرض العمال والمواد في الخزينة"><svg class="ic ic-sm"><use href="#i-cash"/></svg> الخزينة</button>
+          <button class="btn btn-ghost btn-sm" data-action="print-project-financial" data-id="${p.id}" title="طباعة التقرير المالي للمشروع"><svg class="ic ic-sm"><use href="#i-print"/></svg> طباعة</button>
         </div>
       </div>
     </div>`;
@@ -4130,7 +4335,7 @@ function renderProjects() {
         <h3>لا توجد مشاريع</h3>
         <p>ابدأ بإضافة أول مشروع</p>
         <div class="empty-actions">
-          ${hasPermission('editProjects') ? `<button class="btn btn-primary" data-quick="project"><svg class="ic ic-sm"><use href="#i-plus"/></svg> مشروع جديد</button>` : ''}
+          ${hasPermission('editProjects') ? `<button class="btn btn-gold" data-quick="project"><svg class="ic ic-sm"><use href="#i-plus"/></svg> مشروع جديد</button>` : ''}
         </div>
       </div>`;
 }
@@ -4175,7 +4380,8 @@ async function handleProjectSubmit(e) {
 async function deleteProject(id) {
   if (!hasPermission('editProjects')) return toast('⛔ صلاحية مطلوبة', 'error');
   const p = findProject(id);
-  const ok = await askDoubleConfirm(`حذف "${p.name}" نهائيًا؟`);
+  const linked = [...state.purchases, ...state.workers, ...state.treasury, ...state.materials].filter(x => x.projectId === id || x.siteId === id).length;
+  const ok = await askDoubleConfirm(`حذف "${p.name}" نهائيًا؟${linked ? ` المشروع مرتبط بـ ${linked} سجل (فواتير وعمال وحركات). ستبقى في الخزينة لكن بدون اسم مشروع.` : ''}`);
   if (!ok) return;
   try {
     await Api.delete(`/projects/${id}`);
@@ -4211,6 +4417,7 @@ function calcPurchaseTotals() {
   const remaining = Math.max(0, subtotal - paid);
   const sub = $('#purSubtotal'); if (sub) sub.textContent = money(subtotal);
   const rem = $('#purRemaining'); if (rem) rem.textContent = money(remaining);
+  if (subtotal > 0) $('#purStatus').value = paid >= subtotal ? 'paid' : paid > 0 ? 'partial' : 'credit';
   return { subtotal, paid, remaining };
 }
 
@@ -4219,7 +4426,7 @@ function filteredPurchases() {
   const f = state.ui.purchaseFilter;
   return state.purchases.filter(p => {
     const okQ = !q || p.supplier.toLowerCase().includes(q) || p.number.toLowerCase().includes(q);
-    const okF = f === 'all' || p.status === f;
+    const okF = f === 'all' || (f === 'unpaid' ? toNumber(p.total) > toNumber(p.paid) : p.status === f);
     return okQ && okF;
   });
 }
@@ -4230,13 +4437,14 @@ function purchaseRowHTML(p) {
   return `
     <tr>
       <td class="num strong">${esc(p.number)}</td>
-      <td class="num">${fmtDateTime(p.date)}</td>
+      <td class="num">${fmtDate(p.date)}</td>
       <td class="wrap"><b>${esc(p.supplier)}</b></td>
       <td class="wrap">${esc(findProject(p.projectId)?.name || '—')}</td>
       <td class="num">${money(p.total)}</td>
       <td class="num">${money(p.paid)}</td>
-      <td><span class="badge ${p.status}">${statusLabel[p.status]}</span></td>
+      <td><span class="badge ${esc(p.status)}">${esc(statusLabel[p.status] || p.status)}</span></td>
       <td class="actions">
+        <button class="icon-btn" data-action="supplier-statement" data-id="${p.id}" title="كشف حساب" aria-label="كشف حساب"><svg class="ic ic-sm"><use href="#i-purchase"/></svg></button>
         ${canEdit ? `
           <button class="icon-btn" data-action="edit-purchase" data-id="${p.id}" aria-label="تعديل"><svg class="ic ic-sm"><use href="#i-pen"/></svg></button>
           <button class="icon-btn danger" data-action="del-purchase" data-id="${p.id}" aria-label="حذف"><svg class="ic ic-sm"><use href="#i-trash"/></svg></button>
@@ -4248,19 +4456,27 @@ function purchaseRowHTML(p) {
 function renderPurchases() {
   const list = filteredPurchases();
   const count = $('#purchasesCount'); if (count) count.textContent = `${list.length} فاتورة`;
-  const body = $('#purchasesBody'); if (!body) return;
-  body.innerHTML = list.length ? list.map(purchaseRowHTML).join('') : `<tr><td colspan="8" class="empty-cell">لا توجد فواتير</td></tr>`;
-  updateProjectOptions(); updateMaterialOptions(); renderPurchaseItems();
+  fillRows('#purchasesBody', newestFirst(list), purchaseRowHTML, 8, 'لا توجد فواتير');
+  updateProjectOptions();
+  if ($('#purchaseModal').classList.contains('open')) { updateMaterialOptions(); renderPurchaseItems(); }
+}
+
+// Refilling a list must not clear what the user already chose in an open form.
+function fillSelect(selector, html) {
+  const select = $(selector); if (!select) return;
+  const chosen = select.value;
+  select.innerHTML = html;
+  if ([...select.options].some(option => option.value === chosen)) select.value = chosen;
 }
 
 function updateProjectOptions() {
   const opts = `<option value="">— اختر المشروع —</option>` + state.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
-  const pp = $('#purProject'); if (pp) pp.innerHTML = opts;
-  const wp = $('#wrkProject'); if (wp) wp.innerHTML = opts;
-  const vs = $('#voucherSite'); if (vs) vs.innerHTML = `<option value="">— عام / الخزينة العامة —</option>` + state.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
-  const ms = $('#matSite'); if (ms) ms.innerHTML = opts;
-  const cp = $('#ccProject'); if (cp) cp.innerHTML = `<option value="">— عام / الخزينة العامة والمصروفات الإدارية (بدون مشروع) —</option>` + state.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
-  const tp = $('#trxProject'); if (tp) tp.innerHTML = `<option value="">— عام / بدون مشروع —</option>` + state.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  fillSelect('#purProject', opts);
+  fillSelect('#wrkProject', opts);
+  fillSelect('#matSite', opts);
+  fillSelect('#voucherSite', `<option value="">— عام / الخزينة العامة —</option>` + state.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join(''));
+  fillSelect('#ccProject', `<option value="">— عام / الخزينة العامة والمصروفات الإدارية (بدون مشروع) —</option>` + state.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join(''));
+  fillSelect('#trxProject', `<option value="">— عام / بدون مشروع —</option>` + state.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join(''));
   const filterOpts = `<option value="all">كل المشاريع</option>` + state.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
   const ws = $('#workerSiteFilter'); if (ws) { ws.innerHTML = filterOpts; ws.value = state.ui.workerSite; }
   const msf = $('#materialSiteFilter'); if (msf) { msf.innerHTML = filterOpts; msf.value = state.ui.materialSite; }
@@ -4357,19 +4573,20 @@ function addPurchaseItem() {
 function openPurchaseForm(purchase = null) {
   if (!hasPermission('editPurchases')) return toast('⛔ صلاحية مطلوبة', 'error');
   if (!state.projects.length) return toast('أضف مشاريع أولاً', 'error');
+  updateProjectOptions();
   $('#purchaseModalTitle').textContent = purchase ? 'تعديل فاتورة' : 'فاتورة جديدة';
   $('#purId').value = purchase?.id || '';
   $('#purSupplier').value = purchase?.supplier || '';
   $('#purProject').value = purchase?.projectId || '';
   $('#purDate').value = purchase?.date?.slice(0, 10) || dateStamp();
-  $('#purStatus').value = purchase?.status || 'paid';
+  $('#purStatus').value = purchase?.status || 'credit';
   $('#purPaid').value = purchase?.paid ?? 0;
   $('#purNotes').value = purchase?.notes || '';
   if (purchase) state.ui.purchaseDraft.items = purchase.items.map(i => ({ ...i }));
   else state.ui.purchaseDraft = { items: [], paid: 0 };
   const pms = $('#purMaterialSearch'); if (pms) pms.value = '';
   toggleQuickAddMaterial(false);
-  openModal('purchaseModal'); updateProjectOptions(); updateMaterialOptions(); renderPurchaseItems();
+  openModal('purchaseModal'); updateMaterialOptions(); renderPurchaseItems();
   setTimeout(() => $('#purSupplier').focus(), 100);
 }
 
@@ -4394,7 +4611,7 @@ async function handlePurchaseSubmit(e) {
     const confirmed = await askOverpayConfirm(paid, subtotal);
     if (!confirmed) return;
   }
-  try { const saved=id?await Api.put(`/purchases/${id}`,data):await Api.post('/purchases',data); if(id)Object.assign(state.purchases.find(p=>p.id===id),saved);else state.purchases.push(saved);if(data.projectId)state.ui.trxProject=data.projectId;await refreshCloudData();closeModal('purchaseModal');state.ui.purchaseDraft={items:[],paid:0};renderPurchases();renderTreasury();renderMaterials();renderProjects();renderFinancialReport();renderDashboard();toast(id?'تم التحديث':'تم الحفظ وتحديث الخزينة 🏦'); } catch(error){toast(error.message,'error');}
+  try { const saved=id?await Api.put(`/purchases/${id}`,data):await Api.post('/purchases',data); if(id)Object.assign(state.purchases.find(p=>p.id===id),saved);else state.purchases.push(saved);if(data.projectId)state.ui.trxProject=data.projectId;await refreshCloudData(true);closeModal('purchaseModal');state.ui.purchaseDraft={items:[],paid:0};renderPurchases();renderTreasury();renderMaterials();renderProjects();renderFinancialReport();renderDashboard();toast(id?'تم التحديث':'تم الحفظ وتحديث الخزينة 🏦'); } catch(error){toast(error.message,'error');}
 }
 
 async function deletePurchase(id) {
@@ -4443,6 +4660,7 @@ function workerRowHTML(w) {
       <td class="num strong">${fmtNum(w.units)} ${unitLabel}</td>
       <td class="num txt-green">${money(w.totalPaid)} <div class="sub-text">مستحق: ${money(computeWorkerDue(w))}</div></td>
       <td class="actions">
+        <button class="icon-btn" data-action="worker-statement" data-id="${w.id}" title="كشف حساب" aria-label="كشف حساب"><svg class="ic ic-sm"><use href="#i-purchase"/></svg></button>
         ${canEdit ? `
           <button class="icon-btn pay" data-action="pay-worker" data-id="${w.id}" title="صرف راتب" aria-label="صرف"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></button>
           <button class="icon-btn" data-action="edit-worker" data-id="${w.id}" aria-label="تعديل"><svg class="ic ic-sm"><use href="#i-pen"/></svg></button>
@@ -4456,13 +4674,13 @@ function renderWorkers() {
   const list = filteredWorkers();
   const count = $('#workersCount'); if (count) count.textContent = `${list.length} عامل`;
   updateProjectOptions();
-  const body = $('#workersBody'); if (!body) return;
-  body.innerHTML = list.length ? list.map(workerRowHTML).join('') : `<tr><td colspan="8" class="empty-cell">لا يوجد عمال</td></tr>`;
+  fillRows('#workersBody', list, workerRowHTML, 8, 'لا يوجد عمال');
 }
 
 function openWorkerForm(worker = null) {
   if (!hasPermission('editWorkers')) return toast('⛔ صلاحية مطلوبة', 'error');
   if (!state.projects.length) return toast('أضف مشاريع أولاً', 'error');
+  updateProjectOptions();
   $('#workerModalTitle').textContent = worker ? 'تعديل عامل' : 'عامل جديد';
   $('#wrkId').value = worker?.id || '';
   $('#wrkName').value = worker?.name || '';
@@ -4473,7 +4691,7 @@ function openWorkerForm(worker = null) {
   $('#wrkUnits').value = worker?.units ?? 0;
   $('#wrkPaid').value = worker?.totalPaid ?? 0;
   $('#wrkHired').value = worker?.hiredDate || '';
-  updateWorkerPayLabels(); updateProjectOptions();
+  updateWorkerPayLabels();
   openModal('workerModal');
   setTimeout(() => $('#wrkName').focus(), 100);
 }
@@ -4496,6 +4714,8 @@ async function handleWorkerSubmit(e) {
   };
   if (!data.name) return toast('الاسم مطلوب', 'error');
   if (!data.projectId) return toast('اختر المشروع', 'error');
+  // Sent only when it was edited here, so a payment made on another device meanwhile is not undone.
+  if (id && data.totalPaid === toNumber(state.workers.find(w => w.id === id)?.totalPaid)) delete data.totalPaid;
   try {
     const saved = id ? await Api.put(`/workers/${id}`, data) : await Api.post('/workers', data);
     if (id) Object.assign(state.workers.find(w => w.id === id), saved);
@@ -4561,17 +4781,18 @@ async function handleWorkerPaySubmit() {
     if (!confirmed) return;
   }
   const notes = $('#wpNotes').value.trim();
-  const data = { ...w, totalPaid: newTotal };
+  const button = $('#btnWorkerPaySubmit');
+  if (button.disabled) return;
+  button.disabled = true;
   try {
-    const saved = await Api.put('/workers/' + workerId, data);
-    Object.assign(w, saved);
-    const trxData = { type: 'out', category: 'رواتب عمال', amount, projectId: w.projectId, date: nowISO(),
-      desc: 'صرف راتب: ' + w.name + (notes ? ' — ' + notes : ''), createdBy: currentUser()?.name, sourceId: workerId, workerId, sourceType: 'worker' };
-    try { const t = await Api.post('/treasury', trxData); state.treasury.push(t); } catch(_) {}
+    const { worker, payment } = await Api.post(`/workers/${workerId}/pay`, { paymentId: crypto.randomUUID(), amount, notes, date: nowISO() });
+    Object.assign(w, worker);
+    state.treasury.push(payment);
     closeWorkerPayModal();
     renderWorkers(); renderTreasury(); renderFinancialReport(); renderProjects(); renderDashboard();
     toast('تم صرف ' + money(amount) + ' لـ ' + w.name + ' وتحديث الخزينة 💸');
   } catch(error) { toast(error.message, 'error'); }
+  finally { button.disabled = false; }
 }
 
 async function deleteWorker(id) {
@@ -4597,6 +4818,22 @@ function exportWorkersExcel() {
 }
 
 /* ===== Treasury & Transaction Log (سجل الحركات المالية الموحد) ===== */
+function newestFirst(list) {
+  return list.map(item => [Date.parse(item.date || item.createdAt) || 0, item]).sort((a, b) => b[0] - a[0]).map(pair => pair[1]);
+}
+
+// Long lists show 100 rows at a time: drawing thousands at once freezes the screen.
+const PAGE_ROWS = 100;
+const shownRows = {};
+function fillRows(bodyId, list, rowHTML, columns, emptyText) {
+  const body = $(bodyId); if (!body) return;
+  const shown = Math.max(PAGE_ROWS, shownRows[bodyId] || 0);
+  const rest = list.length - shown;
+  body.innerHTML = list.length
+    ? list.slice(0, shown).map(rowHTML).join('') + (rest > 0 ? `<tr><td colspan="${columns}" class="empty-cell"><button type="button" class="btn btn-primary" data-more-rows="${bodyId}">عرض المزيد (${rest})</button></td></tr>` : '')
+    : `<tr><td colspan="${columns}" class="empty-cell">${emptyText}</td></tr>`;
+}
+
 function getUnifiedTransactions() {
   const list = [];
 
@@ -4680,7 +4917,8 @@ function getUnifiedTransactions() {
     });
   });
 
-  return list.sort((a, b) => new Date(b.date) - new Date(a.date));
+  // A worker or an invoice that nothing was paid for yet is not a money movement.
+  return newestFirst(list.filter(t => t.source === 'treasury' || t.amount));
 }
 
 function isDateInPeriod(dateStr, period, fromStr, toStr) {
@@ -4786,7 +5024,7 @@ function renderTreasury() {
     if (t.type === 'owner') {
       spentOwner += amt;
     } else if (t.type === 'out') {
-      if (t.source === 'worker' || (t.category && t.category.includes('أجور'))) {
+      if (isWage(t)) {
         spentWorkers += amt;
       } else if (t.source === 'material' || (t.category && t.category.includes('توريد'))) {
         spentMaterials += amt;
@@ -4879,7 +5117,7 @@ function renderTreasury() {
     const wrkListEl = $('#trxProjWorkersList');
     if (wrkListEl) {
       if (projWorkers.length) {
-        wrkListEl.innerHTML = projWorkers.map(w => {
+        wrkListEl.innerHTML = projWorkers.slice(0, 50).map(w => {
           const due = typeof computeWorkerDue === 'function' ? computeWorkerDue(w) : (toNumber(w.pay) * toNumber(w.units));
           const paid = toNumber(w.totalPaid);
           const pLabel = w.payType === 'monthly' ? 'شهري' : 'يومي';
@@ -4922,7 +5160,7 @@ function renderTreasury() {
     const matListEl = $('#trxProjMaterialsList');
     if (matListEl) {
       if (projMaterials.length) {
-        matListEl.innerHTML = projMaterials.map(m => {
+        matListEl.innerHTML = newestFirst(projMaterials).slice(0, 50).map(m => {
           const tot = computeMaterialTotal(m);
           const pObj = findProject(m.projectId || m.siteId);
           return `
@@ -4933,7 +5171,7 @@ function renderTreasury() {
               </div>
               <div style="text-align:end;white-space:nowrap">
                 <div class="num strong txt-red">${money(tot)}</div>
-                <span class="sub-text">${fmtDateTime(m.date)}</span>
+                <span class="sub-text">${fmtDate(m.date)}</span>
               </div>
             </div>`;
         }).join('');
@@ -4949,7 +5187,7 @@ function renderTreasury() {
     // Project Inflow and Net
     const projInflows = projFiltered.filter(t => t.type === 'in').reduce((s, t) => s + t.amount, 0);
     const projOutflows = projFiltered.filter(t => t.type === 'out').reduce((s, t) => s + t.amount, 0);
-    const projNet = projInflows - projOutflows;
+    const projNet = projInflows - projOutflows - projFiltered.filter(t => t.type === 'owner').reduce((s, t) => s + t.amount, 0);
 
     const elInflowTot = $('#trxProjInflowTotal'); if (elInflowTot) elInflowTot.textContent = money(projInflows);
     const elInflowCnt = $('#trxProjInflowCount'); if (elInflowCnt) elInflowCnt.textContent = `${projFiltered.filter(t => t.type === 'in').length} دفعات واردة`;
@@ -4960,14 +5198,14 @@ function renderTreasury() {
     }
     const elNetStatus = $('#trxProjNetStatus');
     if (elNetStatus) {
-      elNetStatus.textContent = isAll ? 'صافي تدفق الخزينة العام' : (projNet >= 0 ? 'فائض نقدي للمشروع' : 'عجز / مصروفات تفوق المقبوض');
+      elNetStatus.textContent = isAll ? 'بعد المصروفات ومسحوبات المالك' : (projNet >= 0 ? 'فائض نقدي للمشروع' : 'عجز / مصروفات تفوق المقبوض');
     }
   }
 
   // 5. Category Filter in Table
   const cat = state.ui.trxCategory || 'all';
   let filteredByCat = filteredByPeriod;
-  if (cat === 'worker') filteredByCat = filteredByPeriod.filter(t => t.source === 'worker');
+  if (cat === 'worker') filteredByCat = filteredByPeriod.filter(isWage);
   else if (cat === 'material') filteredByCat = filteredByPeriod.filter(t => t.source === 'material');
   else if (cat === 'purchase') filteredByCat = filteredByPeriod.filter(t => t.source === 'purchase');
   else if (cat === 'treasury') filteredByCat = filteredByPeriod.filter(t => t.source === 'treasury');
@@ -4994,10 +5232,8 @@ function renderTreasury() {
   });
   const canEdit = hasPermission('editTreasury');
 
-  const body = $('#treasuryBody'); if (!body) return;
-  body.innerHTML = list.length
-    ? list.map(t => {
-        const typeLabel = t.type === 'in' ? '⬇ وارد' : t.type === 'owner' ? '👑 سحب شخصي' : (t.source === 'material' ? '🧱 توريد مادة' : t.source === 'worker' ? '👷 أجور عمال' : t.source === 'purchase' ? '🧾 شراء' : '⬁ مصروف');
+  fillRows('#treasuryBody', list, t => {
+        const typeLabel = t.type === 'in' ? 'وارد' : t.type === 'owner' ? '👑 سحب شخصي' : (t.source === 'material' ? '🧱 توريد مادة' : t.source === 'worker' ? '👷 أجور عمال' : t.source === 'purchase' ? '🧾 شراء' : 'مصروف');
         const typeBadge = t.type === 'in' ? 'ok' : t.type === 'owner' ? 'owner' : (t.source === 'worker' ? 'ok' : t.source === 'material' ? 'credit' : 'credit');
         const prj = findProject(t.projectId);
         return `
@@ -5013,8 +5249,7 @@ function renderTreasury() {
           ${t.deletable && canEdit ? `<button class="icon-btn danger" data-action="del-treasury" data-id="${t.id}" aria-label="حذف"><svg class="ic ic-sm"><use href="#i-trash"/></svg></button>` : `<span class="badge read-only"><svg class="ic ic-sm"><use href="#i-lock"/></svg> ${t.source === 'worker' ? 'عامل' : t.source === 'material' ? 'مادة' : 'سجل مرتبط'}</span>`}
         </td>
       </tr>`;
-      }).join('')
-    : `<tr><td colspan="8" class="empty-cell">لا توجد حركات مالية مطابقة للتصفية الحالية</td></tr>`;
+      }, 8, 'لا توجد حركات مالية مطابقة للتصفية الحالية');
   updateProjectOptions();
 }
 
@@ -5055,11 +5290,14 @@ async function addTransaction() {
 
 async function deleteTransaction(id) {
   if (!hasPermission('editTreasury')) return toast('⛔ صلاحية مطلوبة', 'error');
-  const ok = await askDoubleConfirm('حذف هذه الحركة المالية؟');
+  const entry = state.treasury.find(t => t.id === id);
+  const worker = entry?.workerId && state.workers.find(w => w.id === entry.workerId);
+  const ok = await askDoubleConfirm(worker ? `حذف راتب ${money(entry.amount)} المصروف لـ ${worker.name}؟ سيُخصم المبلغ من المدفوع له.` : 'حذف هذه الحركة المالية؟');
   if (!ok) return;
   try {
     await Api.delete(`/treasury/${id}`);
     state.treasury = state.treasury.filter(t => t.id !== id);
+    if (worker) worker.totalPaid = Math.max(0, toNumber(worker.totalPaid) - toNumber(entry.amount));
     renderTreasury();
     renderFinancialReport();
     renderProjects();
@@ -5085,7 +5323,7 @@ function exportTreasuryExcel() {
 
   const cat = state.ui.trxCategory || 'all';
   let filtered = filteredByPeriod;
-  if (cat === 'worker') filtered = filteredByPeriod.filter(t => t.source === 'worker');
+  if (cat === 'worker') filtered = filteredByPeriod.filter(isWage);
   else if (cat === 'material') filtered = filteredByPeriod.filter(t => t.source === 'material');
   else if (cat === 'purchase') filtered = filteredByPeriod.filter(t => t.source === 'purchase');
   else if (cat === 'treasury') filtered = filteredByPeriod.filter(t => t.source === 'treasury');
@@ -5165,7 +5403,7 @@ function materialRowHTML(m) {
   const total = computeMaterialTotal(m);
   return `
     <tr>
-      <td class="num">${fmtDateTime(m.date || m.createdAt)}</td>
+      <td class="num">${fmtDate(m.date || m.createdAt)}</td>
       <td class="wrap"><b>${esc(m.name)}</b></td>
       <td class="wrap"><b>${esc(m.supplier || '—')}</b></td>
       <td class="wrap">${esc(prj?.name || '—')}</td>
@@ -5186,8 +5424,7 @@ function renderMaterials() {
   const list = filteredMaterials();
   const count = $('#materialsCount'); if (count) count.textContent = `${list.length} توريد`;
   updateProjectOptions();
-  const body = $('#materialsBody'); if (!body) return;
-  body.innerHTML = list.length ? list.map(materialRowHTML).join('') : `<tr><td colspan="9" class="empty-cell">لا توجد توريدات مواد مسجلة</td></tr>`;
+  fillRows('#materialsBody', state.ui.materialSearch.trim() ? list : newestFirst(list), materialRowHTML, 9, 'لا توجد توريدات مواد مسجلة');
 }
 
 function calcMaterialModalTotal() {
@@ -5200,6 +5437,7 @@ function calcMaterialModalTotal() {
 function openMaterialForm(material = null) {
   if (!hasPermission('editMaterials')) return toast('⛔ صلاحية مطلوبة', 'error');
   if (!state.projects.length) return toast('أضف مشاريع أولاً لربط التوريد بالمشروع', 'error');
+  updateProjectOptions();
   $('#materialModalTitle').textContent = material ? 'تعديل توريد مادة' : 'توريد مادة جديدة';
   $('#matId').value = material?.id || '';
   $('#matSupplier').value = material?.supplier || '';
@@ -5211,7 +5449,6 @@ function openMaterialForm(material = null) {
   $('#matPrice').value = material?.price ?? 0;
   $('#matNotes').value = material?.notes || '';
   calcMaterialModalTotal();
-  updateProjectOptions();
   openModal('materialModal');
   setTimeout(() => $('#matSupplier').focus(), 100);
 }
@@ -5299,6 +5536,7 @@ function filteredQuantityTakeoffs() {
 }
 
 function renderQuantityTakeoffs() {
+  renderTakeoffSetup();
   const list = filteredQuantityTakeoffs();
   const count = $('#takeoffsCount'); if (count) count.textContent = list.length;
   const panel = $('#takeoffsPanel'); if (panel) panel.hidden = !list.length;
@@ -5307,10 +5545,102 @@ function renderQuantityTakeoffs() {
     <tr>
       <td class="wrap"><b>${esc(t.title || t.sourceFile?.name || '—')}</b></td>
       <td class="num">${fmtNum(t.itemCount || t.items?.length || 0)}</td>
-      <td class="num strong txt-red">${money(t.total || 0)}</td>
+      <td class="num strong">${t.total ? money(t.total) : '—'}</td>
       <td class="num">${fmtDateTime(t.createdAt)}</td>
-      <td class="actions"><button class="btn btn-ghost btn-sm" data-action="download-takeoff" data-id="${esc(t.id)}"><svg class="ic ic-sm"><use href="#i-download"/></svg> تنزيل Excel</button>${hasPermission('editTakeoffs') ? `<button class="icon-btn danger" data-action="delete-takeoff" data-id="${esc(t.id)}" aria-label="حذف ملف الحصر" title="حذف ملف الحصر"><svg class="ic ic-sm"><use href="#i-trash"/></svg></button>` : ''}</td>
+      <td class="actions"><button class="btn btn-primary btn-sm" data-action="open-takeoff" data-id="${esc(t.id)}">عرض</button><button class="btn btn-ghost btn-sm" data-action="download-takeoff" data-id="${esc(t.id)}"><svg class="ic ic-sm"><use href="#i-download"/></svg> تنزيل Excel</button>${hasPermission('editTakeoffs') ? `<button class="icon-btn danger" data-action="delete-takeoff" data-id="${esc(t.id)}" aria-label="حذف ملف الحصر" title="حذف ملف الحصر"><svg class="ic ic-sm"><use href="#i-trash"/></svg></button>` : ''}</td>
     </tr>`).join('');
+}
+
+/* ===== إعدادات الحصر وعرض النتيجة ===== */
+const TAKEOFF_UNITS = ['م²', 'م³', 'م.ط', 'عدد', 'طن', 'كجم'];
+function takeoffPriceRow(price = {}) {
+  const units = [...new Set([price.unit || 'م²', ...TAKEOFF_UNITS])];
+  return `<div class="price-row">
+    <input data-price="name" aria-label="اسم البند" placeholder="مثال: مباني حوائط" value="${esc(price.name || '')}">
+    <select data-price="unit" aria-label="الوحدة">${units.map(unit => `<option ${unit === price.unit ? 'selected' : ''}>${esc(unit)}</option>`).join('')}</select>
+    <input data-price="price" aria-label="السعر" type="number" min="0" step="0.01" placeholder="السعر" value="${esc(price.price ?? '')}">
+    <button type="button" class="icon-btn danger" data-remove-price aria-label="حذف السعر" title="حذف السعر"><svg class="ic ic-sm"><use href="#i-close"/></svg></button>
+  </div>`;
+}
+function renderTakeoffSetup() {
+  const box = $('#takeoffSetup'); if (!box) return;
+  const setup = state.settings.takeoff || {};
+  const parts = [setup.prices?.length && `${setup.prices.length} سعر`, setup.wallHeight && `ارتفاع ${setup.wallHeight} م`, setup.rules && 'قواعد'].filter(Boolean);
+  $('#takeoffSetupState').textContent = parts.join(' · ') || 'غير مضبوطة';
+  // Refreshes run every few seconds, so an open form is left as the user is filling it.
+  if (box.open && box.dataset.filled) return;
+  box.dataset.filled = '1';
+  for (const name of ['wallHeight', 'doorHeight', 'windowHeight']) $(`#takeoff${name[0].toUpperCase()}${name.slice(1)}`).value = setup[name] || '';
+  $('#takeoffRules').value = setup.rules || '';
+  $('#takeoffPrices').innerHTML = (setup.prices?.length ? setup.prices : [{}]).map(takeoffPriceRow).join('');
+}
+async function saveTakeoffSetup() {
+  if (!hasPermission('editSettings')) return toast('⛔ صلاحية مطلوبة', 'error');
+  const rows = [...$('#takeoffPrices').children].map(row => Object.fromEntries([...row.querySelectorAll('[data-price]')].map(input => [input.dataset.price, input.value.trim()])));
+  const prices = rows.filter(row => row.name).map(row => ({ ...row, price: toNumber(row.price) }));
+  const unpriced = prices.find(row => row.price <= 0);
+  if (unpriced) return toast(`أدخل سعر "${unpriced.name}"`, 'error');
+  try {
+    state.settings = { ...state.settings, ...await Api.put('/settings', { takeoff: { wallHeight: toNumber($('#takeoffWallHeight').value), doorHeight: toNumber($('#takeoffDoorHeight').value), windowHeight: toNumber($('#takeoffWindowHeight').value), rules: $('#takeoffRules').value.trim(), prices } }) };
+    delete $('#takeoffSetup').dataset.filled;
+    renderTakeoffSetup();
+    toast('تم حفظ إعدادات الحصر');
+  } catch (error) { toast(error.message, 'error'); }
+}
+
+let shownTakeoff = null;
+function renderTakeoffView() {
+  const view = $('#takeoffView'); if (!view) return;
+  view.hidden = !shownTakeoff;
+  if (!shownTakeoff) return;
+  const { items, analysis = [] } = shownTakeoff;
+  const doubts = analysis.filter(line => !line.ok).length;
+  const priced = items.some(item => item.unitPrice);
+  const categories = [...new Set(items.map(item => item.category || 'بدون تصنيف'))];
+  view.innerHTML = `
+    ${analysis.length ? `<details class="takeoff-analysis"${doubts ? ' open' : ''}>
+      <summary>تحليل الملف والفحوصات <span class="count-pill">${doubts ? `⚠ ${doubts}` : '✓'}</span></summary>
+      <ul>${[...analysis].sort((a, b) => a.ok - b.ok).map(line => `<li><span aria-hidden="true">${line.ok ? '✓' : '⚠'}</span><div><b>${esc(line.check)}</b><div class="sub-text">${esc(line.result)}</div></div></li>`).join('')}</ul>
+    </details>` : ''}
+    <div class="takeoff-filter">
+      <input id="takeoffFind" type="search" placeholder="بحث في البنود..." aria-label="بحث في البنود">
+      <select id="takeoffCategory" aria-label="التصنيف"><option value="">كل التصنيفات</option>${categories.map(name => `<option>${esc(name)}</option>`).join('')}</select>
+      <span class="count-pill" id="takeoffShown"></span>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>البند</th><th>الموقع</th><th>الكمية</th><th>الوحدة</th>${priced ? '<th>السعر</th><th>الإجمالي</th>' : ''}<th>ملاحظات</th></tr></thead>
+      <tbody id="takeoffRows" class="phone-cards"></tbody>
+    </table></div>`;
+  const draw = () => {
+    const find = $('#takeoffFind').value.trim().toLowerCase(), category = $('#takeoffCategory').value;
+    const list = items.filter(item => (!category || (item.category || 'بدون تصنيف') === category) && (!find || `${item.description} ${item.location} ${item.notes}`.toLowerCase().includes(find)));
+    const names = [...view.querySelectorAll('thead th')].map(th => esc(th.textContent));
+    $('#takeoffShown').textContent = priced ? `${list.length} · ${money(list.reduce((sum, item) => sum + toNumber(item.total), 0))}` : list.length;
+    $('#takeoffRows').innerHTML = list.map(item => {
+      const cells = [`<b>${esc(item.description)}</b><div class="sub-text">${esc(item.category)}</div>`, esc(item.location || '—'), fmtNum(item.quantity), esc(item.unit || '—'), ...(priced ? [item.unitPrice ? fmtNum(item.unitPrice) : '—', item.unitPrice ? fmtNum(item.total) : '—'] : []), `<span class="sub-text">${esc(item.notes || '—')}</span>`];
+      return `<tr>${cells.map((cell, index) => `<td class="${[0, cells.length - 1].includes(index) ? 'wrap' : 'num'}" data-label="${names[index]}">${cell}</td>`).join('')}</tr>`;
+    }).join('') || `<tr><td colspan="${names.length}" class="empty-cell">لا توجد بنود مطابقة</td></tr>`;
+  };
+  $('#takeoffFind').addEventListener('input', draw);
+  $('#takeoffCategory').addEventListener('change', draw);
+  draw();
+}
+function describeTakeoff(takeoff) {
+  const count = takeoff.itemCount || takeoff.items?.length || 0;
+  return `${takeoff.title || takeoff.sourceFile?.name || 'الحصر'}: ${count} بند${takeoff.total ? `، القيمة ${money(takeoff.total)}` : ''}.${takeoff.unread?.length ? `\n⚠ لم تتم قراءة: ${takeoff.unread.join('، ')}. أعد رفع هذا الجزء وحده.` : ''}`;
+}
+function showTakeoff(takeoff) {
+  shownTakeoff = takeoff;
+  $('#aiAnswer').textContent = describeTakeoff(takeoff);
+  $('#aiOutputFileName').textContent = 'ملف حصر الكميات Excel';
+  const link = $('#aiOutputFileLink'); link.href = '#'; link.onclick = event => { event.preventDefault(); downloadQuantityTakeoff(takeoff.id); };
+  $('#aiOutputFile').hidden = false;
+  renderTakeoffView();
+  $('#aiResultPanel').hidden = false;
+}
+async function openTakeoff(id) {
+  try { showTakeoff(await Api.get(`/quantity-takeoffs/${encodeURIComponent(id)}`, { skipOfflineCache: true })); $('#aiResultPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  catch (error) { toast(error.message || 'تعذر فتح الحصر', 'error'); }
 }
 
 function setTakeoffUploadStatus(message) {
@@ -5318,16 +5648,16 @@ function setTakeoffUploadStatus(message) {
   if (status) { status.textContent = message; status.hidden = !message; }
 }
 
-async function uploadQuantityTakeoff(fileOrFiles, quiet = false, propagateError = false) {
+async function uploadQuantityTakeoff(fileOrFiles, quiet = false, propagateError = false, request = '') {
   if (!hasPermission('editTakeoffs')) { if (!quiet) toast('⛔ صلاحية مطلوبة', 'error'); return false; }
   const files = Array.isArray(fileOrFiles) ? fileOrFiles : [fileOrFiles];
-  const tooLarge = files.find(file => file.size > 20 * 1024 * 1024);
-  if (tooLarge) { if (!quiet) toast(`حجم الملف يتجاوز 20 ميجابايت: ${tooLarge.name}`, 'error'); return false; }
+  const tooLarge = files.find(file => file.size > 100 * 1024 * 1024);
+  if (tooLarge) { const message = `حجم الملف يتجاوز 100 ميجابايت: ${tooLarge.name}`; if (propagateError) throw new Error(message); if (!quiet) toast(message, 'error'); return false; }
   if (!quiet) setTakeoffUploadStatus(CURRENT_LANG === 'en' ? `Analyzing ${files.length} file(s)…` : `جارٍ تحليل ${files.length} ملف…`);
   const button = $('#aiAskBtn');
-  const form = new FormData(); files.forEach(file => form.append('files', file, file.name)); form.append('title', files.length === 1 ? files[0].name : `مجلد — ${files.length} ملفات`);
+  const form = new FormData(); files.forEach(file => form.append('files', file, file.name)); form.append('title', files.length === 1 ? files[0].name : `مجلد — ${files.length} ملفات`); form.append('request', request);
   try {
-    const saved = await Api.upload('/quantity-takeoffs', form, { timeoutMs: 900000, maxAttempts: 1 });
+    const saved = await Api.upload('/quantity-takeoffs', form, { timeoutMs: 2700000, maxAttempts: 1 });
     state.quantityTakeoffs.unshift(saved);
     renderQuantityTakeoffs();
     if (!quiet) toast('تم استخراج حصر الكميات بنجاح ✅');
@@ -5351,7 +5681,7 @@ async function uploadQuantityTakeoffs(files) {
 }
 
 function attachAiFiles(files) {
-  const supported = files.filter(file => /\.(pdf|xls|xlsx|docx|txt|csv|dxf|png|jpe?g)$/i.test(file.name || ''));
+  const supported = files.filter(file => /\.(pdf|xls|xlsx|docx|txt|csv|dxf|dwg|png|jpe?g)$/i.test(file.name || ''));
   if (supported.length !== files.length) toast(`تم تجاهل ${files.length - supported.length} ملف غير مدعوم`, 'warning');
   if (!supported.length) { toast('لا توجد ملفات مدعومة داخل الاختيار', 'warning'); return false; }
   const remaining = 5 - aiAttachedFiles.length;
@@ -5389,19 +5719,15 @@ async function askAppAi() {
   const button = $('#aiAskBtn');
   const working = $('#aiWorkingStatus'); const workingText = $('#aiWorkingText');
   if (working) working.hidden = false;
-  if (workingText) workingText.textContent = aiAttachedFiles.length ? 'جارٍ قراءة الملفات واستخراج البيانات…' : 'جارٍ تجهيز إجابة الذكاء الاصطناعي…';
+  if (workingText) workingText.textContent = aiAttachedFiles.length ? 'جارٍ تحليل الملفات ثم الحصر ثم مراجعة الكميات…' : 'جارٍ تجهيز إجابة الذكاء الاصطناعي…';
   if (button) { button.disabled = true; button.classList.add('disabled'); button.setAttribute('aria-busy', 'true'); button.title = 'جارٍ العمل…'; button.innerHTML = '<span class="ai-ring" aria-hidden="true"></span>'; }
   panel.hidden = true; if (fileBox) fileBox.hidden = true;
+  shownTakeoff = null; renderTakeoffView();
   try {
     if (aiAttachedFiles.length && aiAttachedFiles.every(file => /\.(pdf|xls|xlsx|dxf|dwg|png|jpe?g)$/i.test(file.name || '')) && /حصر|كميات|جدول|بنود|استخرج|مقايسة|excel|[إا]كسي?ل|takeoff|quantit|extract|BOQ/i.test(message)) {
-      const saved = await uploadQuantityTakeoff(aiAttachedFiles, true, true);
+      const saved = await uploadQuantityTakeoff(aiAttachedFiles, true, true, input?.value.trim() || '');
       if (!saved) throw new Error('تعذر إنشاء ملف Excel لحصر الكميات من المرفقات');
-      output.textContent = `تم إنشاء ملف حصر الكميات من ${saved.sourceFile?.name || 'المرفق'} (${saved.itemCount || saved.items?.length || 0} بند).${saved.unread?.length ? `\n⚠ لم تتم قراءة: ${saved.unread.join('، ')}. أعد رفع هذا الجزء وحده.` : ''}`;
-      panel.hidden = false;
-      const outputLink = $('#aiOutputFileLink'); const outputName = $('#aiOutputFileName');
-      if (outputLink) { outputLink.href = '#'; outputLink.onclick = event => { event.preventDefault(); downloadQuantityTakeoff(saved.id); }; }
-      if (outputName) outputName.textContent = 'ملف حصر الكميات Excel';
-      if (fileBox) fileBox.hidden = false;
+      showTakeoff(saved);
       await downloadQuantityTakeoff(saved.id);
       aiChatHistory.push({ role: 'user', content: message }, { role: 'model', content: output.textContent });
       aiChatHistory = aiChatHistory.slice(-12);
@@ -5429,6 +5755,16 @@ async function askAppAi() {
     if (working) working.hidden = true;
     if (button) { button.disabled = false; button.classList.remove('disabled'); button.removeAttribute('aria-busy'); button.title = 'إرسال الرسالة'; button.textContent = CURRENT_LANG === 'en' ? 'Send' : 'إرسال'; }
   }
+}
+
+async function saveBlob(blob, filename) {
+  if (window.electronAPI?.saveFile) {
+    const result = await window.electronAPI.saveFile({ title: 'حفظ ملف Excel', defaultPath: filename, data: Array.from(new Uint8Array(await blob.arrayBuffer())), filters: [{ name: 'ملفات Excel (*.xlsx)', extensions: ['xlsx'] }] });
+    if (!result?.success && !result?.canceled) toast(result?.error || 'تعذر حفظ ملف Excel', 'error');
+    return;
+  }
+  const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = filename; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
 async function downloadQuantityTakeoff(id) {
@@ -5465,10 +5801,10 @@ async function deleteQuantityTakeoff(id) {
 /* ===== Reports & Project Financial Analysis ===== */
 const DEFAULT_STRUCTURAL_COMPONENTS = [
   { id: 'c_foundations', name: 'الأساسات والأرضيات والحفر', icon: '🏗️', color: '#4cc9f0', match: 'أساس|اساس|قواعد|حفر|تسوية|دفان|أرضية|ارضية|بلاط أرضي|صبة نظافة|سبيس|شيد|خرسانة أساس|تربة|قاعدة|دك' },
-  { id: 'c_walls',       name: 'الجدران والقواطع والواجهات', icon: '🧱', color: '#f72585', match: 'جدار|جدران|حائط|حوائط|قاطع|قواطع|طوب|بلك|ياجور|بناي|بناء|واجهة|واجهات|سور|حجر' },
-  { id: 'c_roofs',       name: 'الأسقف والكمرات والخرسانات', icon: '🏠', color: '#7209b7', match: 'سقف|أسقف|اسقف|كمرة|كمرات|عمود|أعمدة|اعمدة|صبة سقف|خرسانة مسلحة|بمب|مضخة خرسانة|ردي مكس|خلاطة' },
-  { id: 'c_mep',         name: 'الكهرباء والتمديدات الصحية', icon: '⚡', color: '#f8961e', match: 'كهرباء|اسلاك|أسلاك|مفاتيح|إنارة|انارة|طبلون|صحي|سباكة|مواسير|تصريف|خزان|مضخة|حمام|حمامات|مطبخ|بالوعة|صرف' },
-  { id: 'c_finishing',   name: 'التشطيبات والدهان والتركيبات', icon: '🎨', color: '#43aa8b', match: 'دهان|طلاء|معجون|صبغ|سيراميك|بورسلين|رخام|ابواب|أبواب|نوافذ|شبابيك|جبس|جبسم|الومنيوم|ألومنيوم|درابزين|تشطيب' },
+  { id: 'c_walls',       name: 'الجدران والقواطع والواجهات', icon: '🧱', color: '#f72585', match: 'جدار|جدران|حائط|حوائط|قاطع|قواطع|طوب|بلك|بلوك|ياجور|بناي|بناء|واجهة|واجهات|سور|حجر' },
+  { id: 'c_roofs',       name: 'الأسقف والكمرات والخرسانات', icon: '🏠', color: '#7209b7', match: 'سقف|أسقف|اسقف|كمرة|كمرات|عمود|أعمدة|اعمدة|صبة سقف|خرسان|حديد تسليح|حداد|أسمنت|اسمنت|إسمنت|نجار مسلح|بمب|مضخة خرسانة|ردي مكس|خلاطة' },
+  { id: 'c_mep',         name: 'الكهرباء والتمديدات الصحية', icon: '⚡', color: '#f8961e', match: 'كهرباء|اسلاك|أسلاك|مفاتيح|إنارة|انارة|طبلون|كيبل|كابل|صحي|سباك|مواسير|تصريف|خزان|مضخة|حمام|حمامات|مطبخ|بالوعة' },
+  { id: 'c_finishing',   name: 'التشطيبات والدهان والتركيبات', icon: '🎨', color: '#43aa8b', match: 'دهان|طلاء|معجون|صبغ|سيراميك|بورسل|بلاط|رخام|لياسة|محارة|ابواب|أبواب|نوافذ|شبابيك|جبس|جبسم|الومنيوم|ألومنيوم|درابزين|تشطيب' },
   { id: 'c_general',     name: 'أعمال وبنود عامة وإشراف',    icon: '📌', color: '#64748b', match: '' }
 ];
 
@@ -5485,7 +5821,7 @@ function updateComponentOptions() {
   if (!compSelect) return;
   const curVal = compSelect.value;
   const comps = getStructuralComponents();
-  compSelect.innerHTML = comps.map(c => `<option value="${esc(c.name)}">${c.icon || '📌'} ${esc(c.name)}</option>`).join('') +
+  compSelect.innerHTML = comps.map(c => `<option value="${esc(c.name)}">${esc(c.icon || '📌')} ${esc(c.name)}</option>`).join('') +
     `<option value="مصاريف وإدارة الخزينة">🏦 مصاريف وإدارة الخزينة العامة</option>`;
   if (curVal && (comps.some(c => c.name === curVal) || curVal === 'مصاريف وإدارة الخزينة')) {
     compSelect.value = curVal;
@@ -5499,12 +5835,12 @@ function renderComponentsList() {
   container.innerHTML = comps.map(c => `
     <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;gap:10px">
       <div style="display:flex;align-items:center;gap:10px">
-        <span style="font-size:1.4rem">${c.icon || '📌'}</span>
+        <span style="font-size:1.4rem">${esc(c.icon || '📌')}</span>
         <div>
           <b style="font-size:0.92rem;color:var(--text-white)">${esc(c.name)}</b>
           <div style="display:flex;align-items:center;gap:6px;margin-top:2px">
-            <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${c.color || '#64748b'}"></span>
-            <span class="sub-text" style="font-size:0.75rem">${c.color || '#64748b'}</span>
+            <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${esc(c.color || '#64748b')}"></span>
+            <span class="sub-text" style="font-size:0.75rem">${esc(c.color || '#64748b')}</span>
           </div>
         </div>
       </div>
@@ -5575,13 +5911,16 @@ async function handleAddComponentSubmit(e) {
 
 function classifyStructuralComponent(text) {
   if (!text) return 'أعمال وبنود عامة وإشراف';
-  const str = String(text).toLowerCase();
+  // "صرف راتب" and "سند صرف" are payments, not sewage work (صرف صحي). Marks such as the shadda in بنّاء are ignored.
+  const str = String(text).toLowerCase().replace(/[\u064b-\u0652]/g, '').replace(/صرف(?!\s*صحي)/g, ' ');
   const comps = getStructuralComponents();
 
   for (const c of comps) {
-    if (c.match) {
+    // The word lists of the built-in groups improve with the app, so the saved copy is not used for them.
+    const match = DEFAULT_STRUCTURAL_COMPONENTS.find(item => item.id === c.id)?.match ?? c.match;
+    if (match) {
       try {
-        if (new RegExp(c.match, 'i').test(str)) return c.name;
+        if (new RegExp(match, 'i').test(str)) return c.name;
       } catch {}
     }
     if (str.includes(c.name.toLowerCase())) return c.name;
@@ -5624,7 +5963,7 @@ function getProjectFinancialData(projId) {
   // 1. Purchases
   purchases.forEach(p => {
     const paid = paidOutsideTreasury(p.paid, p.id);
-    const desc = (p.items || []).map(i => i.material).filter(Boolean).join('، ') || p.notes || 'فاتورة مشتريات';
+    const desc = (p.items || []).map(i => i.name || i.material).filter(Boolean).join('، ') || p.notes || 'فاتورة مشتريات';
     const prj = findProject(p.projectId);
     items.push({
       id: 'pur-' + p.id,
@@ -5638,7 +5977,7 @@ function getProjectFinancialData(projId) {
       desc: `فاتورة #${p.number || ''}: ${desc}`,
       byOrSupplier: p.supplier || '—',
       amount: paid,
-      rawText: `${p.supplier || ''} ${p.notes || ''} ${desc}`
+      rawText: `${p.notes || ''} ${desc}`
     });
   });
 
@@ -5659,7 +5998,7 @@ function getProjectFinancialData(projId) {
       desc: `${m.name} (${m.qty} ${m.unit || ''} × ${money(m.price)}) ${m.notes ? '— ' + m.notes : ''}`,
       byOrSupplier: m.supplier || '—',
       amount: tot,
-      rawText: `${m.name} ${m.supplier || ''} ${m.notes || ''}`
+      rawText: `${m.name} ${m.notes || ''}`
     });
   });
 
@@ -5681,7 +6020,7 @@ function getProjectFinancialData(projId) {
       desc: `أجر: ${w.name} (${w.role || 'عامل'}) — ${w.units || 1} ${w.payType === 'daily' ? 'يوم' : w.payType === 'monthly' ? 'شهر' : 'وحدة'}${paid > 0 ? ` (المدفوع نقداً: ${money(paid)})` : ''}`,
       byOrSupplier: w.name,
       amount: amt,
-      rawText: `${w.name} ${w.role || ''} ${w.notes || ''}`
+      rawText: `${w.role || ''} ${w.notes || ''}`
     });
   });
 
@@ -5703,7 +6042,9 @@ function getProjectFinancialData(projId) {
       desc: t.description || t.category || (isIn ? 'إيداع نقدي' : isOwner ? 'سحب شخصي للمالك' : 'مصروف خزينة'),
       byOrSupplier: t.by || (isOwner ? 'المالك' : 'الخزينة'),
       amount: amt,
-      rawText: `${t.category || ''} ${t.description || ''} ${t.by || ''}`
+      workerId: t.workerId,
+      // A salary belongs to the kind of work the worker does.
+      rawText: t.workerId ? state.workers.find(w => w.id === t.workerId)?.role || '' : `${t.category || ''} ${t.description || ''}`
     });
   });
 
@@ -5732,7 +6073,7 @@ function getProjectFinancialData(projId) {
     'فواتير ومشتريات الموقع': { icon: '🧾', color: '#2a9d8f', amount: 0, count: 0 },
     'صيانة وآليات ومعدات': { icon: '🛠️', color: '#9d4edd', amount: 0, count: 0 },
     'مسحوبات المالك الشخصية': { icon: '👑', color: '#ffd166', amount: 0, count: 0 },
-    'مصاريف موقع وعامة': { icon: '⬁', color: '#94a3b8', amount: 0, count: 0 }
+    'مصاريف موقع وعامة': { icon: '🔧', color: '#94a3b8', amount: 0, count: 0 }
   };
 
   // Structural Component Buckets (dynamically generated from configured components)
@@ -5762,7 +6103,7 @@ function getProjectFinancialData(projId) {
     }
 
     let expKey = 'مصاريف موقع وعامة';
-    if (item.source === 'worker' || item.category.includes('أجور')) expKey = 'أجور ومستحقات العمال';
+    if (isWage(item)) expKey = 'أجور ومستحقات العمال';
     else if (item.source === 'material' || item.category.includes('مواد') || item.category.includes('توريد')) expKey = 'المواد والتوريدات';
     else if (/(نقل|شحن|توصيل|ديزل|وقود|بنزين|مشوار)/.test(item.rawText)) expKey = 'النقل والمواصلات والوقود';
     else if (item.source === 'purchase' || item.category.includes('مشتريات')) expKey = 'فواتير ومشتريات الموقع';
@@ -5775,7 +6116,7 @@ function getProjectFinancialData(projId) {
     item.assignedExpenseType = expKey;
 
     let finalStructKey = comps[comps.length - 1]?.name || 'أعمال وبنود عامة وإشراف';
-    if (!item.projectId || item.category.includes('خزينة') || item.category.includes('إدارية') || item.category.includes('سند صرف')) {
+    if (!item.projectId || item.category.includes('خزينة') || item.category.includes('إدارية')) {
       finalStructKey = 'مصاريف وإدارة الخزينة العامة';
     } else {
       // 1. Check direct category match first
@@ -5830,11 +6171,11 @@ function renderFinancialReport() {
     return `
       <div class="cost-item">
         <div class="cost-item-top">
-          <span>${v.icon} ${k}</span>
-          <b style="color:${v.color}">${money(v.amount)}</b>
+          <span>${v.icon} ${esc(k)}</span>
+          <b style="color:${esc(v.color)}">${money(v.amount)}</b>
         </div>
         <div class="cost-bar-wrap">
-          <div class="cost-bar-fill" style="width:${Math.min(pct, 100)}%;background:${v.color}"></div>
+          <div class="cost-bar-fill" style="width:${Math.min(pct, 100)}%;background:${esc(v.color)}"></div>
         </div>
         <div class="cost-item-sub">
           <span>${v.count} حركة / صرفية</span>
@@ -5849,9 +6190,9 @@ function renderFinancialReport() {
     return `
       <div class="cost-item">
         <div class="cost-item-top">
-          <span>${v.icon || '📌'} ${k}</span>
+          <span>${esc(v.icon || '📌')} ${esc(k)}</span>
           <div style="display:flex;align-items:center;gap:6px">
-            <b style="color:${v.color}">${money(v.amount)}</b>
+            <b style="color:${esc(v.color)}">${money(v.amount)}</b>
             <button class="btn btn-sm btn-ghost" data-add-comp-cost="${esc(k)}" title="➕ إضافة صرفية لهذا البند" style="padding:2px 8px;font-size:0.75rem;border-color:var(--border);border-radius:6px">
               <svg class="ic ic-sm"><use href="#i-plus"/></svg> إضافة
             </button>
@@ -5863,7 +6204,7 @@ function renderFinancialReport() {
           </div>
         </div>
         <div class="cost-bar-wrap">
-          <div class="cost-bar-fill" style="width:${Math.min(pct, 100)}%;background:${v.color}"></div>
+          <div class="cost-bar-fill" style="width:${Math.min(pct, 100)}%;background:${esc(v.color)}"></div>
         </div>
         <div class="cost-item-sub">
           <span>${v.count} بند مرتبط</span>
@@ -5882,16 +6223,16 @@ function renderFinancialReport() {
 
   const tableRows = filteredItems.length ? filteredItems.slice(0, 300).map(it => {
     let actionBtn = '';
-    if (it.source === 'treasury') {
+    if (it.source === 'treasury' && hasPermission('editTreasury')) {
       actionBtn = `
         <button class="icon-btn" data-action="edit-comp-cost" data-id="${it.id}" aria-label="تعديل"><svg class="ic ic-sm"><use href="#i-pen"/></svg></button>
         <button class="icon-btn danger" data-action="del-comp-cost" data-id="${it.id}" aria-label="حذف"><svg class="ic ic-sm"><use href="#i-trash"/></svg></button>
       `;
-    } else if (it.source === 'material') {
+    } else if (it.source === 'material' && hasPermission('editMaterials')) {
       actionBtn = `<button class="icon-btn" data-action="edit-material" data-id="${it.sourceId}" title="تعديل في المواد"><svg class="ic ic-sm"><use href="#i-pen"/></svg></button>`;
-    } else if (it.source === 'purchase') {
+    } else if (it.source === 'purchase' && hasPermission('editPurchases')) {
       actionBtn = `<button class="icon-btn" data-action="edit-purchase" data-id="${it.sourceId}" title="تعديل الفاتورة"><svg class="ic ic-sm"><use href="#i-pen"/></svg></button>`;
-    } else if (it.source === 'worker') {
+    } else if (it.source === 'worker' && hasPermission('editWorkers')) {
       actionBtn = `<button class="icon-btn" data-action="edit-worker" data-id="${it.sourceId}" title="تعديل العامل"><svg class="ic ic-sm"><use href="#i-pen"/></svg></button>`;
     }
 
@@ -5899,7 +6240,7 @@ function renderFinancialReport() {
     const isIn = it.type === 'in';
 
     const typeBadge = isIn
-      ? '<span class="badge ok">⬇ وارد / إيداع</span>'
+      ? '<span class="badge ok">وارد / إيداع</span>'
       : isOwner
       ? '<span class="badge owner">👑 سحب شخصي</span>'
       : `<span class="badge credit">${esc(it.assignedExpenseType)}</span>`;
@@ -5912,7 +6253,7 @@ function renderFinancialReport() {
 
     return `
       <tr>
-        <td class="num">${fmtDateTime(it.date)}</td>
+        <td class="num">${fmtDate(it.date)}</td>
         <td>${typeBadge}</td>
         <td><span class="badge ok">${esc(it.assignedComponent)}</span></td>
         ${(isAll || isGeneral) ? `<td class="wrap"><b>${esc(it.projectName)}</b></td>` : ''}
@@ -5970,7 +6311,7 @@ function renderFinancialReport() {
         <div class="panel-head" style="flex-wrap:wrap;gap:8px">
           <h3 style="flex:1;min-width:180px">🏗️ توزيع المصروفات حسب الجزء الإنشائي والخزينة</h3>
           <button class="btn btn-sm btn-gold" id="btnOpenManageComponents" title="إدارة وإضافة وحذف البنود والتصنيفات الإنشائية">
-            <svg class="ic ic-sm"><use href="#i-plus"/></svg> ➕ تصنيف / بند جديد
+            <svg class="ic ic-sm"><use href="#i-plus"/></svg> تصنيف / بند جديد
           </button>
         </div>
         <div class="panel-body">
@@ -5989,9 +6330,9 @@ function renderFinancialReport() {
           <button class="btn btn-sm ${rptFilter === 'out' ? 'btn-gold' : 'btn-ghost'}" data-rpt-filter="out">📤 المصروفات (${items.filter(i=>i.type==='out'||i.type==='owner').length})</button>
           <button class="btn btn-sm ${rptFilter === 'in' ? 'btn-gold' : 'btn-ghost'}" data-rpt-filter="in">📥 الواردات (${items.filter(i=>i.type==='in').length})</button>
         </div>
-        <button class="btn btn-gold btn-sm" id="btnTableAddComponentCost"><svg class="ic ic-sm"><use href="#i-plus"/></svg> ➕ تسجيل حركة / صرفية</button>
+        <button class="btn btn-gold btn-sm" id="btnTableAddComponentCost"><svg class="ic ic-sm"><use href="#i-plus"/></svg> تسجيل حركة / صرفية</button>
       </div>
-      <div class="table-wrap" style="max-height:420px">
+      <div class="table-wrap report-table" style="max-height:min(560px,70vh)">
         <table>
           <thead>
             <tr>
@@ -6005,13 +6346,14 @@ function renderFinancialReport() {
               <th>إجراءات</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody id="rptRows" class="phone-cards">
             ${tableRows}
           </tbody>
         </table>
       </div>
     </div>
   `;
+  labelCards($('#rptRows'));
 }
 
 function openComponentCostForm(componentKey = null, item = null) {
@@ -6069,7 +6411,7 @@ function openComponentCostForm(componentKey = null, item = null) {
   }
 
   $('#ccAmount').value = item?.amount || '';
-  $('#ccDate').value = item?.date ? (item.date.includes('T') ? item.date.slice(0, 10) : item.date) : todayStr();
+  $('#ccDate').value = item?.date ? (item.date.includes('T') ? item.date.slice(0, 10) : item.date) : dateStamp();
   $('#ccDesc').value = item?.desc || '';
   $('#ccBy').value = item?.byOrSupplier || currentUser()?.name || '';
 
@@ -6088,7 +6430,7 @@ async function handleComponentCostSubmit(e) {
   const amount = toNumber($('#ccAmount').value);
   if (amount <= 0) return toast('أدخل مبلغًا صحيحًا', 'error');
 
-  const date = $('#ccDate').value || todayStr();
+  const date = $('#ccDate').value || dateStamp();
   const desc = $('#ccDesc').value.trim();
   const by = $('#ccBy').value.trim() || currentUser()?.name || '';
 
@@ -6240,7 +6582,7 @@ function printFinancialReport(customProjId = null, previewOnly = false) {
     const amt = catTotals[c.key] || 0;
     return `
       <tr style="background:#FFF">
-        <td style="padding:5px 8px;border:1px solid #78716C;font-weight:700">${c.name}</td>
+        <td style="padding:5px 8px;border:1px solid #78716C;font-weight:700">${esc(c.name)}</td>
         <td style="padding:5px 8px;border:1px solid #78716C;text-align:center">${money(amt)}</td>
         <td style="padding:5px 8px;border:1px solid #78716C;text-align:center;font-weight:700">${money(amt)}</td>
       </tr>
@@ -6262,7 +6604,7 @@ function printFinancialReport(customProjId = null, previewOnly = false) {
   if (expenseItems.length) {
     detailRows = expenseItems.slice(0, 100).map(it => `
       <tr style="background:#FFF">
-        <td style="padding:4px 6px;border:1px solid #78716C;text-align:center">${fmtDateTime(it.date).slice(5)}</td>
+        <td style="padding:4px 6px;border:1px solid #78716C;text-align:center">${fmtDate(it.date)}</td>
         <td style="padding:4px 6px;border:1px solid #78716C">${esc(it.assignedComponent || it.category)}</td>
         <td style="padding:4px 6px;border:1px solid #78716C">${esc(it.desc)}</td>
         <td style="padding:4px 6px;border:1px solid #78716C">${esc(it.byOrSupplier || '—')}</td>
@@ -6293,8 +6635,8 @@ function printFinancialReport(customProjId = null, previewOnly = false) {
               <div><b>تاريخ التقرير:</b> ${todayStr()}</div>
             </td>
             <td colspan="2" style="padding:6px 10px;border:1px solid #78716C;text-align:start;vertical-align:top">
-              <div><b>الحالة الإنشائية:</b> ${esc(projectStatus)}${hasBudget && budgetUsedPct > 0 ? ` - ${fmtNum(Math.min(budgetUsedPct, 100))}% مكتمل تقريبياً` : ''}</div>
-              <div><b>الحالة التقارير:</b> معتمد ومطابق للقيود</div>
+              <div><b>الحالة الإنشائية:</b> ${esc(projectStatus)}${hasBudget && budgetUsedPct > 0 ? ` — صُرف ${fmtNum(budgetUsedPct)}% من الميزانية` : ''}</div>
+              <div><b>المصدر:</b> الحركات المسجلة في المنظومة</div>
             </td>
           </tr>
 
@@ -6392,7 +6734,7 @@ function printFinancialReport(customProjId = null, previewOnly = false) {
             ROYAL DAM FOR CONTRACTING & REAL ESTATE INVESTMENT
           </div>
           <div style="font-size:0.65rem;font-weight:800;color:#15803D;margin-top:3px">
-            ✓ تقرير مالي معتمد ومطابق للقيود المحاسبية
+            تقرير مستخرج من الحركات المسجلة في المنظومة، يُعتمد بعد التوقيع
           </div>
         </div>
 
@@ -6422,10 +6764,10 @@ function exportFinancialReportExcel() {
   const title = isAll ? 'كافة العمليات والمشاريع' : isGeneral ? 'الخزينة العامة والمصروفات الإدارية' : (project?.name || 'مشروع');
 
   const expRows = Object.entries(expTypeBuckets).map(([k, v]) => `
-    <tr><td>نوع الصرف</td><td>${k}</td><td>${v.amount}</td><td>${v.count}</td><td>${totalExpenses > 0 ? fmtNum((v.amount/totalExpenses)*100) : 0}%</td></tr>`).join('');
+    <tr><td>نوع الصرف</td><td>${esc(k)}</td><td>${v.amount}</td><td>${v.count}</td><td>${totalExpenses > 0 ? fmtNum((v.amount/totalExpenses)*100) : 0}%</td></tr>`).join('');
 
   const structRows = Object.entries(structBuckets).map(([k, v]) => `
-    <tr><td>الجزء الإنشائي</td><td>${k}</td><td>${v.amount}</td><td>${v.count}</td><td>${totalExpenses > 0 ? fmtNum((v.amount/totalExpenses)*100) : 0}%</td></tr>`).join('');
+    <tr><td>الجزء الإنشائي</td><td>${esc(k)}</td><td>${v.amount}</td><td>${v.count}</td><td>${totalExpenses > 0 ? fmtNum((v.amount/totalExpenses)*100) : 0}%</td></tr>`).join('');
 
   const itemRows = items.map(it => {
     const isOut = it.type === 'out' || it.type === 'owner';
@@ -6498,7 +6840,7 @@ async function populatePrintersList() {
       const printers = await window.electronAPI.getPrinters();
       if (printers && printers.length > 0) {
         printerSelect.innerHTML = printers.map(p => 
-          `<option value="${p.name}" ${p.isDefault ? 'selected' : ''}>${p.isDefault ? '★ (الافتراضية) ' : ''}${p.name}</option>`
+          `<option value="${esc(p.name)}" ${p.isDefault ? 'selected' : ''}>${p.isDefault ? '★ (الافتراضية) ' : ''}${p.name}</option>`
         ).join('');
         if (printerBox) printerBox.style.display = 'inline-flex';
         return;
@@ -6572,6 +6914,50 @@ function renderReports() {
   renderFinancialReport();
 }
 
+/* ===== كشف حساب عامل أو مورد ===== */
+function openStatement(title, name, detail, tables, totals) {
+  const table = ({ caption, heads, rows }) => rows.length ? `
+      <h4 class="statement-title">${caption}</h4>
+      <div class="statement-wrap"><table class="statement"><thead><tr>${heads.map(head => `<th>${head}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(row => `<tr>${row.map(cell => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  $('#voucherModal h3').textContent = title;
+  $('#voucherPaper').innerHTML = `
+    <div class="paper">
+      <div class="paper-head">
+        <div class="paper-brand"><svg><use href="#i-emblem"/></svg>
+          <div><div class="paper-company">${esc(state.settings.companyName)}</div><div class="paper-sub">${title}</div></div>
+        </div>
+        <div class="paper-date">${todayStr()}</div>
+      </div>
+      <div class="paper-info"><div><span>الاسم:</span> <b>${esc(name)}</b></div>${detail ? `<div>${esc(detail)}</div>` : ''}</div>
+      <div style="padding:6px 24px 0">${tables.map(table).join('') || '<p style="padding:12px 0">لا توجد حركات مسجلة.</p>'}</div>
+      <div class="paper-totals">${totals.map(([label, amount], index) => `<div class="pt-row${index === totals.length - 1 ? ' pt-final' : ''}"><span>${label}</span><b>${money(amount)}</b></div>`).join('')}</div>
+      <div class="paper-foot">حسب السجلات في المنظومة بتاريخ ${todayStr()}</div>
+    </div>`;
+  openModal('voucherModal');
+}
+function openWorkerStatement(id) {
+  const worker = state.workers.find(w => w.id === id); if (!worker) return;
+  const payments = state.treasury.filter(t => t.type === 'out' && (t.workerId === id || t.sourceId === id)).sort((a, b) => new Date(a.date) - new Date(b.date));
+  const rows = payments.map(t => [fmtDate(t.date), t.description || t.category, money(t.amount)]);
+  const earlier = paidOutsideTreasury(worker.totalPaid, id);
+  if (earlier) rows.unshift(['—', 'مدفوع سابقًا دون حركة في الخزينة', money(earlier)]);
+  const due = computeWorkerDue(worker), paid = toNumber(worker.totalPaid);
+  const monthly = worker.payType === 'monthly';
+  openStatement('كشف حساب عامل', worker.name, [worker.role, findProject(worker.projectId)?.name, `${fmtNum(worker.units)} ${monthly ? 'شهر' : 'يوم'} × ${money(worker.pay)}`].filter(Boolean).join(' — '),
+    [{ caption: 'الدفعات', heads: ['التاريخ', 'البيان', 'المبلغ'], rows }], [['المستحق', due], ['المدفوع', paid], paid > due ? ['مدفوع بالزيادة', paid - due] : ['المتبقي له', due - paid]]);
+}
+function openSupplierStatement(supplier) {
+  const same = value => String(value || '').trim() === String(supplier || '').trim();
+  const byDate = (a, b) => new Date(a.date) - new Date(b.date);
+  const invoices = state.purchases.filter(p => same(p.supplier)).sort(byDate), deliveries = state.materials.filter(m => same(m.supplier) && !m.catalogOnly).sort(byDate);
+  const total = invoices.reduce((s, p) => s + toNumber(p.total), 0), paid = invoices.reduce((s, p) => s + toNumber(p.paid), 0);
+  openStatement('كشف حساب مورد', supplier, '', [
+    { caption: 'الفواتير', heads: ['التاريخ', 'رقم الفاتورة', 'المشروع', 'الإجمالي', 'المدفوع', 'المتبقي'], rows: invoices.map(p => [fmtDate(p.date), p.number, findProject(p.projectId)?.name || '—', money(p.total), money(p.paid), money(toNumber(p.total) - toNumber(p.paid))]) },
+    { caption: 'توريدات المواد (محسوبة كمصروف مدفوع)', heads: ['التاريخ', 'المادة', 'الكمية', 'المشروع', 'القيمة'], rows: deliveries.map(m => [fmtDate(m.date), m.name, `${fmtNum(m.qty)} ${m.unit || ''}`, findProject(m.projectId || m.siteId)?.name || '—', money(computeMaterialTotal(m))]) },
+  ], [['إجمالي الفواتير', total], ['المدفوع', paid], ['المتبقي للمورد', total - paid]]);
+}
+
 async function generateVoucher() {
   const type = $('#voucherType').value;
   const amount = toNumber($('#voucherAmount').value);
@@ -6607,7 +6993,8 @@ async function generateVoucher() {
     renderDashboard();
     toast(type === 'صرف' ? 'تم إصدار سند الصرف وخصم المبلغ من الخزينة بنجاح 🏦' : 'تم إصدار سند القبض وإيداع المبلغ في الخزينة بنجاح 🏦');
   } catch (err) {
-    toast('تعذر تسجيل السند في الخزينة: ' + (err.message || err), 'error');
+    // A printed voucher without a treasury entry would be money nobody can trace.
+    return toast('لم يصدر السند لأنه لم يُسجل في الخزينة: ' + (err.message || err), 'error');
   }
 
   const html = `
@@ -6635,6 +7022,7 @@ async function generateVoucher() {
         </div>
       </div>
     </div>`;
+  $('#voucherModal h3').textContent = 'السند';
   $('#voucherPaper').innerHTML = html;
   openModal('voucherModal');
   $('#voucherAmount').value = 0;
@@ -6820,11 +7208,17 @@ function applyTheme() {
    على مطابقة النص العربي مباشرة — هذا يعمل جيداً كمرحلة أولى بدون كسر أي شيء. */
 let CURRENT_LANG = 'ar';
 const I18N_DICT = {
+  'عرض المزيد': 'Show more',
+  'كشف حساب': 'Account statement', 'كشف حساب عامل': 'Worker statement', 'كشف حساب مورد': 'Supplier statement', 'الدفعات': 'Payments', 'المتبقي له': 'Still owed', 'المتبقي للمورد': 'Owed to supplier', 'إجمالي الفواتير': 'Invoice total', 'رقم الفاتورة': 'Invoice no.', 'القيمة': 'Value', 'مدفوع بالزيادة': 'Overpaid',
+  "أجور لم تُصرف": "Unpaid wages", "المتبقي للعمال": "Still owed to workers", "يحتاج انتباهك": "Needs your attention", "للموردين": "Owed to suppliers", "للعمال": "Owed to workers", "فاتورة غير مسددة بالكامل": "invoices not fully paid", "عامل له مستحقات لم تُصرف": "workers with unpaid wages", "الوارد والمنصرف — آخر 6 أشهر": "Money in and out — last 6 months", "منصرف": "Out", "الصافي": "Net", "الشهر": "Month", "غير مسددة": "Unpaid", "مستحق": "Due", "حركة": "entries", "تفصيل المصروفات والمسحوبات:": "Where money went:", "تفصيل مصادر الإيرادات:": "Where money came from:", "توريدات مواد": "Materials", "مشتريات عامة": "Purchases", "شراء": "Purchase", "فاتورة مشتريات": "Purchase invoice", "سجل مرتبط": "Linked record", "توريد مادة": "Material", "توريدات المواد": "Materials", "مركز عمليات الخزينة والمشاريع": "Treasury and projects", "كافة المشاريع والعمليات (شامل)": "All projects and operations", "توريد مسجل": "deliveries", "دفعات واردة": "payments in", "مدفوع": "Paid", "تفاصيل الحركة المالية": "Entry details", "بحث في الحركات...": "Search entries...", "توريد": "deliveries", "بحث في المواد والموردين...": "Search materials and suppliers...", "جارٍ العمل…": "Working…", "عدد": "No.", "كجم": "kg", "تنزيل الملف": "Download file", "مثال: 3.20": "e.g. 3.20", "مثال: سمك خرسانة النظافة 10 سم. أضف هالك 5% للبلاط.": "e.g. Blinding concrete is 10 cm thick. Add 5% waste for tiles.", "مثال: مباني حوائط": "e.g. wall masonry", "حذف السعر": "Remove price", "التقرير المالي": "Financial report", "إضافة تكلفة": "Add cost", "الميزانية المعتمدة": "Approved budget", "إجمالي ميزانيات المشاريع": "Total project budgets", "حركة منصرفة": "entries out", "حركة واردة ومستخلصات": "entries in", "توزيع المصروفات والمسحوبات": "Expenses by type", "أجور ومستحقات العمال": "Worker wages", "حركة / صرفية": "entries", "من إجمالي المنصرف": "of total spending", "النقل والمواصلات والوقود": "Transport and fuel", "فواتير ومشتريات الموقع": "Site invoices and purchases", "صيانة وآليات ومعدات": "Maintenance and equipment", "مسحوبات المالك الشخصية": "Owner withdrawals", "مصاريف موقع وعامة": "Site and general costs", "الأساسات والأرضيات والحفر": "Foundations, floors and excavation", "بند مرتبط": "linked items", "من تكلفة المشروع": "of project cost", "الجدران والقواطع والواجهات": "Walls, partitions and facades", "الأسقف والكمرات والخرسانات": "Slabs, beams and concrete", "الكهرباء والتمديدات الصحية": "Electrical and plumbing", "التشطيبات والدهان والتركيبات": "Finishes, paint and fittings", "أعمال وبنود عامة وإشراف": "General works and supervision", "سجل الحركات والتكاليف المفصل (كافة العمليات والمشاريع (إجمالي شامل))": "Detailed entries (all projects)", "إيداعات ومقبوضات نقدية": "Deposits and receipts", "الاسم/الجهة": "Name / party", "إدارة وإضافة وحذف البنود والتصنيفات الإنشائية": "Manage cost categories", "إضافة صرفية لهذا البند": "Add a cost to this category", "حذف هذا التصنيف الإنشائي": "Delete this category", "تعديل الفاتورة": "Edit invoice", "تعديل في المواد": "Edit material", "تعديل العامل": "Edit worker", "داكن (Dark)": "Dark", "تحديث المنظومة": "App update", "تحقق من أحدث إصدار وثبّته مع الحفاظ على بياناتك": "Check for the newest version and install it. Your data is kept.", "جاهز للتحقق": "Ready to check", "الإصدار المثبت": "Installed version", "أحدث إصدار": "Newest version", "غير معروف": "Unknown", "اضغط «تحقق من التحديثات» للبحث عن إصدار جديد.": "Press \"Check for updates\" to look for a new version.", "تحقق من التحديثات": "Check for updates", "تحديث الآن": "Update now", "سجل جميع الإصدارات": "Version history", "كل الإصدارات المنشورة وتاريخ صدورها": "All published versions and their dates", "تحديث السجل": "Refresh list", "ميزة سجل الإصدارات غير متاحة في هذه النسخة": "Version history is not available here", "تحقق من الاتصال بالإنترنت وحاول تحديث السجل مرة أخرى.": "Check the internet connection and refresh the list.", "الخادم وحماية البيانات": "Server and data safety", "معلومات الاتصال ومكان حفظ بيانات الشركة على هذا الجهاز": "Connection details and where company data is kept on this device", "جارٍ القراءة...": "Reading...", "وضع التشغيل": "Mode", "عنوان API المحلي": "Local API address", "مجلد البيانات": "Data folder", "مجلد النسخ الاحتياطية": "Backup folder", "عناوين الوصول من أجهزة أخرى على نفس الشبكة": "Addresses for other devices on the same network", "العنوان العام المهيأ": "Public address", "حساب سالم محمي ولا يمكن تغيير الاسم": "Salem's account is protected; the name cannot be changed", "اتركه فارغاً إن لم ترغب بالتغيير": "Leave empty to keep it", "مستخدم": "user(s)", "مالك": "Owner", "محاسب": "Accountant", "مدير": "Manager", "مشاهد": "Viewer", "حساب سالم محمي": "Protected account", "لوحة المالك": "Owner panel", "مراقبة الجلسات وإدارة وصول المستخدمين من حساب سالم الإداري فقط.": "Watch sessions and manage user access. Salem's admin account only.", "الخادم المحلي يعمل": "Local server running", "إنهاء جلسات الآخرين": "Sign out everyone else", "قاعدة البيانات:": "Database:", "التخزين المحلي": "Local storage", "· آخر مزامنة: لا توجد حركة": "· Last sync: none", "المستخدمون المتصلون": "Users online", "إجمالي الحسابات": "Accounts", "الحسابات المعلقة": "Suspended accounts", "عمليات بانتظار المزامنة": "Waiting to sync", "حالة الخادم": "Server status", "مدة التشغيل": "Running for", "دقيقة": "minutes", "قاعدة البيانات": "Database", "آخر مزامنة": "Last sync", "لا توجد حركة": "None", "طلبات الانتظار": "Waiting requests", "فحص المستخدمين": "Users checked", "المستخدمون والجلسات الحالية": "Users and sessions", "آخر فحص": "Last check", "كل الحسابات": "All accounts", "المتصلون الآن": "Online now", "غير المتصلين": "Offline", "المعلقون": "Suspended", "آخر نشاط": "Last activity", "الأجهزة": "Devices", "الإجراء": "Action", "غير متصل": "Offline", "تفاصيل": "Details", "تعليق الحساب": "Suspend", "تعديل / كلمة المرور": "Edit / password", "متصل": "Online", "احفظ نسخة على فلاش أو قرص خارجي. الاستعادة تستبدل المشاريع والمشتريات والعمال والمواد والخزينة والإعدادات، ولا تغيّر الحسابات.": "Keep a copy on a USB or external drive. Restoring replaces projects, purchases, workers, materials, treasury and settings. Accounts are not changed.", "تنزيل نسخة احتياطية": "Download backup", "استعادة من ملف": "Restore from file", "سجل النشاط": "Activity log", "آخر 100 عملية": "Last 100 actions", "العملية": "Action", "العنصر": "Item", "ابحث بالاسم أو اسم المستخدم...": "Search by name or username...", "تواصل معنا في أي وقت": "Contact us any time", "مراسلة البريد الإلكتروني المباشر": "Send an email", "تواصل واتساب المباشر": "WhatsApp", "مواد وتوريدات": "Materials", "أجور عمال ومصنعيات": "Wages", "فواتير مشتريات": "Purchase invoices", "نقل ووقود وآليات": "Transport, fuel and machinery", "صيانة ومعدات": "Maintenance and equipment", "مصاريف موقع عامة": "General site costs", "مصاريف عامة وإدارية": "General and admin costs", "إيداعات ومقبوضات عامة": "General deposits", "مثال: سحب نقدي للموقع، شراء أسمنت، صبة سقف، إيداع دفعة عميل...": "e.g. site cash, cement, slab pour, client payment...", "اسم العامل أو المقاول أو المورد أو المسؤول": "Worker, contractor, supplier or person in charge", "الأيقونة": "Icon", "رافعة / إنشاءات": "Crane / construction", "طوب / جدران": "Bricks / walls", "مبنى / أسقف": "Building / roofs", "دهان وتشطيبات": "Paint and finishes", "نوافذ وزجاج": "Windows and glass", "أخشاب وسقالات": "Wood and scaffolding", "نقل ولوجستيات": "Transport", "حدائق وموقع خارجي": "Outdoor works", "ديكورات وإضاءة": "Decor and lighting", "مساحة وهندسة": "Survey and engineering", "عام ومتنوع": "General", "البنود والتصنيفات الحالية": "Current categories", "مثال: أعمال العزل والأسطح، أبواب وشبابيك، ديكورات...": "e.g. waterproofing, doors and windows, decor...", "مادة جديدة...": "New material...", "إضافة مادة جديدة مباشرة (بدون مغادرة الفاتورة)": "Add a new material without leaving the invoice", "اكتب اسم المادة للبحث...": "Type a material name...", "اسم المورد أو الشركة": "Supplier or company", "مثال: أسمنت، حديد 12مم، رمل...": "e.g. cement, 12 mm steel, sand...", "ملاحظات وتفاصيل التوريد": "Delivery notes", "تفعيل فترة تجريبية للمستخدم (حساب تجريبي مؤقت)": "Trial account (temporary)", "تاريخ ووقت محدد": "Specific date and time", "كلمة المرور...": "Password...", "اختياري...": "Optional...", "هذه الصلاحيات تُطبَّق فوق صلاحيات الدور الافتراضية. فعّل أو ألغِ أي صلاحية بعينها لهذا المستخدم فقط، أو اضغط \"إعادة لصلاحيات الدور\" لإلغاء كل الاستثناءات.": "These apply on top of the role. Switch any of them on or off for this user only, or reset to the role's permissions.", "يتوفر تحديث جديد": "Update available", "مراسلة الدعم الفني": "Contact support", "طباعة التقرير المالي للمشروع": "Print the project's financial report", "لا يوجد شيء عاجل. كل الفواتير والأجور مسددة، والمشاريع ضمن ميزانياتها.": "Nothing urgent. All invoices and wages are paid and projects are within budget.", "كلمة مرورك سهلة التخمين": "Your password is easy to guess", "أي شخص على نفس الشبكة يستطيع الدخول بحسابك. غيّرها الآن.": "Anyone on the same network could sign in as you. Change it now.", "المصروفات أكبر من الواردات المسجلة": "Expenses are higher than recorded income", "رصيد الخزينة بالسالب": "Treasury is negative", "رواتب عمال": "Worker salaries",
+  'إعدادات الحصر: الأسعار والقواعد': 'Takeoff setup: prices and rules', 'ارتفاع الحوائط (متر)': 'Wall height (m)', 'ارتفاع الأبواب (متر)': 'Door height (m)', 'ارتفاع الشبابيك (متر)': 'Window height (m)', 'لحساب المباني فوق الفتحات وخصم الشبابيك من اللياسة': 'Adds the masonry above openings and takes windows off the plaster', 'تحليل الملف والفحوصات': 'File analysis and checks', 'جارٍ تحليل الملفات ثم الحصر ثم مراجعة الكميات…': 'Analysing the files, measuring, then checking the quantities…', 'قواعد ثابتة للذكاء الاصطناعي': 'Standing rules for the AI', 'قائمة الأسعار': 'Price list', 'سعر جديد': 'New price', 'حفظ الإعدادات': 'Save setup', 'كل التصنيفات': 'All categories', 'بحث في البنود...': 'Search items...', 'اسم البند': 'Item name', 'غير مضبوطة': 'Not set', 'يُستخدم مع ملفات AutoCAD لحساب المباني واللياسة والدهان': 'Used with AutoCAD files for masonry, plaster and paint', 'تُضاف إلى كل حصر، كأنك كتبتها في كل مرة': 'Added to every takeoff, as if you typed it each time', 'يوضع السعر على كل بند يحتوي اسمه على كل كلمات الاسم هنا وبنفس الوحدة.': 'The price goes on every item that contains all these words and has the same unit.',
+  'إضافة عامل للمشروع': 'Add worker to project', 'توريد مادة للمشروع': 'Add material to project', 'حركة نقدية': 'Cash entry', 'طباعة عبر النظام': 'System print', 'فتح كـ PDF ومعاينة': 'Open as PDF', 'حفظ كملف PDF': 'Save as PDF', 'تصنيف / بند جديد': 'New category', 'رصيد المشروع بالخزينة': 'Project balance in treasury',
+  'استعادة': 'Restore', 'بعد المصروفات ومسحوبات المالك': 'After expenses and owner withdrawals', 'التقرير': 'Report', 'تنزيل التحديث': 'Download update', 'إضافة تكلفة لبند (جدران/سقف/أرضية)': 'Add Cost to Item (Walls/Slab/Floor)',
   'حصر الكميات': 'Quantity Takeoff', 'حصر الكميات بالذكاء الاصطناعي': 'AI Quantity Takeoff',
   'رفع ملف للحصر بالذكاء الاصطناعي': 'Upload file for AI takeoff', 'إرسال الرسالة': 'Send message',
   'طلبك (اختياري مع الملفات)': 'Your request (optional with files)', 'طلبك للذكاء الاصطناعي': 'Your request to the AI', 'اختيار الملفات': 'Choose files', 'ملف حصر الكميات Excel': 'Quantity takeoff Excel file',
   'اسحب ملفات Excel أو PDF هنا، أو اضغط للاختيار': 'Drop Excel or PDF files here, or click to choose', 'إرسال': 'Send',
-  'يدعم أيضًا الصور و DXF — حتى 5 ملفات، 20 ميجابايت لكل ملف': 'Images and DXF also work — up to 5 files, 20 MB each',
+  'يدعم أيضًا AutoCAD (DWG و DXF) والصور — حتى 5 ملفات، 100 ميجابايت لكل ملف': 'AutoCAD (DWG, DXF) and images also work — up to 5 files, 100 MB each',
   'الملفات الكبيرة قد تستغرق عدة دقائق. لا تغلق البرنامج.': 'Large files can take several minutes. Keep the app open.', 'ملفات الحصر السابقة': 'Previous takeoffs', 'نتيجة الذكاء الاصطناعي': 'AI result',
   'عدد البنود': 'Items', 'تاريخ المعالجة': 'Processed', 'إجراء': 'Action', 'الملف': 'File', 'تنزيل Excel': 'Download Excel',
   'رفع ملف PDF أو Excel أو صورة مخطط، وسيتم استخراج البنود والكميات وإرجاعها كملف Excel.': 'Upload a PDF, Excel sheet, or drawing image to extract quantities and download them as an Excel file.',
@@ -7060,6 +7454,20 @@ function translateString(str, toLang) {
     return str.replace(s, dict[numMatch[1].trim()] + ' ' + numMatch[2]);
   }
 
+  // Phrases built around numbers and names: "9 فاتورة", "مدفوع: 600 | مستحق: 1,800", "الكل (46)".
+  if (toLang === 'en') {
+    const part = text => { const done = translateString(text, 'en'); return done === text ? null : done; };
+    if (s.includes(' | ')) return str.replace(s, () => s.split(' | ').map(piece => translateString(piece, 'en')).join(' | '));
+    const counted = s.match(/^(\D{0,3}[\d,.]+%?)\s+(\D.*)$/);
+    if (counted && part(counted[2])) return str.replace(s, () => `${counted[1]} ${part(counted[2])}`);
+    const bracket = s.match(/^(.+?)\s*(\([\d,]+\))$/);
+    if (bracket && part(bracket[1])) return str.replace(s, () => `${part(bracket[1])} ${bracket[2]}`);
+    const labelled = s.match(/^([^:]{2,60}):\s*(.+)$/);
+    if (labelled && part(labelled[1])) return str.replace(s, () => `${part(labelled[1])}: ${translateString(labelled[2], 'en')}`);
+    const icon = s.match(/^([^\u0600-\u06ff\w]+)(.+)$/);
+    if (icon && icon[2] !== s && part(icon[2])) return str.replace(s, () => icon[1] + part(icon[2]));
+  }
+
   return str;
 }
 
@@ -7111,6 +7519,8 @@ function walkAndTranslate(root) {
   // Translate select options
   root.querySelectorAll?.('select option')?.forEach(opt => {
     const orig = opt.getAttribute('data-orig-txt') || opt.textContent;
+    // An option without a value sends its text, so the Arabic is kept as the value that gets saved.
+    if (!opt.hasAttribute('value')) opt.value = orig.trim();
     if (!opt.hasAttribute('data-orig-txt')) opt.setAttribute('data-orig-txt', orig);
     opt.textContent = CURRENT_LANG === 'en' ? (I18N_DICT[orig] || translateString(orig, 'en')) : orig;
   });
@@ -7190,11 +7600,10 @@ async function handleSettingsSave() {
 }
 
 function exportBackup() {
+  const byId = list => Object.fromEntries((list || []).map(record => [record.id, record]));
   const data = {
     app: CONFIG.APP_NAME, version: CONFIG.VERSION, exportedAt: nowISO(),
-    projects: state.projects, purchases: state.purchases,
-    workers: state.workers, treasury: state.treasury,
-    materials: state.materials, settings: state.settings, users: state.users,
+    records: { projects: byId(state.projects), purchases: byId(state.purchases), workers: byId(state.workers), treasury: byId(state.treasury), materials: byId(state.materials), settings: { global: { ...state.settings, id: 'global' } } },
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
@@ -7202,25 +7611,14 @@ function exportBackup() {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('تم التنزيل');
 }
 
-function importBackup(file) {
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const d = JSON.parse(reader.result);
-      if (!Array.isArray(d.projects)) throw new Error('invalid');
-      state.projects = d.projects; state.purchases = d.purchases || [];
-      state.workers = d.workers || []; state.treasury = d.treasury || [];
-      state.materials = d.materials || [];
-      if (Array.isArray(d.users) && d.users.length) state.users = d.users;
-      state.settings = { ...DEFAULT_SETTINGS, ...(d.settings || {}), companyName: DEFAULT_SETTINGS.companyName, location: 'بنغازي', currency: 'د' };
-      saveAll(); switchTab(state.ui.tab); toast('تم الاستيراد');
-    } catch { toast('ملف غير صالح', 'error'); }
-  };
-  reader.readAsText(file);
+// Backups made before 6.0.11 hold plain lists instead of records by id.
+function backupRecords(backup) {
+  if (backup?.records) return backup.records;
+  if (!Array.isArray(backup?.projects)) return null;
+  const records = Object.fromEntries(['projects', 'purchases', 'workers', 'treasury', 'materials'].map(name => [name, Object.fromEntries((backup[name] || []).map(record => [record.id, record]))]));
+  return { ...records, settings: { global: { ...(backup.settings || {}), id: 'global' } } };
 }
 
-
-/* ===== Trial User Utilities ===== */
 function formatRemainingTrialTime(expiresAt) {
   if (!expiresAt) return '';
   const diff = Date.parse(expiresAt) - Date.now();
@@ -7281,7 +7679,7 @@ function renderUsers() {
     <div class="toolbar">
       <span class="count-pill">${state.users.length} مستخدم</span>
       <div style="flex:1"></div>
-      ${canEdit ? `<button class="btn btn-primary" id="btnAddUser"><svg class="ic ic-sm"><use href="#i-plus"/></svg> مستخدم جديد</button>` : ''}
+      ${canEdit ? `<button class="btn btn-gold" id="btnAddUser"><svg class="ic ic-sm"><use href="#i-plus"/></svg> مستخدم جديد</button>` : ''}
     </div>
     <div class="panel">
       <div class="table-wrap">
@@ -7518,7 +7916,14 @@ async function deleteUser(id) {
   }
 }
 
-function downloadExcelFile(filename, tableHTML) {
+async function downloadExcelFile(filename, tableHTML) {
+  // The server makes a real .xlsx. Without it, the old web-page format still opens in Excel after a warning.
+  try {
+    const page = new DOMParser().parseFromString(tableHTML, 'text/html');
+    const rows = [...page.querySelectorAll('tr')].map(row => [...row.cells].map(cell => ({ v: cell.textContent.trim(), span: cell.colSpan, head: cell.tagName === 'TH' })));
+    const blob = await Api.request('/export/table', { method: 'POST', body: JSON.stringify({ rows }), responseType: 'blob', timeoutMs: 60000, maxAttempts: 1, _offlineReplay: true });
+    return await saveBlob(blob, filename.replace(/\.xls$/, '.xlsx'));
+  } catch (error) { console.warn('xlsx export', error); }
   const doc = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body dir="rtl">${tableHTML}</body></html>`;
   const blob = new Blob(['\ufeff' + doc], { type: 'application/vnd.ms-excel;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
@@ -7567,7 +7972,7 @@ async function handleGlobalRefresh() {
     syncBtn.style.opacity = '0.6';
   }
   try {
-    await refreshCloudData();
+    await refreshCloudData(true);
     toast('تم تحديث البيانات بنجاح 🔄');
   } catch (err) {
     toast('تعذر تحديث البيانات: ' + (err.message || err), 'error');
@@ -7671,6 +8076,13 @@ function bindEvents() {
 
   /* Quick actions & data actions (delegated) */
   document.addEventListener('click', e => {
+    const more = e.target.closest('[data-more-rows]');
+    if (more) { shownRows[more.dataset.moreRows] = (shownRows[more.dataset.moreRows] || PAGE_ROWS) + PAGE_ROWS * 2; return RENDERERS[state.ui.tab]?.(); }
+    const go = e.target.closest('[data-go]');
+    if (go) {
+      if (go.dataset.goFilter) { state.ui.purchaseFilter = go.dataset.goFilter; $('#purchaseFilter').value = go.dataset.goFilter; }
+      return switchTab(go.dataset.go);
+    }
     const q = e.target.closest('[data-quick]');
     if (q) {
       const action = q.dataset.quick;
@@ -7696,6 +8108,9 @@ function bindEvents() {
     else if (action === 'del-worker') deleteWorker(id);
     else if (action === 'edit-material') openMaterialForm(findMaterial(id));
     else if (action === 'del-material') deleteMaterial(id);
+    else if (action === 'worker-statement') openWorkerStatement(id);
+    else if (action === 'supplier-statement') openSupplierStatement(state.purchases.find(p => p.id === id)?.supplier);
+    else if (action === 'open-takeoff') openTakeoff(id);
     else if (action === 'download-takeoff') downloadQuantityTakeoff(id);
     else if (action === 'delete-takeoff') deleteQuantityTakeoff(id);
     else if (action === 'del-treasury') deleteTransaction(id);
@@ -7740,6 +8155,13 @@ function bindEvents() {
   $('#purchaseForm')?.addEventListener('submit', handlePurchaseSubmit);
   $('#btnAddPurchaseItem')?.addEventListener('click', addPurchaseItem);
   $('#purPaid')?.addEventListener('input', calcPurchaseTotals);
+  // Choosing the status fills the amount: paid means all of it, credit means nothing yet.
+  $('#purStatus')?.addEventListener('change', e => {
+    const subtotal = state.ui.purchaseDraft.items.reduce((s, i) => s + i.price * i.qty, 0);
+    if (e.target.value === 'partial') { $('#purPaid').focus(); return; }
+    $('#purPaid').value = e.target.value === 'paid' ? subtotal : 0;
+    calcPurchaseTotals();
+  });
   $('#purMaterialSearch')?.addEventListener('input', e => updateMaterialOptions(e.target.value));
   $('#purMaterial')?.addEventListener('change', e => { if (e.target.value === '__new__') toggleQuickAddMaterial(true); });
   $('#btnQuickAddMaterial')?.addEventListener('click', quickAddMaterialFromPurchase);
@@ -7766,6 +8188,10 @@ function bindEvents() {
   $('#wrkPayType')?.addEventListener('change', updateWorkerPayLabels);
 
   $('#aiAskBtn')?.addEventListener('click', askAppAi);
+  $('#btnSaveTakeoffSetup')?.addEventListener('click', saveTakeoffSetup);
+  $('#btnAddTakeoffPrice')?.addEventListener('click', () => { $('#takeoffPrices').insertAdjacentHTML('beforeend', takeoffPriceRow()); $('#takeoffPrices').lastElementChild.querySelector('input').focus(); });
+  $('#takeoffPrices')?.addEventListener('click', e => e.target.closest('[data-remove-price]')?.closest('.price-row').remove());
+  $('#takeoffSetup')?.addEventListener('toggle', e => { if (!e.target.open) { delete e.target.dataset.filled; renderTakeoffSetup(); } });
   $('#aiPrompt')?.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askAppAi(); } });
   $('#aiAttachedFilesList')?.addEventListener('click', e => {
     const button = e.target.closest('[data-ai-file-remove]');
@@ -8018,7 +8444,7 @@ function bindEvents() {
   $('#btnChangePassword')?.addEventListener('click', handleChangeOwnPassword);
   $('#btnBackup')?.addEventListener('click', exportBackup);
   $('#importFile')?.addEventListener('change', e => {
-    if (e.target.files[0]) importBackup(e.target.files[0]);
+    if (e.target.files[0]) restoreAdminBackup(e.target.files[0]);
     e.target.value = '';
   });
   
@@ -8051,9 +8477,11 @@ function isTextEntryElement(element = document.activeElement) {
   );
 }
 
-async function refreshCloudData() {
+// Skipped while someone is typing, unless the data is needed now (login, refresh button, after saving).
+let lastDrawn = null;
+async function refreshCloudData(force = false) {
   if ((!Api.accessToken && !Api.offlineMode) || isSessionTransitioning || !state.session) return;
-  if (isTextEntryElement()) return;
+  if (!force && isTextEntryElement()) return;
 
   try {
     if (Api.accessToken) await Api.flushOfflineQueue();
@@ -8075,7 +8503,10 @@ async function refreshCloudData() {
     // Re-check after the async request: the user may have started typing while it was in flight.
     const isTypingNow = isTextEntryElement();
     const isModalOpenNow = !!document.querySelector('.modal.open');
-    if (!isTypingNow && !isModalOpenNow) {
+    const drawn = [state.ui.tab, CURRENT_LANG, ...['/projects', '/purchases', '/workers', '/treasury', '/materials', '/settings', '/quantity-takeoffs'].map(path => OfflineStore.texts[path])];
+    const changed = force || !lastDrawn || drawn.some((value, index) => value !== lastDrawn[index]);
+    if (!isTypingNow && !isModalOpenNow && changed) {
+      lastDrawn = drawn;
       RENDERERS[state.ui.tab]?.();
     }
   } catch(e) {
@@ -8086,6 +8517,14 @@ async function refreshCloudData() {
   }
 }
 
+function labelCards(body) {
+  const names = [...body.closest('table').querySelectorAll('thead th')].map(th => th.textContent.trim());
+  for (const row of body.rows) if (row.cells.length === names.length) [...row.cells].forEach((cell, index) => { cell.dataset.label = names[index]; });
+}
+function labelPhoneCards() {
+  $$('.phone-cards').forEach(body => new MutationObserver(() => labelCards(body)).observe(body, { childList: true }));
+}
+
 async function init() {
   const brandImg = document.querySelector('.brand-ic img');
   const topbarImg = document.getElementById('topbarLogoImg');
@@ -8094,11 +8533,13 @@ async function init() {
   }
   bindEvents();
   bindUpdateEvents();
+  $$('[data-app-version]').forEach(el => { el.textContent = CONFIG.VERSION; });
   updateClock();
   setInterval(updateClock, 1000);
   applyTheme();
   applyLanguage();
   setupI18nObserver();
+  labelPhoneCards();
 
   await Api.init();
   if (Api.accessToken && Api.refreshToken && isTokenExpired(Api.refreshToken, 0)) {
@@ -8106,7 +8547,7 @@ async function init() {
     if (OfflineStore.user) {
       Api.offlineMode = true;
       state.session = { userId: OfflineStore.user.id, user: OfflineStore.user, loginAt: nowISO(), loginTs: Date.now() };
-      await refreshCloudData();
+      await refreshCloudData(true);
       showApp();
       toast('تم فتح النسخة المحلية — ستتم مزامنة التغييرات عند عودة الخادم', 'warning');
     } else {
@@ -8117,21 +8558,23 @@ async function init() {
       const me = await Api.get('/me');
       state.session = { userId: me.id, user: me, loginAt: nowISO(), loginTs: Date.now() };
       Api.startPresence();
-      await refreshCloudData();
+      await refreshCloudData(true);
       showApp();
       requestUpdateCheck();
     } catch (err) {
       console.warn('Initial session validation failed:', err);
       const cachedUser = OfflineStore.user;
-      if (cachedUser) {
+      // The saved copy is for when the server cannot be reached, not for when it refuses this user.
+      const refused = [401, 403].includes(err.status);
+      if (cachedUser && !refused) {
         Api.offlineMode = true;
         state.session = { userId: cachedUser.id, user: cachedUser, loginAt: nowISO(), loginTs: Date.now() };
-        await refreshCloudData();
+        await refreshCloudData(true);
         showApp();
         toast('تم فتح النسخة المحلية — ستتم مزامنة التغييرات عند عودة الخادم', 'warning');
       } else {
         await Api.clearTokens();
-        showLoginScreen('⚠️ انتهت صلاحية الجلسة السابقة، يرجى تسجيل الدخول مجدداً.');
+        showLoginScreen(err.status === 403 ? err.message : '⚠️ انتهت صلاحية الجلسة السابقة، يرجى تسجيل الدخول مجدداً.');
       }
     }
   } else {
@@ -8168,7 +8611,7 @@ window.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P')) {
     e.preventDefault();
     const modal = $('#financialReportModal');
-    if (modal && modal.classList.contains('active')) {
+    if (modal && modal.classList.contains('open')) {
       const pa = $('#printArea');
       const mp = $('#financialReportModalPaper');
       if (pa && mp) pa.innerHTML = mp.innerHTML;

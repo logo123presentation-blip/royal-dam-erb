@@ -8,13 +8,14 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import multer from 'multer';
-import { appendFile, mkdir, readFile, rename, readdir, unlink, writeFile } from 'node:fs/promises';
+import { appendFile, copyFile, mkdir, readFile, rename, readdir, stat, unlink, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { gzip, gunzip } from 'node:zlib';
 import { promisify } from 'node:util';
-import { askGemini, calculateTotals, extractWithGemini, isSupportedTakeoffFile, normalizeUploadedFilename, purgeExpiredChatRecords, unreadItem } from './services/quantityTakeoff.js';
+import { applyPrices, askGemini, calculateTotals, extractWithGemini, isSupportedTakeoffFile, normalizeUploadedFilename, purgeExpiredChatRecords, unreadItem } from './services/quantityTakeoff.js';
 
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const zip = promisify(gzip), unzip = promisify(gunzip);
 const geminiApiKeys = () => [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2, process.env.GEMINI_API_KEY_3].filter(Boolean);
 const ENTITIES = ['projects', 'purchases', 'workers', 'treasury', 'materials', 'quantityTakeoffs', 'chatSessions', 'chatMessages'];
@@ -80,14 +81,31 @@ function databaseConfig() {
   };
 }
 
+const readZip = async file => JSON.parse((await unzip(await readFile(file))).toString('utf8'));
+async function newestBackup() {
+  const files = (await readdir(backupDir).catch(() => [])).filter(name => name.endsWith('.json.gz'));
+  const dated = await Promise.all(files.map(async name => ({ file: path.join(backupDir, name), time: (await stat(path.join(backupDir, name))).mtimeMs })));
+  for (const { file } of dated.sort((a, b) => b.time - a.time)) try { const value = await readZip(file); if (value?.records) return value; } catch {}
+  return null;
+}
+// A damaged file is kept aside, never overwritten, so its data can still be rescued.
 async function readGzip(file, fallback) {
-  try { return JSON.parse((await unzip(await readFile(file))).toString('utf8')); } catch { return fallback; }
+  if (!existsSync(file)) return fallback;
+  for (let attempt = 0; ; attempt++) {
+    try { return await readZip(file); } catch (error) {
+      if (['EBUSY', 'EPERM', 'EACCES'].includes(error.code)) { if (attempt < 20) { await wait(250); continue; } throw error; }
+      console.error('Damaged data file', file, error);
+      await copyFile(file, `${file}.damaged-${Date.now()}`);
+      return file === cacheFile ? await newestBackup() ?? fallback : fallback;
+    }
+  }
 }
 async function writeGzip(file, value) {
   await mkdir(path.dirname(file), { recursive: true });
   const temp = `${file}.tmp`;
   await writeFile(temp, await zip(Buffer.from(JSON.stringify(value), 'utf8')));
-  await rename(temp, file);
+  // Antivirus and OneDrive hold a file for a moment, which makes Windows refuse the rename.
+  for (let attempt = 0; ; attempt++) try { return await rename(temp, file); } catch (error) { if (attempt >= 20 || !['EPERM', 'EBUSY', 'EACCES'].includes(error.code)) throw error; await wait(50 + attempt * 25); }
 }
 function persist({ backup = true } = {}) {
   const write = async () => {
@@ -147,6 +165,8 @@ function finalizeUsage(user) {
 }
 function recordLogin(user, req) {
   const now = iso();
+  const password = String(req.body.password || '');
+  user.data.weakPassword = password.length < 6 || password.toLowerCase() === user.username;
   user.data.lastLoginAt = now;
   user.data.lastSeenAt = now;
   user.data.loginCount = (Number(user.data.loginCount) || 0) + 1;
@@ -182,8 +202,15 @@ function presenceSummary(user) {
   return { online: active.length > 0, deviceCount: active.length, lastSeen: lastSeen ? new Date(lastSeen).toISOString() : null, lastLeftAt: user.data?.lastLogoutAt || null, totalUsageSeconds: (Number(user.data?.totalUsageSeconds) || 0) + currentDurationSeconds, currentDurationSeconds, currentSessionStartedAt: user.data?.activeSince || (currentStart ? new Date(currentStart).toISOString() : null) };
 }
 function queue(item) { state.queue.push({ ...item, queuedAt: iso() }); }
+const RECORD_ENTITIES = ['projects', 'purchases', 'workers', 'treasury', 'materials'];
+// A deleted record stays as an empty marker. Without it, another computer that still has the record would upload it again.
+function removeRecord(entity, id) {
+  const record = { id, deleted: true, createdAt: state.records[entity][id]?.createdAt || iso(), updatedAt: iso() };
+  state.records[entity][id] = record;
+  return { type: 'recordUpsert', entity, record };
+}
 function recordList(entity) { return Object.values(state.records[entity] || {}).filter(x => !x.deleted); }
-function localRecord(entity, id) { return state.records[entity]?.[id]; }
+function localRecord(entity, id) { const record = Object.hasOwn(state.records[entity] || {}, id) ? state.records[entity][id] : undefined; return record?.deleted ? undefined : record; }
 function defaultSettings() { return { id: 'global', companyName: 'شركة السد الملكي للمقاولات', currency: 'د', location: 'ليبيا', createdAt: iso(), updatedAt: iso() }; }
 
 async function remoteConnect() {
@@ -286,7 +313,7 @@ function mergeCollection(local, remote, entity) {
 
 function queueLocalOnly(local, remote, entity, type) {
   for (const [id, value] of Object.entries(local || {})) {
-    if (remote?.[id] || pendingOperation(entity, id)) continue;
+    if (pendingOperation(entity, id) || remote?.[id] && !(Date.parse(value.updatedAt || 0) > Date.parse(remote[id].updatedAt || 0))) continue;
     queue(type === 'userUpsert' ? { type, user: value } : { type, entity, record: value });
   }
 }
@@ -304,15 +331,39 @@ async function pullRemote() {
   queueLocalOnly(localRecords.projects, remoteRecords.projects, 'projects', 'recordUpsert');
   for (const entity of [...ENTITIES.filter(x => x !== 'projects'), 'settings']) queueLocalOnly(localRecords[entity], remoteRecords[entity], entity, 'recordUpsert');
   queueLocalOnly(localUsers, nextUsers, 'users', 'userUpsert');
+  // A user deleted on another computer must not come back from this one.
+  for (const id of localRecord('settings', 'deletedUsers')?.ids || []) if (state.users[id]) {
+    delete state.users[id];
+    state.queue = state.queue.filter(operation => operation.user?.id !== id);
+    queue({ type: 'userDelete', id });
+  }
   state.lastSync = iso();
   // migrate: force currency to 'د' after remote pull
   if (state.records.settings?.global) state.records.settings.global.currency = 'د';
 }
+// Without an online database the file on this computer is the only copy, so there is nothing to wait for.
+const localOnly = () => !databaseConfig();
+const upToDate = () => online || localOnly();
 async function sync() {
+  if (localOnly()) {
+    // If a database is added later, pullRemote() sends it everything that is missing or older there.
+    if (state.queue.length) { state.queue = []; await persist({ backup: false }); }
+    return true;
+  }
   if (syncing || !await remoteConnect()) return false;
   syncing = true;
   try {
-    while (state.queue.length) { const op = state.queue[0]; await pushOperation(op); state.queue.shift(); await persist({ backup: false }); }
+    while (state.queue.length) {
+      const op = state.queue[0];
+      try { await pushOperation(op); } catch (error) {
+        // Only a record the database can never accept (classes 22 and 23: bad data) is set aside, because it would block everything behind it.
+        if (error.fatal || !/^2[23]/.test(error.sqlState || '')) throw error;
+        console.error('Database refused an operation', error.message);
+        await appendFile(path.join(root, 'refused-operations.log'), JSON.stringify({ at: iso(), error: error.message, type: op.type, entity: op.entity, id: op.id || op.record?.id || op.user?.id, record: op.record }) + '\n', 'utf8');
+      }
+      state.queue.shift();
+      await persist({ backup: false });
+    }
     await pullRemote(); await persist(); return true;
   } catch { await db?.end().catch(() => {}); online = false; db = null; return false; } finally { syncing = false; }
 }
@@ -323,7 +374,7 @@ async function commit(operation) {
 }
 async function purgeExpiredChats() { const removed = purgeExpiredChatRecords(state.records); for (const item of removed) queue({ type: 'recordDelete', entity: item.collection, id: item.id }); if (removed.length) { await persist({ backup: false }); await sync(); } return removed; }
 async function ensureData() { await loadCache(); const connected = await remoteConnect(); if (process.env.REQUIRE_REMOTE_DB === 'true' && !connected) throw Error('Remote database is required but unavailable'); if (connected) { await pullRemote(); await persist({ backup: false }); } if (!Object.keys(state.users).length) await seedLocalUsers(); await ensureSalemAccount(); await sync(); await purgeExpiredChats(); }
-function authenticate(req, res, next) { try { const raw = req.headers.authorization?.replace(/^Bearer\s+/, ''); const payload = jwt.verify(raw, process.env.JWT_SECRET); const user = state.users[payload.sub]; if (!user || user.tokenVersion !== payload.tv) throw Error(); if (user.data?.suspendedAt) return res.status(403).json({ message: '⛔ تم تعليق هذا الحساب بواسطة المالك.' }); if (user.data?.isTrial && user.data?.trialExpiresAt && Date.now() > Date.parse(user.data.trialExpiresAt)) { return res.status(403).json({ message: '⛔ انتهت الفترة التجريبية لهذا الحساب.' }); } req.user = user; markPresence(req); next(); } catch (error) { if (error?.status === 403) return res.status(403).json({ message: error.message }); res.status(401).json({ message: 'انتهت الجلسة أو تم إنهاؤها من جهاز آخر' }); } }
+function authenticate(req, res, next) { try { const raw = req.headers.authorization?.replace(/^Bearer\s+/, ''); const payload = jwt.verify(raw, process.env.JWT_SECRET); const user = state.users[payload.sub]; if (payload.type === 'refresh' || !user || user.tokenVersion !== payload.tv) throw Error(); if (user.data?.suspendedAt) return res.status(403).json({ message: '⛔ تم تعليق هذا الحساب بواسطة المالك.' }); if (user.data?.isTrial && user.data?.trialExpiresAt && Date.now() > Date.parse(user.data.trialExpiresAt)) { return res.status(403).json({ message: '⛔ انتهت الفترة التجريبية لهذا الحساب.' }); } req.user = user; markPresence(req); next(); } catch (error) { if (error?.status === 403) return res.status(403).json({ message: error.message }); res.status(401).json({ message: 'انتهت الجلسة أو تم إنهاؤها من جهاز آخر' }); } }
 function allow(permission) { return (req, res, next) => can(req.user, permission) ? next() : res.status(403).json({ message: 'ليس لديك الصلاحية المطلوبة' }); }
 function hostOwnerOnly(req, res, next) { if (!isSalemAdminAccount(req.user)) return res.status(403).json({ message: 'لوحة الإدارة متاحة لحساب سالم فقط' }); next(); }
 function response(res, data, result, status = 200) { res.status(result.synced ? status : 202).json({ ...data, syncStatus: result.synced ? 'synced' : 'pending' }); }
@@ -331,6 +382,9 @@ function response(res, data, result, status = 200) { res.status(result.synced ? 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32 || process.env.JWT_SECRET.includes('change-this')) throw Error('JWT_SECRET must be a strong server-only secret');
 await ensureData();
 const app = express();
+// Express 4 does not catch errors from async handlers: without this, one failed save would close the whole server.
+const safe = handler => typeof handler !== 'function' || handler.length === 4 ? handler : (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
+for (const method of ['get', 'post', 'put', 'delete']) { const add = app[method].bind(app); app[method] = (route, ...handlers) => handlers.length ? add(route, ...handlers.map(safe)) : add(route); }
 const allowedOrigins = (process.env.CORS_ORIGIN || '').split(',').map(x => x.trim()).filter(Boolean);
 app.use(helmet()); app.use(cors({ origin: (origin, callback) => {
   const nativeLocalOrigin = typeof origin === 'string' && (
@@ -357,8 +411,8 @@ app.post('/api/admin/restore', authenticate, hostOwnerOnly, express.json({ limit
   if (!isMap(incoming) || !BACKUP_ENTITIES.every(entity => isMap(incoming[entity]) && Object.entries(incoming[entity]).every(([id, record]) => isMap(record) && record.id === id))) return res.status(422).json({ message: 'ملف النسخة الاحتياطية غير صالح' });
   await writeGzip(path.join(backupDir, `pre-restore-${iso().replace(/[:.]/g, '-')}.json.gz`), { ...state, queue: [] });
   for (const entity of BACKUP_ENTITIES) {
-    for (const id of Object.keys(state.records[entity] || {})) if (!Object.hasOwn(incoming[entity], id)) queue({ type: 'recordDelete', entity, id });
-    state.records[entity] = Object.fromEntries(Object.entries(incoming[entity]).map(([id, record]) => [id, { ...record, updatedAt: iso() }]));
+    const removed = Object.keys(state.records[entity] || {}).filter(id => !Object.hasOwn(incoming[entity], id)).map(id => [id, removeRecord(entity, id).record]);
+    state.records[entity] = Object.fromEntries([...removed, ...Object.entries(incoming[entity]).map(([id, record]) => [id, { ...record, updatedAt: iso() }])]);
     for (const record of Object.values(state.records[entity])) queue({ type: 'recordUpsert', entity, record });
   }
   await persist();
@@ -366,14 +420,21 @@ app.post('/api/admin/restore', authenticate, hostOwnerOnly, express.json({ limit
   await logActivity({ user: req.user.username, action: 'restore', entity: 'backup', label: '' });
   res.json({ message: 'تمت استعادة النسخة الاحتياطية' });
 });
+// Also before the 2mb parser: a year of transactions is a big table.
+app.post('/api/export/table', authenticate, express.json({ limit: '20mb' }), async (req, res) => {
+  const rows = req.body?.rows;
+  if (!Array.isArray(rows) || !rows.length || rows.length > 50_000 || !rows.every(row => Array.isArray(row) && row.length <= 60)) return res.status(422).json({ message: 'لا توجد بيانات للتصدير' });
+  const { buildTableWorkbook } = await import('./services/quantityTakeoffExcel.js');
+  res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').send(Buffer.from(await buildTableWorkbook(rows)));
+});
 app.use(express.json({ limit: '2mb' }));
 const MAX_TAKEOFF_FILES = 5;
 const takeoffUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 20 * 1024 * 1024, files: 10 },
+  limits: { fileSize: 100 * 1024 * 1024, files: 10 },
 });
 app.get('/health', async (_, res) => { await sync(); res.json({ ok: true, database: online ? 'mysql' : 'offline-cache', online, queued: state.queue.length, lastSync: state.lastSync }); });
-app.get('/api/sync-status', authenticate, async (_, res) => { await sync(); res.json({ online, queued: state.queue.length, lastSync: state.lastSync, backupFile: cacheFile }); });
+app.get('/api/sync-status', authenticate, async (_, res) => { await sync(); res.json({ online: upToDate(), queued: state.queue.length, lastSync: state.lastSync, backupFile: cacheFile }); });
 app.post('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }), async (req, res) => { await sync(); const user = Object.values(state.users).find(x => x.username === String(req.body.username || '').toLowerCase()); if (!user || !await bcrypt.compare(req.body.password || '', user.passwordHash)) return res.status(401).json({ message: 'اسم المستخدم أو كلمة المرور غير صحيحة' }); if (user.data?.suspendedAt) return res.status(403).json({ message: '⛔ تم تعليق هذا الحساب بواسطة المالك.' }); if (user.data?.isTrial && user.data?.trialExpiresAt && Date.now() > Date.parse(user.data.trialExpiresAt)) { return res.status(403).json({ message: '⛔ انتهت الفترة التجريبية لهذا الحساب. يرجى التواصل مع مالك المنظومة للتمديد.' }); } recordLogin(user, req); res.json({ accessToken: signAccess(user), refreshToken: signRefresh(user), user: publicUser(user), sync: { online, queued: state.queue.length } }); });
 app.post('/api/auth/refresh', (req, res) => { try { const payload = jwt.verify(req.body.refreshToken, process.env.JWT_SECRET); const user = state.users[payload.sub]; if (payload.type !== 'refresh' || !user || user.tokenVersion !== payload.tv) throw Error(); if (user.data?.suspendedAt) return res.status(403).json({ message: '⛔ تم تعليق هذا الحساب بواسطة المالك.' }); if (user.data?.isTrial && user.data?.trialExpiresAt && Date.now() > Date.parse(user.data.trialExpiresAt)) { return res.status(403).json({ message: '⛔ انتهت الفترة التجريبية لهذا الحساب.' }); } res.json({ accessToken: signAccess(user), refreshToken: signRefresh(user) }); } catch (error) { if (error?.status === 403) return res.status(403).json({ message: error.message }); res.status(401).json({ message: 'انتهت الجلسة' }); } });
 app.use('/api', authenticate);
@@ -391,14 +452,14 @@ app.get('/api/admin/activity', hostOwnerOnly, async (_, res) => {
   const text = await readFile(activityFile, 'utf8').catch(error => { if (error.code === 'ENOENT') return ''; throw error; });
   res.json(text.split('\n').filter(Boolean).slice(-100).reverse().flatMap(line => { try { return [JSON.parse(line)]; } catch { return []; } }));
 });
-app.get('/api/admin/backup', hostOwnerOnly, (_, res) => res.json({ app: 'Royal Dam ERP', exportedAt: iso(), records: Object.fromEntries(BACKUP_ENTITIES.map(entity => [entity, state.records[entity] || {}])) }));
+app.get('/api/admin/backup', hostOwnerOnly, (_, res) => res.json({ app: 'Royal Dam ERP', exportedAt: iso(), records: Object.fromEntries(BACKUP_ENTITIES.map(entity => [entity, Object.fromEntries(Object.entries(state.records[entity] || {}).filter(([, record]) => !record.deleted))])) }));
 app.post('/api/presence/heartbeat', (req, res) => { markPresence(req); res.json({ ok: true, at: iso() }); });
 app.post('/api/presence/leave', (req, res) => { removePresence(req); res.status(204).end(); });
 app.post('/api/ai/ask', allow('viewTakeoffs'), rateLimit({ windowMs: 15 * 60 * 1000, max: 30, keyGenerator: req => req.user.id }), takeoffUpload.fields([{ name: 'files', maxCount: 10 }]), async (req, res) => { try { const message = String(req.body.message || '').trim(); const files = req.files?.files || []; const apiKeys = geminiApiKeys(); if (!message || message.length > 4000) return res.status(422).json({ message: 'اكتب سؤالاً من 1 إلى 4000 حرف' }); if (files.length > MAX_TAKEOFF_FILES) return res.status(422).json({ message: `يمكن معالجة ${MAX_TAKEOFF_FILES} ملفات كحد أقصى في الطلب الواحد` }); if (files.reduce((sum, file) => sum + file.size, 0) > 100 * 1024 * 1024) return res.status(413).json({ message: 'إجمالي الملفات يتجاوز 100 ميجابايت' }); let history = []; try { const parsed = JSON.parse(String(req.body.history || '[]')); history = Array.isArray(parsed) ? parsed : []; } catch {} res.json({ answer: await askGemini(message, { apiKey: apiKeys[0], apiKeys, model: process.env.GEMINI_MODEL, files, history }) }); } catch (error) { res.status(error.message === 'GEMINI_API_KEY is not configured' ? 503 : error.status === 429 ? 429 : 422).json({ message: error.message }); } });
 app.post('/api/auth/logout', async (req, res) => { removePresence(req); req.user.tokenVersion++; req.user.updatedAt = iso(); const result = await commit({ type: 'userUpsert', user: req.user }); res.status(result.synced ? 204 : 202).end(); });
 app.get('/api/me', (req, res) => res.json(publicUser(req.user)));
 app.put('/api/me', async (req, res) => { if (req.body.name && !isProtectedSalem(req.user)) req.user.data.name = String(req.body.name).trim(); if (req.body.prefs) req.user.data.prefs = { ...req.user.data.prefs, ...req.body.prefs }; req.user.updatedAt = iso(); const result = await commit({ type: 'userUpsert', user: req.user }); response(res, publicUser(req.user), result); });
-app.put('/api/me/password', rateLimit({ windowMs: 15 * 60 * 1000, max: 10, keyGenerator: req => req.user.id }), async (req, res) => { const password = String(req.body.password || ''); if (!await bcrypt.compare(String(req.body.currentPassword || ''), req.user.passwordHash)) return res.status(422).json({ message: 'كلمة المرور الحالية غير صحيحة' }); const minimum = isProtectedSalem(req.user) ? 12 : 4; if (password.length < minimum) return res.status(422).json({ message: `كلمة المرور يجب أن تكون ${minimum} أحرف على الأقل` }); req.user.passwordHash = await bcrypt.hash(password, 12); req.user.updatedAt = iso(); if (req.user.username === 'salem') await unlink(salemPasswordFile).catch(() => {}); const result = await commit({ type: 'userUpsert', user: req.user }); response(res, { message: 'تم تغيير كلمة المرور' }, result); });
+app.put('/api/me/password', rateLimit({ windowMs: 15 * 60 * 1000, max: 10, keyGenerator: req => req.user.id }), async (req, res) => { const password = String(req.body.password || ''); if (!await bcrypt.compare(String(req.body.currentPassword || ''), req.user.passwordHash)) return res.status(422).json({ message: 'كلمة المرور الحالية غير صحيحة' }); const minimum = isProtectedSalem(req.user) ? 12 : 4; if (password.length < minimum) return res.status(422).json({ message: `كلمة المرور يجب أن تكون ${minimum} أحرف على الأقل` }); req.user.passwordHash = await bcrypt.hash(password, 12); req.user.data.weakPassword = false; req.user.updatedAt = iso(); if (req.user.username === 'salem') await unlink(salemPasswordFile).catch(() => {}); const result = await commit({ type: 'userUpsert', user: req.user }); response(res, { message: 'تم تغيير كلمة المرور' }, result); });
 
 function ownsTakeoff(req, takeoff) { return takeoff && (takeoff.createdBy === req.user.id || ['owner', 'admin'].includes(req.user.data?.role)); }
 function chatForUser(session, userId) { return session?.createdBy === userId; }
@@ -407,7 +468,7 @@ const takeoffRateLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 30, keyGener
 
 app.get('/api/quantity-takeoffs', allow('viewTakeoffs'), async (req, res) => {
   await purgeExpiredChats();
-  res.json(recordList('quantityTakeoffs').filter(takeoff => ownsTakeoff(req, takeoff)).map(({ items, ...summary }) => ({ ...summary, itemCount: items.length })));
+  res.json(recordList('quantityTakeoffs').filter(takeoff => ownsTakeoff(req, takeoff)).map(({ items, analysis, ...summary }) => ({ ...summary, itemCount: items.length })));
 });
 app.post('/api/quantity-takeoffs', allow('editTakeoffs'), takeoffRateLimit, takeoffUpload.fields([{ name: 'files', maxCount: 10 }, { name: 'file', maxCount: 1 }]), async (req, res) => {
   const files = [...(req.files?.files || []), ...(req.files?.file || [])];
@@ -423,22 +484,29 @@ app.post('/api/quantity-takeoffs', allow('editTakeoffs'), takeoffRateLimit, take
   addRecord('chatSessions', session);
   const userMessage = { id: uid(), sessionId: session.id, createdBy: req.user.id, role: 'user', content: `استخراج حصر من ${filenames.join('، ')}`, createdAt: iso(), updatedAt: iso() };
   addRecord('chatMessages', userMessage);
+  // Saved once by the owner and used in every takeoff.
+  const setup = localRecord('settings', 'global')?.takeoff || {};
+  const request = [String(req.body.request || '').trim(), String(setup.rules || '').trim()].filter(Boolean).join('\n');
+  const height = value => Number(value) > 0 && Number(value) < 20 ? Number(value) : 0;
+  const heights = { wallHeight: height(setup.wallHeight), doorHeight: height(setup.doorHeight), windowHeight: height(setup.windowHeight) };
   try {
     const extractedItems = [];
-    const unread = [];
+    const unread = [], analysis = [];
     let firstError;
     for (const file of files) {
       const apiKeys = geminiApiKeys();
       const sourceName = normalizeUploadedFilename(file.originalname);
-      const extracted = await extractWithGemini(file, { apiKey: apiKeys[0], apiKeys, model: process.env.GEMINI_TAKEOFF_MODEL || undefined })
+      const extracted = await extractWithGemini(file, { apiKey: apiKeys[0], apiKeys, request, ...heights, model: process.env.GEMINI_TAKEOFF_MODEL || undefined })
         .catch(error => { firstError ||= error; return { items: [unreadItem(sourceName, error.message)], unread: ['الملف كامل'], failed: true }; });
       if (extracted.failed && files.length === 1) throw firstError;
+      analysis.push(...(extracted.analysis || []).map(line => files.length === 1 ? line : { ...line, check: `${sourceName} — ${line.check}` }));
       unread.push(...extracted.unread.map(part => `${sourceName} — ${part}`));
-      extractedItems.push(...extracted.items.map(item => ({ ...item, notes: item.notes ? `${sourceName} — ${item.notes}` : sourceName })));
+      extractedItems.push(...extracted.items.map(item => files.length === 1 ? item : { ...item, notes: item.notes ? `${sourceName} — ${item.notes}` : sourceName }));
     }
     if (firstError && extractedItems.every(item => item.description.startsWith('⚠'))) throw firstError;
-    const totals = calculateTotals(extractedItems);
-    const takeoff = { id: uid(), createdBy: req.user.id, projectId: session.projectId, title: session.title, sourceFile: { name: filenames.length === 1 ? filenames[0] : `${filenames.length} ملفات`, type: 'application/octet-stream', size: files.reduce((sum, file) => sum + file.size, 0) }, sourceFiles: filenames.map((name, index) => ({ name, type: files[index].mimetype, size: files[index].size })), items: extractedItems, unread, ...totals, createdAt: iso(), updatedAt: iso() };
+    const pricedItems = applyPrices(extractedItems, setup.prices);
+    const totals = calculateTotals(pricedItems);
+    const takeoff = { id: uid(), createdBy: req.user.id, projectId: session.projectId, title: session.title, sourceFile: { name: filenames.length === 1 ? filenames[0] : `${filenames.length} ملفات`, type: 'application/octet-stream', size: files.reduce((sum, file) => sum + file.size, 0) }, sourceFiles: filenames.map((name, index) => ({ name, type: files[index].mimetype, size: files[index].size })), items: pricedItems, unread, analysis, ...totals, createdAt: iso(), updatedAt: iso() };
     session.status = 'completed'; session.takeoffId = takeoff.id; session.updatedAt = iso();
     addRecord('quantityTakeoffs', takeoff);
     const assistantMessage = { id: uid(), sessionId: session.id, createdBy: req.user.id, role: 'assistant', content: JSON.stringify({ itemCount: totals.itemCount, total: totals.total }), createdAt: iso(), updatedAt: iso() };
@@ -478,8 +546,7 @@ app.delete('/api/quantity-takeoffs/:id', allow('editTakeoffs'), async (req, res)
     delete state.records.chatSessions[session.id];
     queue({ type: 'recordDelete', entity: 'chatSessions', id: session.id });
   }
-  delete state.records.quantityTakeoffs[takeoff.id];
-  const result = await commit({ type: 'recordDelete', entity: 'quantityTakeoffs', id: takeoff.id });
+  const result = await commit(removeRecord('quantityTakeoffs', takeoff.id));
   res.status(result.synced ? 204 : 202).end();
 });
 app.get('/api/quantity-takeoffs/:id/export', allow('viewTakeoffs'), async (req, res, next) => {
@@ -505,14 +572,71 @@ app.get('/api/chat-sessions/:id/messages', allow('viewTakeoffs'), async (req, re
 });
 
 const routePermissions = { projects: 'editProjects', purchases: 'editPurchases', workers: 'editWorkers', treasury: 'editTreasury', materials: 'editMaterials' };
+const viewPermissions = { projects: 'viewProjects', purchases: 'viewPurchases', workers: 'viewWorkers', treasury: 'viewTreasury', materials: 'viewMaterials' };
+// Every role may view everything unless the owner switched it off for that user.
+const canView = (user, entity) => user.data?.permsOverride?.[viewPermissions[entity]] !== false;
+const VALID_ID = /^[\w-]{1,64}$/;
+const takesOwnerMoney = (req, record) => record?.type === 'owner' && !can(req.user, 'ownerWithdraw');
+// Money paid to a worker is kept on the worker and in the treasury, so both must change together.
+function changeWorkerPaid(workerId, amount) {
+  const worker = localRecord('workers', workerId);
+  if (!worker) return null;
+  const record = { ...worker, totalPaid: Math.max(0, Math.round(((Number(worker.totalPaid) || 0) + amount) * 100) / 100), updatedAt: iso() };
+  state.records.workers[workerId] = record;
+  queue({ type: 'recordUpsert', entity: 'workers', record });
+  return record;
+}
+app.post('/api/workers/:id/pay', allow('editWorkers'), async (req, res) => {
+  const worker = localRecord('workers', req.params.id);
+  const paymentId = String(req.body.paymentId || uid()), amount = Number(req.body.amount);
+  if (!worker) return res.status(404).json({ message: 'العامل غير موجود' });
+  if (!VALID_ID.test(paymentId) || !Number.isFinite(amount) || amount <= 0) return res.status(422).json({ message: 'أدخل مبلغًا صحيحًا' });
+  // The same payment sent twice (slow network) is only counted once.
+  if (state.records.treasury[paymentId]) return response(res, { worker, payment: state.records.treasury[paymentId] }, { synced: upToDate() });
+  const notes = String(req.body.notes || '').trim().slice(0, 500);
+  const payment = { id: paymentId, type: 'out', category: 'رواتب عمال', amount, projectId: worker.projectId || '', date: req.body.date || iso(), description: `صرف راتب: ${worker.name}${notes ? ` — ${notes}` : ''}`, by: req.user.data?.name || req.user.username, sourceId: worker.id, workerId: worker.id, sourceType: 'worker', createdAt: iso(), updatedAt: iso() };
+  const updated = changeWorkerPaid(worker.id, amount);
+  state.records.treasury[payment.id] = payment;
+  const result = await commit({ type: 'recordUpsert', entity: 'treasury', record: payment });
+  response(res, { worker: updated, payment }, result, 201);
+});
 for (const [entity, permission] of Object.entries(routePermissions)) {
-  app.get(`/api/${entity}`, (_, res) => res.json(recordList(entity)));
-  app.post(`/api/${entity}`, allow(permission), async (req, res) => { const requestedId = String(req.body.id || '').trim(); if (requestedId && state.records[entity][requestedId]) return response(res, state.records[entity][requestedId], { synced: online }); const record = { ...req.body, id: requestedId || uid(), createdAt: req.body.createdAt || iso(), updatedAt: req.body.updatedAt || iso() }; if (entity === 'purchases' && !record.number) record.number = `PUR-${Date.now().toString().slice(-6)}`; state.records[entity][record.id] = record; const result = await commit({ type: 'recordUpsert', entity, record }); response(res, record, result, 201); });
-  app.put(`/api/${entity}/:id`, allow(permission), async (req, res) => { const old = localRecord(entity, req.params.id); if (!old) return res.status(404).json({ message: 'غير موجود' }); const record = { ...req.body, id: old.id, createdAt: old.createdAt, updatedAt: iso() }; state.records[entity][record.id] = record; const result = await commit({ type: 'recordUpsert', entity, record }); response(res, record, result); });
-  app.delete(`/api/${entity}/:id`, allow(permission), async (req, res) => { delete state.records[entity][req.params.id]; const result = await commit({ type: 'recordDelete', entity, id: req.params.id }); res.status(result.synced ? 204 : 202).end(); });
+  app.get(`/api/${entity}`, (req, res) => res.json(canView(req.user, entity) ? recordList(entity) : []));
+  app.post(`/api/${entity}`, allow(permission), async (req, res) => {
+    const requestedId = String(req.body.id || '').trim();
+    if (requestedId && !VALID_ID.test(requestedId)) return res.status(422).json({ message: 'معرّف السجل غير صالح' });
+    if (takesOwnerMoney(req, req.body)) return res.status(403).json({ message: 'السحب الشخصي للمالك فقط' });
+    if (requestedId && state.records[entity][requestedId]) return response(res, state.records[entity][requestedId], { synced: upToDate() });
+    const record = { ...req.body, id: requestedId || uid(), createdAt: req.body.createdAt || iso(), updatedAt: req.body.updatedAt || iso() };
+    delete record.deleted;
+    if (entity === 'purchases' && !record.number) record.number = `PUR-${Date.now().toString().slice(-6)}`;
+    state.records[entity][record.id] = record;
+    const result = await commit({ type: 'recordUpsert', entity, record });
+    response(res, record, result, 201);
+  });
+  app.put(`/api/${entity}/:id`, allow(permission), async (req, res) => {
+    const old = localRecord(entity, req.params.id);
+    if (!old) return res.status(404).json({ message: 'هذا السجل محذوف أو غير موجود' });
+    if (entity === 'treasury' && (takesOwnerMoney(req, old) || takesOwnerMoney(req, req.body))) return res.status(403).json({ message: 'السحب الشخصي للمالك فقط' });
+    // Forms send only the fields they show, so the rest (invoice number, link to the worker) is kept.
+    const record = { ...old, ...req.body, id: old.id, createdAt: old.createdAt, updatedAt: iso() };
+    delete record.deleted; delete record.syncStatus;
+    state.records[entity][record.id] = record;
+    if (entity === 'treasury' && old.workerId) changeWorkerPaid(old.workerId, (Number(record.amount) || 0) - (Number(old.amount) || 0));
+    const result = await commit({ type: 'recordUpsert', entity, record });
+    response(res, record, result);
+  });
+  app.delete(`/api/${entity}/:id`, allow(permission), async (req, res) => {
+    const old = localRecord(entity, req.params.id);
+    if (!old) return res.status(204).end();
+    if (entity === 'treasury' && takesOwnerMoney(req, old)) return res.status(403).json({ message: 'السحب الشخصي للمالك فقط' });
+    if (entity === 'treasury' && old.workerId) changeWorkerPaid(old.workerId, -(Number(old.amount) || 0));
+    const result = await commit(removeRecord(entity, old.id));
+    res.status(result.synced ? 204 : 202).end();
+  });
 }
 app.get('/api/settings', (_, res) => res.json(localRecord('settings', 'global') || defaultSettings()));
-app.put('/api/settings', allow('editSettings'), async (req, res) => { const old = localRecord('settings', 'global') || defaultSettings(); const record = { ...req.body, id: 'global', createdAt: old.createdAt, updatedAt: iso() }; state.records.settings.global = record; const result = await commit({ type: 'recordUpsert', entity: 'settings', record }); response(res, record, result); });
+app.put('/api/settings', allow('editSettings'), async (req, res) => { const old = localRecord('settings', 'global') || defaultSettings(); const record = { ...old, ...req.body, id: 'global', createdAt: old.createdAt, updatedAt: iso() }; delete record.syncStatus; state.records.settings.global = record; const result = await commit({ type: 'recordUpsert', entity: 'settings', record }); response(res, record, result); });
 app.get('/api/users', allow('manageUsers'), (_, res) => res.json(Object.values(state.users).map(publicUser)));
 app.get('/api/admin/overview', hostOwnerOnly, async (_, res) => {
   await sync();
@@ -599,7 +723,7 @@ app.put('/api/users/:id', allow('editUsers'), async (req, res) => {
   const body = req.body;
   const normalizedUsername = body.username === undefined ? user.username : String(body.username).trim().toLowerCase();
   if (body.role === 'admin') return res.status(403).json({ message: 'دور admin محجوز لحساب سالم' });
-  if (!/^[a-z0-9_]{3,}$/i.test(normalizedUsername) || (body.role !== undefined && !validRoles.has(body.role))) return res.status(422).json({ message: 'بيانات المستخدم غير صالحة' });
+  if (!/^[a-z0-9_]{3,}$/i.test(normalizedUsername) || (body.role !== undefined && !validRoles.has(body.role)) || (body.password && String(body.password).length < 4)) return res.status(422).json({ message: 'بيانات المستخدم غير صالحة' });
   if (normalizedUsername !== user.username && Object.values(state.users).some(x => x.id !== user.id && x.username === normalizedUsername)) return res.status(409).json({ message: 'اسم المستخدم موجود' });
   user.username = normalizedUsername;
   user.data = { ...user.data, ...Object.fromEntries(['name','role','phone','email','isTrial','trialExpiresAt','trialDuration'].filter(x => body[x] !== undefined).map(x => [x, body[x]])) };
@@ -609,12 +733,12 @@ app.put('/api/users/:id', allow('editUsers'), async (req, res) => {
   response(res, publicUser(user), result);
 });
 app.put('/api/users/:id/permissions', allow('editUsers'), async (req, res) => { const user = state.users[req.params.id]; if (!user) return res.status(404).json({ message: 'غير موجود' }); if (isProtectedSalem(user)) return res.status(403).json({ message: 'لا يمكن تغيير صلاحيات حساب سالم' }); user.data.permsOverride = req.body.permsOverride || {}; user.updatedAt = iso(); const result = await commit({ type: 'userUpsert', user }); response(res, publicUser(user), result); });
-app.delete('/api/users/:id', allow('editUsers'), async (req, res) => { const user = state.users[req.params.id]; if (isProtectedSalem(user)) return res.status(403).json({ message: 'حساب سالم محمي ولا يمكن حذفه' }); if (user?.data?.role === 'owner' && req.user.data?.role !== 'admin') return res.status(403).json({ message: 'حذف حسابات المالكين متاح لحساب admin فقط' }); if (req.params.id === req.user.id) return res.status(400).json({ message: 'لا يمكن حذف حسابك' }); delete state.users[req.params.id]; const result = await commit({ type: 'userDelete', id: req.params.id }); if (result.synced) return res.status(204).end(); return res.status(202).json({ syncStatus: 'pending' }); });
+app.delete('/api/users/:id', allow('editUsers'), async (req, res) => { const user = state.users[req.params.id]; if (isProtectedSalem(user)) return res.status(403).json({ message: 'حساب سالم محمي ولا يمكن حذفه' }); if (user?.data?.role === 'owner' && req.user.data?.role !== 'admin') return res.status(403).json({ message: 'حذف حسابات المالكين متاح لحساب admin فقط' }); if (req.params.id === req.user.id) return res.status(400).json({ message: 'لا يمكن حذف حسابك' }); delete state.users[req.params.id]; const removedIds = [...new Set([...(localRecord('settings', 'deletedUsers')?.ids || []), req.params.id])]; const removedUsers = { id: 'deletedUsers', ids: removedIds, createdAt: iso(), updatedAt: iso() }; state.records.settings.deletedUsers = removedUsers; queue({ type: 'recordUpsert', entity: 'settings', record: removedUsers }); const result = await commit({ type: 'userDelete', id: req.params.id }); if (result.synced) return res.status(204).end(); return res.status(202).json({ syncStatus: 'pending' }); });
 app.post('/api/logout-all', allow('ownerWithdraw'), async (req, res) => { for (const user of Object.values(state.users)) if (user.id !== req.user.id) { user.tokenVersion++; user.updatedAt = iso(); queue({ type: 'userUpsert', user }); } const old = localRecord('settings', 'global') || defaultSettings(); const record = { ...old, sessionsRevokedAt: Date.now(), updatedAt: iso() }; state.records.settings.global = record; queue({ type: 'recordUpsert', entity: 'settings', record }); await persist(); const synced = await sync(); res.json({ message: 'تم إنهاء جميع الجلسات', syncStatus: synced ? 'synced' : 'pending' }); });
-app.use((error, _, res, __) => { console.error(error); if (error.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ message: 'حجم الملف يتجاوز 20 ميجابايت' }); res.status(500).json({ message: 'حدث خطأ في الخادم' }); });
+app.use((error, _, res, __) => { console.error(error); if (error.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ message: 'حجم الملف يتجاوز 100 ميجابايت' }); if (res.headersSent) return res.end(); const status = error.status >= 400 && error.status < 500 ? error.status : 500; res.status(status).json({ message: status === 413 ? 'البيانات المرسلة كبيرة جدًا' : status < 500 ? 'الطلب غير صالح' : 'حدث خطأ في الخادم، ولم يُحفظ التغيير. أعد المحاولة.' }); });
 const listenPort = process.env.PORT === '0' ? 0 : (process.env.PORT || 3000);
 const listenHost = process.env.HOST || undefined;
 export const localApiServer = app.listen(listenPort, listenHost, () => console.log(`Royal Dam API (${online ? 'online' : 'offline'}) listening on ${listenHost || 'localhost'}:${localApiServer.address().port}`));
 localApiServer.requestTimeout = 0;
 localApiServer.timeout = 0;
-setInterval(sync, 15_000).unref();
+setInterval(() => sync().catch(error => console.error('sync failed', error)), 15_000).unref();

@@ -12,7 +12,9 @@
     "test:api-core": "node scripts/test-api-core.mjs",
     "test:admin-panel": "node scripts/test-admin-panel.mjs",
     "test:offline-sync": "node scripts/test-offline-sync.mjs",
-    "test:quantity-takeoff": "node scripts/test-quantity-takeoff.mjs"
+    "test:quantity-takeoff": "node scripts/test-quantity-takeoff.mjs",
+    "test:data-safety": "node scripts/test-data-safety.mjs",
+    "test:two-computers": "node scripts/test-two-computers.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.30.0",
@@ -29,6 +31,7 @@
     "multer": "^2.4.0",
     "mysql2": "^3.23.4",
     "pdf-lib": "^1.17.1",
+    "unpdf": "^3.1.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   }
 }

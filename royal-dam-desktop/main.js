@@ -4,7 +4,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const os = require('os');
 const https = require('https');
-const { spawn, exec } = require('child_process');
+const { execFile } = require('child_process');
 const { autoUpdater } = require('electron-updater');
 const { mergeReleaseHistory } = require('./version-history.cjs');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
@@ -184,14 +184,16 @@ app.commandLine.appendSwitch('disable-print-preview');
 
 // Fix Windows 11: Switch modern UnifiedPrintDialog to classic legacy dialog to avoid "This app doesn't support print preview"
 if (process.platform === 'win32') {
-  exec('reg add "HKCU\\Software\\Microsoft\\Print\\UnifiedPrintDialog" /v "PreferLegacyPrintDialog" /d 1 /t REG_DWORD /f', (err) => {
+  execFile('reg', ['add', 'HKCU\\Software\\Microsoft\\Print\\UnifiedPrintDialog', '/v', 'PreferLegacyPrintDialog', '/d', '1', '/t', 'REG_DWORD', '/f'], (err) => {
     if (err) console.warn('Could not set legacy print dialog registry:', err.message);
   });
 }
 
 // ── Open mailto: or Gmail in Google Chrome; other URLs in default browser ──
 function openEmailOrUrl(url) {
-  let targetUrl = url;
+  let targetUrl = String(url || '');
+  // Other kinds of links (file:, programs) could start something on this computer.
+  if (!/^(https?|mailto|tel):/i.test(targetUrl)) return;
   if (targetUrl.startsWith('mailto:')) {
     const raw = targetUrl.slice(7);
     const [addressPart, queryPart] = raw.split('?');
@@ -206,7 +208,7 @@ function openEmailOrUrl(url) {
       (body    ? `&body=${encodeURIComponent(body)}`  : '');
   }
 
-  const isMail = targetUrl.includes('mail.google.com');
+  const isMail = targetUrl.startsWith('https://mail.google.com/');
   if (isMail) {
     const chromePaths = [
       'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
@@ -217,13 +219,12 @@ function openEmailOrUrl(url) {
     ].filter(Boolean);
     for (const cp of chromePaths) {
       if (fs.existsSync(cp)) {
-        exec(`"${cp}" "${targetUrl}"`);
+        // Passed as an argument, never as command text, so a link cannot run a command.
+        execFile(cp, [new URL(targetUrl).href], error => { if (error) console.warn('Chrome:', error.message); });
         return;
       }
     }
-    exec(`start chrome "${targetUrl}"`, (err) => {
-      if (err) shell.openExternal(targetUrl);
-    });
+    shell.openExternal(targetUrl);
   } else {
     shell.openExternal(targetUrl);
   }
@@ -474,5 +475,9 @@ function registerIpc() {
     }
   });
 }
-app.whenReady().then(async()=>{ require('dotenv').config({ path: path.join(app.getPath('userData'), '.env') }); const { default: Store } = await import('electron-store'); store = new Store({encryptionKey:process.env.STORE_ENCRYPTION_KEY||'replace-this-before-production'}); await startLocalApi(); configureAutoUpdater(); registerIpc(); Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'ملف',submenu:[{role:'quit',label:'خروج'}]},{label:'تحرير',submenu:[{role:'undo'},{role:'redo'},{role:'cut'},{role:'copy'},{role:'paste'}]},{label:'عرض',submenu:[{role:'reload'},{role:'toggledevtools'},{role:'togglefullscreen'}]},{label:'مساعدة',submenu:[{label:'الموقع',click:()=>shell.openExternal('https://github.com/logo123presentation-blip/royal-dam-erb')}]}])); createWindow(); if (app.isPackaged) { setTimeout(() => checkForUpdates(), 8000).unref(); setInterval(() => checkForUpdates(), 6 * 60 * 60 * 1000).unref(); } });
+// Two copies would write the same data file at the same time.
+if (!app.requestSingleInstanceLock()) app.quit();
+else app.on('second-instance', () => { if (mainWindow) { if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.focus(); } });
+
+if (app.hasSingleInstanceLock()) app.whenReady().then(async()=>{ require('dotenv').config({ path: path.join(app.getPath('userData'), '.env') }); const { default: Store } = await import('electron-store'); store = new Store({encryptionKey:process.env.STORE_ENCRYPTION_KEY||'replace-this-before-production'}); await startLocalApi(); configureAutoUpdater(); registerIpc(); Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'ملف',submenu:[{role:'quit',label:'خروج'}]},{label:'تحرير',submenu:[{role:'undo'},{role:'redo'},{role:'cut'},{role:'copy'},{role:'paste'}]},{label:'عرض',submenu:[{role:'reload'},{role:'toggledevtools'},{role:'togglefullscreen'}]},{label:'مساعدة',submenu:[{label:'الموقع',click:()=>shell.openExternal('https://github.com/logo123presentation-blip/royal-dam-erb')}]}])); createWindow(); if (app.isPackaged) { setTimeout(() => checkForUpdates(), 8000).unref(); setInterval(() => checkForUpdates(), 6 * 60 * 60 * 1000).unref(); } });
 app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit()});
