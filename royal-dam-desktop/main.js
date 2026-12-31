@@ -4,7 +4,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const os = require('os');
 const https = require('https');
-const { execFile } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const { autoUpdater } = require('electron-updater');
 const { mergeReleaseHistory } = require('./version-history.cjs');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
@@ -31,6 +31,34 @@ function lanAddresses(port) {
     }
   }
   return [...new Set(addresses)];
+}
+
+// ── Secure tunnel: lets the phone reach this PC from anywhere, via Cloudflare ──
+let tunnelProc = null, tunnelUrl = null, tunnelState = 'off'; // off | starting | on | error
+function cloudflaredPath() {
+  for (const p of [path.join(__dirname, 'tools', 'cloudflared.exe'), path.join(process.resourcesPath || '', 'tools', 'cloudflared.exe')]) if (fs.existsSync(p)) return p;
+  return null;
+}
+function tunnelStatus() { return { enabled: !!(store && store.get('remoteAccessEnabled')), state: tunnelState, url: tunnelUrl, available: !!cloudflaredPath() }; }
+function sendTunnel() { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('tunnel:state', tunnelStatus()); }
+function stopTunnel() { if (tunnelProc) { try { tunnelProc.kill(); } catch (_) {} } tunnelProc = null; tunnelUrl = null; tunnelState = 'off'; sendTunnel(); }
+function startTunnel() {
+  if (serverMode() !== 'host' || tunnelProc) return;
+  const bin = cloudflaredPath();
+  if (!bin) { tunnelState = 'error'; tunnelUrl = null; sendTunnel(); return; }
+  const port = Number(process.env.PORT) || 3210;
+  tunnelState = 'starting'; tunnelUrl = null; sendTunnel();
+  tunnelProc = spawn(bin, ['tunnel', '--url', `http://127.0.0.1:${port}`, '--no-autoupdate'], { windowsHide: true });
+  const onData = buf => { const m = String(buf).match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/); if (m && !tunnelUrl) { tunnelUrl = m[0]; tunnelState = 'on'; sendTunnel(); } };
+  tunnelProc.stdout.on('data', onData); tunnelProc.stderr.on('data', onData);
+  tunnelProc.on('exit', () => {
+    tunnelProc = null; tunnelUrl = null;
+    const stillOn = store && store.get('remoteAccessEnabled');
+    tunnelState = stillOn ? 'error' : 'off';
+    sendTunnel();
+    // A free tunnel can drop; bring it back if the owner still wants it on.
+    if (stillOn) setTimeout(() => { if (store.get('remoteAccessEnabled') && !tunnelProc) startTunnel(); }, 4000).unref?.();
+  });
 }
 
 function sendUpdateState(state) {
@@ -172,6 +200,7 @@ async function startLocalApi() {
     });
     localApiUrl = `http://127.0.0.1:${localApiServer.address().port}/api`;
     console.log(`Royal Dam host mode listening on port ${localApiServer.address().port}`);
+    if (store && store.get('remoteAccessEnabled')) startTunnel();
   } catch (error) {
     console.error('Could not start local API:', error);
     dialog.showErrorBox('تعذر تشغيل الخادم المحلي', error.message || String(error));
@@ -288,6 +317,8 @@ function registerIpc() {
     setTimeout(() => autoUpdater.quitAndInstall(false, true), 100);
     return { restarting: true };
   });
+  ipcMain.handle('tunnel:status', () => tunnelStatus());
+  ipcMain.handle('tunnel:set', (_, enabled) => { store.set('remoteAccessEnabled', !!enabled); if (enabled) startTunnel(); else stopTunnel(); return tunnelStatus(); });
   ipcMain.handle('shell:openExternal', (_, url) => openEmailOrUrl(url));
   ipcMain.handle('file:save', async (event, options = {}) => {
     const parentWin = BrowserWindow.fromWebContents(event.sender) || BrowserWindow.getFocusedWindow();
@@ -480,4 +511,5 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else app.on('second-instance', () => { if (mainWindow) { if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.focus(); } });
 
 if (app.hasSingleInstanceLock()) app.whenReady().then(async()=>{ require('dotenv').config({ path: path.join(app.getPath('userData'), '.env') }); const { default: Store } = await import('electron-store'); store = new Store({encryptionKey:process.env.STORE_ENCRYPTION_KEY||'replace-this-before-production'}); await startLocalApi(); configureAutoUpdater(); registerIpc(); Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'ملف',submenu:[{role:'quit',label:'خروج'}]},{label:'تحرير',submenu:[{role:'undo'},{role:'redo'},{role:'cut'},{role:'copy'},{role:'paste'}]},{label:'عرض',submenu:[{role:'reload'},{role:'toggledevtools'},{role:'togglefullscreen'}]},{label:'مساعدة',submenu:[{label:'الموقع',click:()=>shell.openExternal('https://github.com/logo123presentation-blip/royal-dam-erb')}]}])); createWindow(); if (app.isPackaged) { setTimeout(() => checkForUpdates(), 8000).unref(); setInterval(() => checkForUpdates(), 6 * 60 * 60 * 1000).unref(); } });
+app.on('will-quit', stopTunnel);
 app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit()});

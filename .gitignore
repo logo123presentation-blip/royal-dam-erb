@@ -14,3 +14,5 @@ royal-dam-desktop/renderer/index.html
 royal-dam-desktop/local-api.mjs
 royal-dam-desktop/services/*.mjs
 royal-dam-desktop/.royal-dam-data/
+
+royal-dam-desktop/tools/

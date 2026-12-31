@@ -26,6 +26,11 @@ jobs:
           cache-dependency-path: royal-dam-desktop/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Download cloudflared (secure tunnel, bundled as extraResources)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path tools | Out-Null
+          Invoke-WebRequest -Uri https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe -OutFile tools/cloudflared.exe
       - name: Build Windows installer
         run: npm run dist
       - name: Publish release and update metadata

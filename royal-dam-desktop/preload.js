@@ -7,6 +7,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   config: () => ipcRenderer.invoke('config:get'),
   setApi: v => ipcRenderer.invoke('config:setApi', v),
   openExternal: url => ipcRenderer.invoke('shell:openExternal', url),
+  tunnel: {
+    status: () => ipcRenderer.invoke('tunnel:status'),
+    set: enabled => ipcRenderer.invoke('tunnel:set', enabled),
+    onState: callback => { const listener = (_, state) => callback(state); ipcRenderer.on('tunnel:state', listener); return () => ipcRenderer.removeListener('tunnel:state', listener); }
+  },
   saveFile: options => ipcRenderer.invoke('file:save', options),
   updates: {
     check: () => ipcRenderer.invoke('updates:check'),

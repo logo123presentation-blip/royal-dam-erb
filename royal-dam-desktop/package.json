@@ -1,6 +1,6 @@
 {
   "name": "royal-dam-desktop",
-  "version": "6.0.12",
+  "version": "6.0.13",
   "main": "main.js",
   "private": true,
   "description": "Royal Dam ERP desktop application",
@@ -18,6 +18,9 @@
     "appId": "com.royaldam.erp",
     "productName": "منظومة السد الملكي",
     "asar": true,
+    "extraResources": [
+      { "from": "tools/cloudflared.exe", "to": "tools/cloudflared.exe" }
+    ],
     "files": [
       "main.js",
       "version-history.cjs",

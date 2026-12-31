@@ -1846,6 +1846,20 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
               <div class="sub-text">العنوان العام المهيأ</div>
               <b id="serverPublicUrl" dir="ltr" style="display:block;margin-top:5px;color:var(--accent-gold-hover);word-break:break-all"></b>
             </div>
+            <div id="remoteAccessBox" style="display:none;margin-top:16px;padding:14px;border:1px solid var(--border);border-radius:var(--r-md)">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                <div><b>الوصول من خارج الشبكة</b><div class="sub-text">رابط آمن ليعمل الهاتف من أي مكان. يجب أن يبقى هذا الكمبيوتر مشغّلًا.</div></div>
+                <button class="btn btn-ghost" id="btnRemoteAccess" type="button">—</button>
+              </div>
+              <div id="remoteAccessUrlRow" style="display:none;margin-top:10px">
+                <div class="sub-text">اكتب هذا العنوان في خانة «عنوان الخادم» على الهاتف:</div>
+                <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+                  <b id="remoteAccessUrl" dir="ltr" style="flex:1;min-width:0;color:var(--accent-gold-hover);word-break:break-all"></b>
+                  <button class="btn btn-ghost btn-sm" id="btnCopyRemote" type="button">نسخ</button>
+                </div>
+                <div class="sub-text" style="margin-top:8px;color:#f59e0b">⚠ العنوان يتغيّر عند إعادة تشغيل البرنامج، فحدّثه في الهاتف وقتها. وبما أن المنظومة تصبح متاحة على الإنترنت، غيّر كلمات مرور الحسابات واستخدم كلمات قوية.</div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="grid-2">
@@ -2445,7 +2459,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
 
 const CONFIG = {
   APP_NAME: 'منظومة شركة السد الملكي ERP',
-  VERSION: '6.0.12',
+  VERSION: '6.0.13',
   SUPPORT_WA: '218926822581',
   SUPPORT_EMAIL: 'shoshanshoshan12@gmail.com',
   KEYS: {
@@ -3411,9 +3425,32 @@ async function loadServerInfo() {
       label.dataset.state = isHost ? 'available' : 'idle';
       label.textContent = isHost ? 'الخادم المحلي يعمل' : 'وضع العميل';
     }
+    if (isHost) loadRemoteAccess();
   } catch (_) {
     if (label) { label.dataset.state = 'error'; label.textContent = 'تعذر قراءة الحالة'; }
   }
+}
+
+let remoteAccessWired = false;
+function paintRemoteAccess(status) {
+  const box = $('#remoteAccessBox'); if (!box) return;
+  if (!status || !status.available) { box.style.display = 'none'; return; }
+  box.style.display = '';
+  const btn = $('#btnRemoteAccess'), urlRow = $('#remoteAccessUrlRow'), url = $('#remoteAccessUrl');
+  if (!status.enabled) btn.textContent = 'تشغيل';
+  else btn.textContent = { starting: 'جارٍ الفتح...', on: 'إيقاف', error: 'إعادة المحاولة', off: 'إيقاف' }[status.state] || 'إيقاف';
+  btn.disabled = status.state === 'starting';
+  if (status.state === 'on' && status.url) { urlRow.style.display = ''; url.textContent = status.url; } else urlRow.style.display = 'none';
+}
+async function loadRemoteAccess() {
+  if (!window.electronAPI?.tunnel) return;
+  if (!remoteAccessWired) {
+    remoteAccessWired = true;
+    window.electronAPI.tunnel.onState?.(paintRemoteAccess);
+    $('#btnRemoteAccess').onclick = async () => { const cur = await window.electronAPI.tunnel.status(); paintRemoteAccess(await window.electronAPI.tunnel.set(!cur.enabled)); };
+    $('#btnCopyRemote').onclick = () => { const text = $('#remoteAccessUrl').textContent; if (text) { navigator.clipboard?.writeText(text); toast('تم نسخ العنوان'); } };
+  }
+  paintRemoteAccess(await window.electronAPI.tunnel.status());
 }
 
 async function performUpdateAction(api = window.electronAPI?.updates) {
