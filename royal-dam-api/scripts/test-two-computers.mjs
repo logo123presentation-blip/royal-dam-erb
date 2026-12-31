@@ -17,7 +17,7 @@ async function computer(name, port) {
   let token;
   const call = async (pathname, method = 'GET', body) => { const response = await fetch(base + pathname, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }); return response.status === 204 ? null : response.json(); };
   token = (await call('/api/auth/login', 'POST', { username: 'owner', password })).accessToken;
-  return { call, sync: () => call('/health'), names: async () => (await call('/api/projects')).map(item => item.name).sort() };
+  return { call, sync: () => call('/api/sync-status'), names: async () => (await call('/api/projects')).map(item => item.name).sort() };
 }
 try {
   const a = await computer('a', 3131);
