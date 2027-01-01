@@ -2724,7 +2724,7 @@ const Api = {
     if (server) { this.base = server; this.isHost = state.isHost = false; }
     const serverInput = $('#loginServer');
     if (serverInput) {
-      serverInput.value = server || '';
+      serverInput.value = server || globalThis.__ROYAL_DAM_API_BASE__ || '';
       $('#btnSaveServer').onclick = async () => {
         const url = serverAddressToApi(serverInput.value);
         if (url === null) return toast('عنوان الخادم غير صالح', 'error');
