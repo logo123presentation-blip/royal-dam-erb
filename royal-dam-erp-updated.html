@@ -1165,6 +1165,7 @@ tbody tr:nth-child(n+10){animation-delay:.23s}
   .topbar-end{gap:8px}
   .connection-badge{padding:5px 8px}
   .connection-badge .conn-text{display:none}
+  .connection-badge.is-pending .conn-text{display:inline}
   .qbtn{padding:7px 9px}
   .user-chip{padding:3px 5px}
   .sync-banner{padding:8px 14px;font-size:.78rem}
@@ -3083,28 +3084,22 @@ const Api = {
 function setConnection(status) {
   const badge = document.getElementById('connectionBadge');
   const txt = document.getElementById('connectionStatus');
+  const pending = (typeof OfflineStore !== 'undefined' && Array.isArray(OfflineStore.queue)) ? OfflineStore.queue.length : 0;
+  const setTxt = value => { if (txt) { txt.textContent = value; txt.style.color = ''; } };
 
   if (badge) {
     badge.classList.remove('is-online', 'is-pending', 'is-offline');
   }
 
-  if (status === 'pending') {
-    if (txt) {
-      txt.textContent = 'محفوظ محليًا — بانتظار الإنترنت';
-      txt.style.color = '';
-    }
+  // Show the count whenever changes have not reached the PC yet, even while "connected".
+  if (status === 'pending' || (status && pending > 0)) {
+    setTxt(pending > 0 ? `بانتظار الحفظ على الكمبيوتر: ${pending}` : 'محفوظ محليًا — بانتظار الإنترنت');
     if (badge) badge.classList.add('is-pending');
   } else if (status) {
-    if (txt) {
-      txt.textContent = 'متصل بالخادم';
-      txt.style.color = '';
-    }
+    setTxt('متصل بالخادم');
     if (badge) badge.classList.add('is-online');
   } else {
-    if (txt) {
-      txt.textContent = 'غير متصل';
-      txt.style.color = '';
-    }
+    setTxt(pending > 0 ? `غير متصل — بانتظار الحفظ: ${pending}` : 'غير متصل');
     if (badge) badge.classList.add('is-offline');
   }
 }
